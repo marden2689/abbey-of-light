@@ -249,12 +249,12 @@ function bootAbbey() {
  },
  rosary: {
  title: 'The Rosary',
- subtitle: 'Contemplative Bead Crown · Five-Decade & Irish Penal Rosary',
- origin: 'Rooted in the monastic custom of praying 150 Psalms, the Rosary weaves Scripture meditation into steady vocal prayer. During Ireland’s penal centuries, the single-decade Irish Penal Rosary let people carry a humble ring of beads quietly in a pocket or sleeve.',
+ subtitle: 'Contemplative Bead Crown · Five-Decade & Short-Form Penal Rosary',
+ origin: 'Rooted in the monastic custom of praying 150 Psalms, the Rosary weaves Scripture meditation into steady vocal prayer. During Ireland’s penal centuries, a traditional Irish Penal Rosary was still five full decades—carried discreetly in a pocket or sleeve. Here, the Irish Penal Rosary mode is offered as a single decade for those who wish to pray a short-form Rosary.',
  features: [
- 'Full Rosary (5 Decades) with all four Mystery sets: Joyful, Sorrowful, Glorious, and Luminous.',
+ 'Full Rosary (5 Decades) pendant layout with all four Mystery sets: Joyful, Sorrowful, Glorious, and Luminous.',
  'Automatically selects today’s traditional weekday Mystery on load, with manual override pills.',
- 'Irish Penal Rosary mode for a single decade—with any mystery or as a quiet open decade.',
+ 'Irish Penal Rosary mode (short-form single decade) with any mystery or a quiet open decade.',
  'Soft Belfry bell chimes on start, decade transitions, and close; completely un-gamified.'
  ]
  },
@@ -360,9 +360,9 @@ function bootAbbey() {
  ]
  },
  cell: {
- title: 'The Cell — Commonplace Book',
+ title: 'The Cell — Writing Desk',
  subtitle: 'Private Scriptorium Leaf & Rule of Life',
- origin: 'A monk’s cell was a place of quiet reading, self-examination, and keeping a commonplace book—gathering proverbs, prayers, gratitude, and notes from the day’s study. Writing briefly and honestly helped anchor attention.',
+ origin: 'A monk’s cell was a place of quiet reading, self-examination, and keeping a Writing Desk—gathering proverbs, prayers, gratitude, and notes from the day’s study. Writing briefly and honestly helped anchor attention.',
  features: [
  'Lined vellum composer with auto-saved drafts, word count, categories, tags, and reflection prompts.',
  'Pin any entry as a persistent Rule of Life card above your archive.',

@@ -1962,3 +1962,65 @@
   color: var(--muted);
   font-style: italic;
 }
+
+/* ============================================================
+ * DARK SANCTUARY INPUTS & PENDANT ROSARY OVERRIDES
+ * ============================================================ */
+.library-search-input {
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(16, 13, 24, 0.88);
+  border: 1px solid rgba(224, 168, 38, 0.28);
+  border-radius: 10px;
+  color: #f4ece0;
+  font-family: inherit;
+  font-size: 0.88rem;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.library-search-input::placeholder {
+  color: rgba(212, 198, 174, 0.56);
+}
+
+.library-search-input:focus {
+  border-color: rgba(247, 214, 130, 0.78);
+  background: rgba(22, 17, 32, 0.96);
+  box-shadow: 0 0 0 2px rgba(224, 168, 38, 0.28);
+}
+
+.rosary-penal-select {
+  background: rgba(16, 13, 24, 0.92);
+  border: 1px solid rgba(224, 168, 38, 0.32);
+  border-radius: 10px;
+  color: #f4ece0;
+  font-family: inherit;
+  font-size: 0.84rem;
+  padding: 7px 10px;
+  outline: none;
+}
+
+.rosary-penal-select:focus {
+  border-color: rgba(247, 214, 130, 0.78);
+  box-shadow: 0 0 0 2px rgba(224, 168, 38, 0.26);
+}
+
+.rosary-penal-select option,
+.rosary-penal-select optgroup {
+  background: #171222;
+  color: #f4ece0;
+}
+
+/* Pendant aspect ratio & center text anchored in upper oval loop */
+.rosary-crown-wrap {
+  width: min(330px, 84vw);
+  aspect-ratio: 360 / 400;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 35%, rgba(224, 168, 38, 0.08) 0%, rgba(20, 15, 30, 0.3) 62%, transparent 74%);
+}
+
+.rosary-crown-center {
+  inset: 14% 18% 40% 18%;
+}

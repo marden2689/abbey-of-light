@@ -105,38 +105,51 @@ function buildPenalSequence(penalChoice) {
   return steps;
 }
 
+function buildCelticCrossSvg(cx, topY, scale = 1, active = false) {
+  const fill = active ? '#ffe58a' : '#c99b4d';
+  const stroke = active ? '#fff6d6' : '#231a12';
+  const glow = active ? ' filter="url(#rosaryGlow)"' : '';
+  return `<g transform="translate(${cx}, ${topY}) scale(${scale})"${glow}>
+    <circle cx="0" cy="18" r="11.5" fill="none" stroke="${fill}" stroke-width="3.6" />
+    <circle cx="0" cy="18" r="11.5" fill="none" stroke="${stroke}" stroke-width="0.9" />
+    <rect x="-4" y="0" width="8" height="46" rx="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2" />
+    <rect x="-15" y="13.5" width="30" height="8" rx="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2" />
+    <circle cx="0" cy="17.5" r="3.2" fill="${active ? '#fff9e0' : '#8f6928'}" />
+  </g>`;
+}
+
 function renderBeadSvg(svg, mode, stepObj) {
   if (!svg) return;
-  const cx = 180, cy = 180;
+  const cx = 180;
 
   if (mode === 'penal') {
-    // Compact single-decade pocket ring inspired by the Irish Penal Rosary
-    const R = 114;
+    // Single-decade pocket ring inspired by the Irish Penal Rosary, Celtic cross anchored at bottom
+    const cy = 158;
+    const R = 98;
     const totalBeads = 10;
     const curPenal = stepObj.penalIdx || 0;
-    const ring = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(224,168,38,0.22)" stroke-width="2" />`;
+    const ring = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(224,168,38,0.24)" stroke-width="2" />`;
+    const cord = `<line x1="${cx}" y1="${cy + R}" x2="${cx}" y2="${cy + R + 28}" stroke="rgba(224,168,38,0.45)" stroke-width="2.2" />`;
 
     let beads = '';
     for (let i = 1; i <= totalBeads; i++) {
-      const ang = ((i - 1) / totalBeads) * Math.PI * 2 - Math.PI / 2 + 0.314;
+      // Distribute 10 beads gracefully around the ring starting just past the bottom anchor
+      const ang = Math.PI / 2 + 0.34 + ((i - 1) / (totalBeads - 1)) * (Math.PI * 2 - 0.68);
       const x = cx + Math.cos(ang) * R;
       const y = cy + Math.sin(ang) * R;
       const active = curPenal === i + 1;
       const done = curPenal > i + 1;
-      const r = active ? 13 : 9.5;
+      const r = active ? 12.5 : 9.2;
       const fill = active ? '#ffe58a' : (done ? '#d9a441' : '#3a3048');
       const stroke = active ? '#fff4cc' : (done ? '#f7d682' : 'rgba(224,168,38,0.45)');
       const glow = active ? ' filter="url(#rosaryGlow)"' : '';
-      beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.6 : 1.5}"${glow} />`;
+      beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.5 : 1.5}"${glow} />`;
     }
 
-    // Penal brass cross at top / thumb ring anchor
+    const claspActive = curPenal === 1 || curPenal === 12;
+    const clasp = `<circle cx="${cx}" cy="${cy + R}" r="${claspActive ? 8 : 6}" fill="${claspActive ? '#ffe58a' : '#8f6c38'}" stroke="#231a12" stroke-width="1.2"${claspActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
     const crossActive = curPenal === 0 || curPenal === 12;
-    const crossFill = crossActive ? '#ffe58a' : '#b88c4a';
-    const crossStem = `<g${crossActive ? ' filter="url(#rosaryGlow)"' : ''}>
-      <rect x="${cx - 4}" y="${cy - R - 34}" width="8" height="28" rx="2" fill="${crossFill}" stroke="#231a12" stroke-width="1.2" />
-      <rect x="${cx - 12}" y="${cy - R - 26}" width="24" height="7" rx="2" fill="${crossFill}" stroke="#231a12" stroke-width="1.2" />
-    </g>`;
+    const crossStem = buildCelticCrossSvg(cx, cy + R + 26, 1.05, crossActive);
 
     svg.innerHTML = `
       <defs>
@@ -146,28 +159,36 @@ function renderBeadSvg(svg, mode, stepObj) {
         </filter>
       </defs>
       ${ring}
-      ${crossStem}
+      ${cord}
       ${beads}
+      ${clasp}
+      ${crossStem}
     `;
     return;
   }
 
-  // Full 5-Decade Bead Crown: 55 beads around the circle (5 Our Father + 50 Hail Mary)
-  const R = 132;
-  const ring = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(224,168,38,0.2)" stroke-width="1.6" />`;
+  // Full 5-Decade Pendant Rosary: upper oval loop (55 beads), center medallion, invitatory drop & bottom Celtic cross
+  const cy = 140;
+  const rx = 122;
+  const ry = 104;
+  const loop = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(224,168,38,0.22)" stroke-width="1.6" />`;
+  const dropLine = `<line x1="${cx}" y1="${cy + ry}" x2="${cx}" y2="334" stroke="rgba(224,168,38,0.42)" stroke-width="1.8" />`;
+
   const activeDec = Number.isInteger(stepObj.decade) ? stepObj.decade : -1;
   const activeBead = Number.isInteger(stepObj.beadInDecade) ? stepObj.beadInDecade : -1;
-  const isClosing = typeof stepObj.beadIndex === 'string' && stepObj.beadIndex.startsWith('close');
-  const isOpening = typeof stepObj.beadIndex === 'string' && stepObj.beadIndex.startsWith('open');
+  const bid = typeof stepObj.beadIndex === 'string' ? stepObj.beadIndex : '';
+  const isClosing = bid.startsWith('close');
+  const isOpening = bid.startsWith('open');
 
   let beads = '';
   const totalSlots = 55;
   for (let s = 0; s < totalSlots; s++) {
     const dec = Math.floor(s / 11);
     const local = s % 11; // 0 = Our Father, 1..10 = Hail Mary
-    const ang = (s / totalSlots) * Math.PI * 2 - Math.PI / 2;
-    const x = cx + Math.cos(ang) * R;
-    const y = cy + Math.sin(ang) * R;
+    // Start just left of the bottom medallion and travel around the crown
+    const ang = Math.PI / 2 + 0.14 + (s / totalSlots) * (Math.PI * 2 - 0.28);
+    const x = cx + Math.cos(ang) * rx;
+    const y = cy + Math.sin(ang) * ry;
     const isLarge = local === 0;
 
     let done = false;
@@ -183,17 +204,44 @@ function renderBeadSvg(svg, mode, stepObj) {
       }
     }
 
-    const r = active ? (isLarge ? 10.5 : 8.2) : (isLarge ? 7.6 : 4.9);
+    const r = active ? (isLarge ? 10 : 7.8) : (isLarge ? 7.2 : 4.6);
     const fill = active ? '#ffe58a' : (done ? '#d9a441' : (isLarge ? '#59442e' : '#352c42'));
     const stroke = active ? '#fff4cc' : (done ? '#f7d682' : 'rgba(224,168,38,0.38)');
     const glow = active ? ' filter="url(#rosaryGlow)"' : '';
-    beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.2 : 1.1}"${glow} />`;
+    beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.05}"${glow} />`;
   }
 
-  // Opening/Closing medallion highlight at top
-  const medActive = isOpening || isClosing;
-  const medFill = medActive ? '#ffe58a' : '#8f6c38';
-  const med = `<circle cx="${cx}" cy="${cy - R - 20}" r="6.5" fill="${medFill}" stroke="#231a12" stroke-width="1.2"${medActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
+  // Center pendant medallion (between crown loop and invitatory beads)
+  const medY = cy + ry;
+  const medActive = isClosing && bid !== 'close-2';
+  const medFill = medActive ? '#ffe58a' : (activeDec >= 0 || isClosing ? '#c99b4d' : '#7b5c30');
+  const med = `<ellipse cx="${cx}" cy="${medY}" rx="8" ry="9.5" fill="${medFill}" stroke="#231a12" stroke-width="1.2"${medActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
+
+  // Invitatory pendant beads: Our Father, 3 Hail Marys, Glory Be
+  const dropSpecs = [
+    { key: 'open-2', y: 264, r: 6.4 },
+    { key: 'open-hm-1', y: 281, r: 4.8 },
+    { key: 'open-hm-2', y: 295, r: 4.8 },
+    { key: 'open-hm-3', y: 309, r: 4.8 },
+    { key: 'open-glory', y: 325, r: 6.2 }
+  ];
+  const openOrder = ['open-0', 'open-1', 'open-2', 'open-hm-1', 'open-hm-2', 'open-hm-3', 'open-glory'];
+  const curOpenIdx = openOrder.indexOf(bid);
+
+  let dropBeads = '';
+  dropSpecs.forEach(sp => {
+    const spIdx = openOrder.indexOf(sp.key);
+    const active = bid === sp.key;
+    const done = !isOpening || (curOpenIdx > spIdx && spIdx >= 0);
+    const r = active ? sp.r + 2.2 : sp.r;
+    const fill = active ? '#ffe58a' : (done ? '#d9a441' : '#3d3147');
+    const stroke = active ? '#fff4cc' : (done ? '#f7d682' : 'rgba(224,168,38,0.42)');
+    dropBeads += `<circle cx="${cx}" cy="${sp.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.1}"${active ? ' filter="url(#rosaryGlow)"' : ''} />`;
+  });
+
+  // Ringed Celtic cross anchored at bottom of pendant
+  const crossActive = bid === 'open-0' || bid === 'open-1' || bid === 'close-2';
+  const cross = buildCelticCrossSvg(cx, 336, 1.05, crossActive);
 
   svg.innerHTML = `
     <defs>
@@ -202,9 +250,12 @@ function renderBeadSvg(svg, mode, stepObj) {
         <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>
     </defs>
-    ${ring}
-    ${med}
+    ${loop}
+    ${dropLine}
     ${beads}
+    ${med}
+    ${dropBeads}
+    ${cross}
   `;
 }
 

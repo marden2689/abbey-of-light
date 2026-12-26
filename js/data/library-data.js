@@ -25,7 +25,7 @@ export const LIBRARY_ITEMS = [
     category: 'monasteries',
     title: 'Iona Abbey',
     subtitle: 'Hebrides · Founded c. 563 CE by St. Columba (Colm Cille)',
-    icon: '🏝',
+    icon: '☩',
     tags: ['monastery', 'iona', 'columba', 'peregrinatio', 'hebrides', 'sea'],
     nextDoor: [
       { tab: 'cloister', label: 'Open Cloister' },
@@ -53,7 +53,7 @@ export const LIBRARY_ITEMS = [
     category: 'monasteries',
     title: 'Lindisfarne (Holy Island)',
     subtitle: 'Northumbria · Founded 635 CE by St. Aidan · Home of St. Cuthbert',
-    icon: '🌊',
+    icon: '☧',
     tags: ['monastery', 'lindisfarne', 'aidan', 'cuthbert', 'northumbria', 'tidal', 'gospels'],
     nextDoor: [
       { tab: 'scriptorium', label: 'Open Scriptorium' },

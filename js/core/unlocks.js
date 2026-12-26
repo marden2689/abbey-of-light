@@ -117,7 +117,7 @@ import { BELL_PROFILES, BELL_ORDER } from './audio.js';
  ];
  const HEARTH_AIR_MAP = Object.fromEntries(HEARTH_AIR_CATALOG.map(a => [a.id, a]));
 
- function isHearthAirUnlocked(modeKey, m) {
+ export function isHearthAirUnlocked(modeKey, m) {
  const item = HEARTH_AIR_MAP[modeKey];
  if (!item) return true;
  if (item.starter) return true;

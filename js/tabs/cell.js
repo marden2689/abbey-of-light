@@ -839,7 +839,7 @@ import { showToast, unlockRefreshCallbacks, getUnlockMetrics, CELL_DECOR_CATALOG
  if (filtered.length === 0) {
  const empty = document.createElement('div');
  empty.style.cssText = 'text-align:center; padding:18px; color:var(--muted); font-family:var(--font-body); font-style:italic; font-size:0.94rem;';
- empty.textContent = entries.length === 0 ? 'Your commonplace book is quiet and open. Write a few lines above to begin.' : 'No entries match your current filter.';
+ empty.textContent = entries.length === 0 ? 'Your Writing Desk is quiet and open. Write a few lines above to begin.' : 'No entries match your current filter.';
  listEl.appendChild(empty);
  return;
  }

@@ -38,7 +38,7 @@ export const WINGS = [
     icon: '📖',
     rooms: [
       { id: 'library', icon: '📖', label: 'Library', title: 'The Library', desc: 'Monastic folios, craft references, prayers, and the Lorica.' },
-      { id: 'cell', icon: '📜', label: 'Cell', title: 'The Cell', desc: 'Vellum commonplace book, writing desk, and unlockables ledger.' }
+      { id: 'cell', icon: '📜', label: 'Cell', title: 'The Cell', desc: 'Vellum Writing Desk and unlockables ledger.' }
     ]
   }
 ];

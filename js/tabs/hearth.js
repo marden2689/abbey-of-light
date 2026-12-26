@@ -1,7 +1,7 @@
 import { onEnter } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
 import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeyShared } from '../core/audio.js';
-import { showToast, unlockRefreshCallbacks, getUnlockMetrics, HEARTH_AIR_CATALOG } from '../core/unlocks.js';
+import { showToast, unlockRefreshCallbacks, getUnlockMetrics, HEARTH_AIR_CATALOG, isHearthAirUnlocked } from '../core/unlocks.js';
 import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HEARTH_PRESETS } from '../data/airs-data.js';
 
  /* ============================================================

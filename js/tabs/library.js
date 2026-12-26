@@ -75,6 +75,7 @@ export function initLibrary() {
         item.excerpt,
         (item.tags || []).join(' '),
         item.textEn || '',
+        item.textEnShort || '',
         item.textLa || '',
         (item.sections || []).map(s => s.heading + ' ' + s.body).join(' ')
       ].join(' ').toLowerCase();
@@ -177,13 +178,21 @@ export function initLibrary() {
     const sendBtn = document.getElementById('libSendToCellBtn');
     if (sendBtn) {
       sendBtn.addEventListener('click', () => {
-        let snippet = item.excerpt || '';
-        if (item.hasExcerptToggle && loricaMode === 'short' && item.textEnShort) {
-          snippet = item.textEnShort;
+        let titleToSend = item.title;
+        let snippet = item.excerpt || item.textEn || '';
+        if (item.hasExcerptToggle) {
+          if (loricaMode === 'short' && item.textEnShort) {
+            titleToSend = `${item.title} (${item.shortLabel || 'Short Version'})`;
+            snippet = item.textEnShort;
+          } else if (item.textEn) {
+            titleToSend = `${item.title} (${item.fullLabel || 'Full Text'})`;
+            snippet = item.textEn;
+          }
         } else if (item.textLa && langMode === 'la') {
+          titleToSend = `${item.title} (Latin)`;
           snippet = item.textLa;
         }
-        sendToCell(item, snippet);
+        sendToCell({ ...item, title: titleToSend }, snippet);
       });
     }
   }

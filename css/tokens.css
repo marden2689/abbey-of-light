@@ -1,0 +1,47 @@
+ :root {
+ --stone-dark: #110e18;
+ --stone-mid: #1c1829;
+ --gold: #e0a826;
+ --gold-light: #f7d682;
+ --ivory: #f4ead5;
+ --muted: #bfb1a0;
+ --vellum: #efe1c1;
+ --sepia: #3a2415;
+ --woad: #22427c;
+ --malachite: #1e6b4f;
+ --vermilion: #c43e22;
+ --tyrian: #6a2e63;
+ --ochre: #b57c2c;
+ --font-title: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+ --font-body: Georgia, "Times New Roman", serif;
+ --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+ }
+
+ * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+ html, body {
+ margin: 0;
+ padding: 0;
+ min-height: 100%;
+ width: 100%;
+ background: radial-gradient(circle at 50% 0%, #2a2138 0%, #151222 52%, #0c0a12 100%);
+ color: var(--ivory);
+ font-family: var(--font-ui);
+ overflow-x: hidden;
+ line-height: 1.45;
+ }
+
+ /* Ambient Cathedral Light Shafts */
+ .light-shaft {
+ position: fixed;
+ top: -18%;
+ width: 38vw;
+ height: 120vh;
+ pointer-events: none;
+ filter: blur(55px);
+ opacity: 0.13;
+ z-index: 0;
+ }
+ .shaft-amber { left: 4%; background: linear-gradient(180deg, #f5b95d 0%, rgba(245, 185, 93, 0) 75%); transform: rotate(15deg); }
+ .shaft-indigo { right: 6%; background: linear-gradient(180deg, #5d7be0 0%, rgba(93, 123, 224, 0) 75%); transform: rotate(-15deg); }
+

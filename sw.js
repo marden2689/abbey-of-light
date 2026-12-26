@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abbey-of-light-v2';
+const CACHE_NAME = 'abbey-of-light-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,29 @@ const ASSETS = [
   './icon.svg',
   './icon-192.png',
   './icon-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './css/tokens.css',
+  './css/layout.css',
+  './css/sanctuary.css',
+  './js/main.js',
+  './js/core/nav.js',
+  './js/core/state.js',
+  './js/core/audio.js',
+  './js/core/unlocks.js',
+  './js/core/computus-math.js',
+  './js/data/windows-data.js',
+  './js/data/plates-data.js',
+  './js/data/airs-data.js',
+  './js/tabs/labyrinth.js',
+  './js/tabs/chapel.js',
+  './js/tabs/windows.js',
+  './js/tabs/scriptorium.js',
+  './js/tabs/stations.js',
+  './js/tabs/cloister.js',
+  './js/tabs/belfry.js',
+  './js/tabs/hearth.js',
+  './js/tabs/computus.js',
+  './js/tabs/cell.js'
 ];
 
 self.addEventListener('install', (event) => {

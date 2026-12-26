@@ -12,6 +12,8 @@ import { initBelfry } from './tabs/belfry.js';
 import { initHearth } from './tabs/hearth.js';
 import { initComputus } from './tabs/computus.js';
 import { initCell, initCellDesk } from './tabs/cell.js';
+import { initLibrary } from './tabs/library.js';
+import { initRosary } from './tabs/rosary.js';
 
 function bootAbbey() {
   initNav();
@@ -152,6 +154,8 @@ function bootAbbey() {
  try { initHearth(); } catch (err) { console.error('Hearth init error:', err); }
  try { initComputus(); } catch (err) { console.error('Computus init error:', err); }
  try { initCell(); } catch (err) { console.error('Cell init error:', err); }
+ try { initLibrary(); } catch (err) { console.error('Library init error:', err); }
+ try { initRosary(); } catch (err) { console.error('Rosary init error:', err); }
  try { checkAllUnlocks(false); } catch (err) { console.error('Unlocks init error:', err); }
 
  const SEASON_META = {
@@ -232,6 +236,28 @@ function bootAbbey() {
  * 12. SHARED TAB INFO MODAL (ORIGIN & FEATURES)
  * ============================================================ */
  const TAB_INFO = {
+ library: {
+ title: 'The Library',
+ subtitle: 'Monastic Codex · Insular Foundations & Traditional Prayers',
+ origin: 'Medieval abbeys preserved prayer, history, and craft knowledge in quiet reading rooms alongside the scriptorium. Here you can read foundational folios on Iona and Lindisfarne, reference guides to the Canonical Hours, pigments, and Computus, and traditional Catholic prayers.',
+ features: [
+ 'Search across titles, tags, and full prayer texts with instant filtering.',
+ 'Browse by Monasteries, Craft & Hours, or Prayers (with five sub-categories).',
+ 'Toggle English / Latin on traditional prayers, and Full / Short Excerpt on St. Patrick’s Breastplate.',
+ 'Send any folio or prayer directly to The Cell journal as a Passage entry.'
+ ]
+ },
+ rosary: {
+ title: 'The Rosary',
+ subtitle: 'Contemplative Bead Crown · Five-Decade & Irish Penal Rosary',
+ origin: 'Rooted in the monastic custom of praying 150 Psalms, the Rosary weaves Scripture meditation into steady vocal prayer. During Ireland’s penal centuries, the single-decade Irish Penal Rosary let people carry a humble ring of beads quietly in a pocket or sleeve.',
+ features: [
+ 'Full Rosary (5 Decades) with all four Mystery sets: Joyful, Sorrowful, Glorious, and Luminous.',
+ 'Automatically selects today’s traditional weekday Mystery on load, with manual override pills.',
+ 'Irish Penal Rosary mode for a single decade—with any mystery or as a quiet open decade.',
+ 'Soft Belfry bell chimes on start, decade transitions, and close; completely un-gamified.'
+ ]
+ },
  labyrinth: {
  title: 'Chartres Prayer Labyrinth',
  subtitle: '12th–13th c. Gothic Cathedral · Unicursal Walking Prayer',

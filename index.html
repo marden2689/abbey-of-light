@@ -169,18 +169,18 @@
  </div>
  </div>
 
- <nav class="nav-bar" aria-label="Abbey Tabs">
- <button type="button" data-tab="labyrinth" class="tab-btn active">✦ Labyrinth</button>
- <button type="button" data-tab="chapel" class="tab-btn">🕯 Chapel</button>
- <button type="button" data-tab="windows" class="tab-btn">❖ Windows</button>
- <button type="button" data-tab="scriptorium" class="tab-btn">✒ Scriptorium</button>
- <button type="button" data-tab="stations" class="tab-btn">✠ Stations</button>
- <button type="button" data-tab="cloister" class="tab-btn">🌿 Cloister</button>
- <button type="button" data-tab="belfry" class="tab-btn">🔔 Belfry</button>
- <button type="button" data-tab="hearth" class="tab-btn">🔥 Hearth</button>
- <button type="button" data-tab="computus" class="tab-btn">☾ Computus</button>
- <button type="button" data-tab="cell" class="tab-btn">📜 Cell</button>
+ <div class="wing-nav-wrap">
+ <nav class="nav-bar wing-bar" aria-label="Abbey Wings">
+ <button type="button" data-wing="worship" class="wing-btn active" aria-selected="true">✦ Worship</button>
+ <button type="button" data-wing="craft" class="wing-btn" aria-selected="false">✒ Craft</button>
+ <button type="button" data-wing="grounds" class="wing-btn" aria-selected="false">🌿 Grounds</button>
+ <button type="button" data-wing="study" class="wing-btn" aria-selected="false">📖 Study</button>
+ <button id="abbeyMapBtn" type="button" class="wing-map-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="abbeyDirectoryModal" title="Open Abbey Directory (All 12 Rooms)" aria-label="Open Abbey Directory">
+ <span aria-hidden="true">⊞</span><span class="wing-map-label">Rooms</span>
+ </button>
  </nav>
+ <nav id="wingSubNav" class="wing-sub-nav" aria-label="Active Wing Rooms"></nav>
+ </div>
  </header>
 
  <!-- LIVE PERSISTENT STATS -->
@@ -543,6 +543,70 @@
  <button id="stationPrevBtn" type="button" class="calm-btn">← Previous</button>
  <button id="stationNextBtn" type="button" class="calm-btn active">Next Station →</button>
  <button id="stationCompleteBtn" type="button" class="calm-btn active hidden">✠ Mark Walk Complete</button>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ============================================================ -->
+ <!-- TAB: THE ROSARY -->
+ <!-- ============================================================ -->
+ <section id="tab-rosary" class="tab-panel">
+ <div class="sanctuary-card">
+ <div class="card-head flex-between">
+ <div>
+ <h2>The Rosary <button type="button" class="tab-info-btn" data-info-tab="rosary" aria-label="About The Rosary" title="Origin &amp; features">i</button></h2>
+ <p>A quiet bead crown for the five-decade Rosary or single-decade Irish Penal Rosary.</p>
+ </div>
+ <span id="rosaryTodayBadge" class="badge">Today</span>
+ </div>
+
+ <div class="rosary-top-controls">
+ <div class="rosary-mode-bar" role="group" aria-label="Rosary Mode">
+ <button id="rosaryModeFull" type="button" class="calm-btn active">Full Rosary (5 Decades)</button>
+ <button id="rosaryModePenal" type="button" class="calm-btn">Irish Penal Rosary (1 Decade)</button>
+ </div>
+
+ <div id="rosaryMysteryBar" class="rosary-mystery-bar" role="group" aria-label="Mystery Set">
+ <button type="button" class="pill-btn" data-rosary-set="joyful">Joyful</button>
+ <button type="button" class="pill-btn" data-rosary-set="sorrowful">Sorrowful</button>
+ <button type="button" class="pill-btn" data-rosary-set="glorious">Glorious</button>
+ <button type="button" class="pill-btn" data-rosary-set="luminous">Luminous</button>
+ </div>
+
+ <div id="rosaryPenalBar" class="rosary-penal-bar hidden">
+ <label class="rosary-penal-label" for="rosaryPenalSelect">Decade Intention:</label>
+ <select id="rosaryPenalSelect" class="cell-input rosary-penal-select" aria-label="Choose a single mystery or quiet decade"></select>
+ </div>
+ </div>
+
+ <div class="rosary-stage">
+ <div class="rosary-crown-col">
+ <div id="rosaryBeadCrownWrap" class="rosary-crown-wrap" role="button" tabindex="0" aria-label="Advance to the next Rosary bead">
+ <svg id="rosaryBeadSvg" viewBox="0 0 360 360" class="rosary-bead-svg" aria-hidden="true"></svg>
+ <div id="rosaryCrownCenter" class="rosary-crown-center">
+ <span id="rosaryCenterStep" class="rosary-center-step">Begin</span>
+ <span id="rosaryCenterTitle" class="rosary-center-title">Sign of the Cross</span>
+ <span id="rosaryCenterHint" class="rosary-center-hint">Tap crown to advance</span>
+ </div>
+ </div>
+ </div>
+
+ <div class="rosary-prayer-col">
+ <div class="rosary-prayer-card">
+ <div class="rosary-section-eyebrow" id="rosarySectionEyebrow">Opening</div>
+ <h3 id="rosaryPrayerTitle" class="font-title rosary-prayer-title">Sign of the Cross</h3>
+ <div id="rosaryFruitCue" class="rosary-fruit-cue hidden"></div>
+ <p id="rosaryPrayerText" class="rosary-prayer-text"></p>
+ </div>
+
+ <div class="rosary-action-row">
+ <button id="rosaryBackBtn" type="button" class="calm-btn">← Back</button>
+ <button id="rosaryNextBtn" type="button" class="calm-btn active">Advance Bead →</button>
+ <button id="rosaryAutoBtn" type="button" class="calm-btn" aria-pressed="false">Auto-Pace: Off</button>
+ <button id="rosaryResetBtn" type="button" class="pill-btn">Reset</button>
+ </div>
+ <div class="rosary-foot-note">Unmeasured &amp; quiet — no streaks, counts, or badges are kept here.</div>
  </div>
  </div>
  </div>
@@ -1194,6 +1258,47 @@
  <!-- ============================================================ -->
  <!-- ============================================================ -->
  <!-- TAB 10: THE CELL (VELLUM COMMONPLACE BOOK & JOURNAL) -->
+ <!-- ============================================================ -->
+ <!-- TAB: THE LIBRARY -->
+ <!-- ============================================================ -->
+ <section id="tab-library" class="tab-panel">
+ <div class="sanctuary-card">
+ <div class="card-head flex-between">
+ <div>
+ <h2>The Library <button type="button" class="tab-info-btn" data-info-tab="library" aria-label="About The Library" title="Origin &amp; features">i</button></h2>
+ <p>Monastic folios, craft references, and traditional Catholic prayers for unhurried reading.</p>
+ </div>
+ <span id="libraryCountBadge" class="badge">Folios</span>
+ </div>
+
+ <div class="library-controls">
+ <div class="library-search-wrap">
+ <input id="librarySearchInput" type="search" class="cell-input library-search-input" placeholder="Search Iona, St. Patrick, Anima Christi, pigments…" aria-label="Search Library folios and prayers" />
+ <button id="librarySearchClear" type="button" class="pill-btn hidden" aria-label="Clear search">✕</button>
+ </div>
+ <div id="libraryCatPills" class="library-cat-pills" role="tablist" aria-label="Library Categories">
+ <button type="button" class="pill-btn active" data-lib-cat="all">All</button>
+ <button type="button" class="pill-btn" data-lib-cat="monasteries">Monasteries</button>
+ <button type="button" class="pill-btn" data-lib-cat="craft">Craft &amp; Hours</button>
+ <button type="button" class="pill-btn" data-lib-cat="prayers">Prayers</button>
+ </div>
+ <div id="librarySubPills" class="library-sub-pills hidden" role="tablist" aria-label="Prayer Sub-Categories">
+ <button type="button" class="pill-btn active" data-lib-sub="all">All Prayers</button>
+ <button type="button" class="pill-btn" data-lib-sub="foundational">Foundational</button>
+ <button type="button" class="pill-btn" data-lib-sub="marian">Marian</button>
+ <button type="button" class="pill-btn" data-lib-sub="daily">Morning &amp; Evening</button>
+ <button type="button" class="pill-btn" data-lib-sub="litanies">Litanies &amp; Acts</button>
+ <button type="button" class="pill-btn" data-lib-sub="intercession">Intercession</button>
+ </div>
+ </div>
+
+ <div class="library-layout">
+ <aside id="libraryIndexList" class="library-index-list" aria-label="Library Folio List"></aside>
+ <article id="libraryReaderPane" class="library-reader-pane" aria-live="polite"></article>
+ </div>
+ </div>
+ </section>
+
  <section id="tab-cell" class="tab-panel">
  <div class="sanctuary-card">
  <div class="card-head flex-between">
@@ -1396,6 +1501,20 @@
  <button id="confirmCandleBtn" type="button" class="calm-btn active">Light Candle</button>
  </div>
  </div>
+ </div>
+ </div>
+
+ <!-- ABBEY DIRECTORY DRAWER / MODAL -->
+ <div id="abbeyDirectoryModal" class="modal-backdrop dir-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="abbeyDirectoryTitle">
+ <div class="modal-card dir-drawer-card">
+ <div class="flex-between dir-head">
+ <div>
+ <h3 id="abbeyDirectoryTitle" class="font-title dir-title">Abbey Directory</h3>
+ <div class="dir-subtitle">Four wings &amp; twelve quiet rooms</div>
+ </div>
+ <button id="closeAbbeyDirectory" type="button" class="pill-btn" aria-label="Close Abbey Directory">✕</button>
+ </div>
+ <div id="abbeyDirectoryBody" class="dir-body"></div>
  </div>
  </div>
 

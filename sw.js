@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abbey-of-light-v3';
+const CACHE_NAME = 'abbey-of-light-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -19,6 +19,8 @@ const ASSETS = [
   './js/data/windows-data.js',
   './js/data/plates-data.js',
   './js/data/airs-data.js',
+  './js/data/library-data.js',
+  './js/data/rosary-data.js',
   './js/tabs/labyrinth.js',
   './js/tabs/chapel.js',
   './js/tabs/windows.js',
@@ -28,7 +30,9 @@ const ASSETS = [
   './js/tabs/belfry.js',
   './js/tabs/hearth.js',
   './js/tabs/computus.js',
-  './js/tabs/cell.js'
+  './js/tabs/cell.js',
+  './js/tabs/library.js',
+  './js/tabs/rosary.js'
 ];
 
 self.addEventListener('install', (event) => {

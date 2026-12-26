@@ -1,0 +1,270 @@
+import { onEnter, switchTab } from '../core/nav.js';
+import { playChime } from '../core/audio.js';
+import { showToast, checkAllUnlocks } from '../core/unlocks.js';
+import { LIBRARY_ITEMS } from '../data/library-data.js';
+
+const CELL_KEY = 'abbey_cell_entries_v1';
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function sendToCell(item, bodyText) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(CELL_KEY) || '[]');
+    if (!Array.isArray(arr)) return;
+    const now = new Date();
+    const h = now.getHours();
+    const hour = h < 6 ? 'Lauds' : (h < 12 ? 'Terce' : (h < 18 ? 'None' : 'Vespers'));
+    const entryTags = ['library', item.category];
+    if (item.subcat) entryTags.push(item.subcat);
+
+    arr.unshift({
+      id: 'cell_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      title: item.title,
+      body: bodyText,
+      category: 'Passage',
+      tags: entryTags,
+      createdAt: now.getTime(),
+      dateLabel: now.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
+      hour,
+      starred: false
+    });
+    localStorage.setItem(CELL_KEY, JSON.stringify(arr));
+    playChime(587.33, 0.55, 0.018);
+    showToast(`Sent “${item.title}” to The Cell.`);
+    try { checkAllUnlocks(true); } catch (e) {}
+  } catch (err) {
+    showToast('Could not save to The Cell.');
+  }
+}
+
+export function initLibrary() {
+  const panel = document.getElementById('tab-library');
+  if (!panel) return;
+
+  const searchInput = document.getElementById('librarySearchInput');
+  const searchClear = document.getElementById('librarySearchClear');
+  const catPills = document.querySelectorAll('#libraryCatPills [data-lib-cat]');
+  const subPillsWrap = document.getElementById('librarySubPills');
+  const subPills = document.querySelectorAll('#librarySubPills [data-lib-sub]');
+  const indexEl = document.getElementById('libraryIndexList');
+  const readerEl = document.getElementById('libraryReaderPane');
+  const countBadge = document.getElementById('libraryCountBadge');
+
+  let activeCat = 'all';
+  let activeSub = 'all';
+  let query = '';
+  let activeId = LIBRARY_ITEMS[0] ? LIBRARY_ITEMS[0].id : null;
+  let langMode = 'en'; // 'en' | 'la'
+  let loricaMode = 'full'; // 'full' | 'short'
+
+  function getFiltered() {
+    const q = query.trim().toLowerCase();
+    return LIBRARY_ITEMS.filter(item => {
+      if (activeCat !== 'all' && item.category !== activeCat) return false;
+      if (activeCat === 'prayers' && activeSub !== 'all' && item.subcat !== activeSub) return false;
+      if (!q) return true;
+      const hay = [
+        item.title,
+        item.subtitle,
+        item.excerpt,
+        (item.tags || []).join(' '),
+        item.textEn || '',
+        item.textLa || '',
+        (item.sections || []).map(s => s.heading + ' ' + s.body).join(' ')
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderReader(item) {
+    if (!readerEl) return;
+    if (!item) {
+      readerEl.innerHTML = `<div class="library-empty">No folios match your search. Try clearing the filter or searching another word.</div>`;
+      return;
+    }
+
+    const catLabel = item.category === 'monasteries'
+      ? 'Monastic Foundation'
+      : (item.category === 'craft' ? 'Craft & Reference' : 'Traditional Prayer');
+
+    const toggleRowParts = [];
+    if (item.textLa) {
+      toggleRowParts.push(`
+        <div class="lib-toggle-group" role="group" aria-label="Language">
+          <button type="button" class="pill-btn${langMode === 'en' ? ' active' : ''}" data-lib-lang="en">English</button>
+          <button type="button" class="pill-btn${langMode === 'la' ? ' active' : ''}" data-lib-lang="la">Latin</button>
+        </div>
+      `);
+    }
+    if (item.hasExcerptToggle) {
+      toggleRowParts.push(`
+        <div class="lib-toggle-group" role="group" aria-label="Prayer length">
+          <button type="button" class="pill-btn${loricaMode === 'full' ? ' active' : ''}" data-lib-lorica="full">${escapeHtml(item.fullLabel || 'Full')}</button>
+          <button type="button" class="pill-btn${loricaMode === 'short' ? ' active' : ''}" data-lib-lorica="short">${escapeHtml(item.shortLabel || 'Short Excerpt')}</button>
+        </div>
+      `);
+    }
+
+    let bodyHtml = '';
+    if (item.sections && item.sections.length > 0) {
+      bodyHtml = item.sections.map(sec => `
+        <div class="lib-section">
+          <h4>${escapeHtml(sec.heading)}</h4>
+          <p>${escapeHtml(sec.body).replace(/\n/g, '<br>')}</p>
+        </div>
+      `).join('');
+    } else {
+      let chosen = item.textEn || '';
+      if (item.textLa && langMode === 'la') {
+        chosen = item.textLa;
+      } else if (item.hasExcerptToggle && loricaMode === 'short') {
+        chosen = item.textEnShort || item.excerpt || item.textEn || '';
+      }
+      bodyHtml = `<div class="lib-prayer-text${item.textLa && langMode === 'la' ? ' is-latin' : ''}">${escapeHtml(chosen).replace(/\n/g, '<br>')}</div>`;
+    }
+
+    const nextDoorHtml = (item.nextDoor && item.nextDoor.length)
+      ? `<div class="lib-next-door">
+          <span class="lib-next-label">Next Door:</span>
+          ${item.nextDoor.map(nd => `<button type="button" class="pill-btn lib-jump-btn" data-lib-jump="${nd.tab}">${escapeHtml(nd.label)} →</button>`).join('')}
+        </div>`
+      : '';
+
+    readerEl.innerHTML = `
+      <div class="lib-reader-head">
+        <div>
+          <div class="lib-eyebrow">${escapeHtml(item.icon || '📖')} ${escapeHtml(catLabel)}${item.subcat ? ' · ' + escapeHtml(item.subcat.charAt(0).toUpperCase() + item.subcat.slice(1)) : ''}</div>
+          <h3 class="font-title lib-reader-title">${escapeHtml(item.title)}</h3>
+          <div class="lib-reader-sub">${escapeHtml(item.subtitle || '')}</div>
+        </div>
+        <button id="libSendToCellBtn" type="button" class="calm-btn lib-send-btn">📜 Send to Cell</button>
+      </div>
+      ${toggleRowParts.length ? `<div class="lib-toggle-bar">${toggleRowParts.join('')}</div>` : ''}
+      <div class="lib-reader-body">${bodyHtml}</div>
+      ${nextDoorHtml}
+    `;
+
+    // Wire language toggles
+    readerEl.querySelectorAll('[data-lib-lang]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        langMode = btn.getAttribute('data-lib-lang');
+        renderReader(item);
+      });
+    });
+
+    // Wire St. Patrick's Breastplate Full / Short Excerpt toggle
+    readerEl.querySelectorAll('[data-lib-lorica]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        loricaMode = btn.getAttribute('data-lib-lorica');
+        renderReader(item);
+      });
+    });
+
+    // Wire Next Door jump chips
+    readerEl.querySelectorAll('[data-lib-jump]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        switchTab(btn.getAttribute('data-lib-jump'));
+      });
+    });
+
+    // Wire Send to Cell
+    const sendBtn = document.getElementById('libSendToCellBtn');
+    if (sendBtn) {
+      sendBtn.addEventListener('click', () => {
+        let snippet = item.excerpt || '';
+        if (item.hasExcerptToggle && loricaMode === 'short' && item.textEnShort) {
+          snippet = item.textEnShort;
+        } else if (item.textLa && langMode === 'la') {
+          snippet = item.textLa;
+        }
+        sendToCell(item, snippet);
+      });
+    }
+  }
+
+  function render() {
+    const list = getFiltered();
+    if (countBadge) countBadge.textContent = `${list.length} ${list.length === 1 ? 'Folio' : 'Folios'}`;
+    if (subPillsWrap) subPillsWrap.classList.toggle('hidden', activeCat !== 'prayers');
+    if (searchClear) searchClear.classList.toggle('hidden', !query);
+
+    if (list.length > 0 && !list.some(x => x.id === activeId)) {
+      activeId = list[0].id;
+    }
+
+    if (indexEl) {
+      if (list.length === 0) {
+        indexEl.innerHTML = `<div class="lib-index-empty">No matching folios</div>`;
+      } else {
+        indexEl.innerHTML = list.map(item => `
+          <button type="button" class="lib-index-item${item.id === activeId ? ' active' : ''}" data-lib-id="${item.id}">
+            <span class="lib-item-icon" aria-hidden="true">${escapeHtml(item.icon || '📖')}</span>
+            <span class="lib-item-copy">
+              <strong>${escapeHtml(item.title)}</strong>
+              <small>${escapeHtml(item.subtitle || '')}</small>
+            </span>
+          </button>
+        `).join('');
+
+        indexEl.querySelectorAll('[data-lib-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeId = btn.getAttribute('data-lib-id');
+            const selected = LIBRARY_ITEMS.find(x => x.id === activeId);
+            indexEl.querySelectorAll('.lib-index-item').forEach(b => {
+              b.classList.toggle('active', b.getAttribute('data-lib-id') === activeId);
+            });
+            renderReader(selected);
+            playChime(523.25, 0.25, 0.01);
+          });
+        });
+      }
+    }
+
+    const activeItem = list.find(x => x.id === activeId) || null;
+    renderReader(activeItem);
+  }
+
+  catPills.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.getAttribute('data-lib-cat');
+      catPills.forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  subPills.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeSub = btn.getAttribute('data-lib-sub');
+      subPills.forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      query = searchInput.value || '';
+      render();
+    });
+  }
+
+  if (searchClear) {
+    searchClear.addEventListener('click', () => {
+      query = '';
+      if (searchInput) searchInput.value = '';
+      render();
+      if (searchInput) searchInput.focus();
+    });
+  }
+
+  onEnter.library = () => {
+    render();
+  };
+
+  render();
+}

@@ -1575,3 +1575,390 @@
  pointer-events: none;
  }
 
+
+/* ============================================================
+ * TAB: THE LIBRARY
+ * ============================================================ */
+.library-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.library-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.library-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.library-cat-pills,
+.library-sub-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.library-sub-pills {
+  padding-top: 2px;
+}
+
+.library-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .library-layout {
+    grid-template-columns: minmax(220px, 0.36fr) minmax(0, 0.64fr);
+  }
+}
+
+.library-index-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.lib-index-item {
+  appearance: none;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(224, 168, 38, 0.14);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.lib-index-item:hover {
+  border-color: rgba(224, 168, 38, 0.38);
+  background: rgba(224, 168, 38, 0.08);
+}
+
+.lib-index-item.active {
+  border-color: rgba(247, 214, 130, 0.62);
+  background: rgba(224, 168, 38, 0.15);
+}
+
+.lib-item-icon {
+  font-size: 1rem;
+  line-height: 1.25;
+  flex: 0 0 auto;
+}
+
+.lib-item-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lib-item-copy strong {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--gold-light);
+}
+
+.lib-item-copy small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-index-empty,
+.library-empty {
+  padding: 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.library-reader-pane {
+  border: 1px solid rgba(224, 168, 38, 0.22);
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: rgba(16, 13, 24, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lib-reader-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(224, 168, 38, 0.16);
+}
+
+.lib-eyebrow {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold-light);
+  opacity: 0.88;
+}
+
+.lib-reader-title {
+  margin: 4px 0 2px;
+  font-size: 1.2rem;
+  color: #fff3d2;
+}
+
+.lib-reader-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.lib-send-btn {
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  padding: 6px 12px;
+}
+
+.lib-toggle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lib-toggle-group {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.lib-reader-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lib-section h4 {
+  margin: 0 0 4px;
+  font-size: 0.84rem;
+  color: var(--gold-light);
+  letter-spacing: 0.02em;
+}
+
+.lib-section p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--text);
+}
+
+.lib-prayer-text {
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: #f4ece0;
+  white-space: pre-wrap;
+}
+
+.lib-prayer-text.is-latin {
+  font-style: italic;
+  color: #f7e4b2;
+}
+
+.lib-next-door {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(224, 168, 38, 0.14);
+}
+
+.lib-next-label {
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.lib-jump-btn {
+  font-size: 0.74rem;
+}
+
+/* ============================================================
+ * TAB: THE ROSARY
+ * ============================================================ */
+.rosary-top-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rosary-mode-bar,
+.rosary-mystery-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rosary-penal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rosary-penal-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.rosary-penal-select {
+  max-width: 340px;
+}
+
+.rosary-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+@media (min-width: 720px) {
+  .rosary-stage {
+    grid-template-columns: minmax(280px, 0.48fr) minmax(0, 0.52fr);
+  }
+}
+
+.rosary-crown-col {
+  display: flex;
+  justify-content: center;
+}
+
+.rosary-crown-wrap {
+  position: relative;
+  width: min(330px, 82vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  background: radial-gradient(circle at 50% 50%, rgba(224, 168, 38, 0.08) 0%, rgba(20, 15, 30, 0.35) 68%, transparent 72%);
+  transition: transform 0.14s ease;
+}
+
+.rosary-crown-wrap:active {
+  transform: scale(0.985);
+}
+
+.rosary-bead-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rosary-crown-center {
+  position: absolute;
+  inset: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 4px;
+  pointer-events: none;
+  padding: 6px;
+}
+
+.rosary-center-step {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.rosary-center-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #fff3d2;
+  line-height: 1.25;
+}
+
+.rosary-center-hint {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.rosary-prayer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rosary-prayer-card {
+  border: 1px solid rgba(224, 168, 38, 0.24);
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: rgba(16, 13, 24, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rosary-section-eyebrow {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--gold-light);
+}
+
+.rosary-prayer-title {
+  margin: 0;
+  font-size: 1.18rem;
+  color: #fff3d2;
+}
+
+.rosary-fruit-cue {
+  font-size: 0.8rem;
+  font-style: italic;
+  color: #f4d892;
+  padding: 6px 10px;
+  border-left: 2px solid rgba(224, 168, 38, 0.55);
+  background: rgba(224, 168, 38, 0.06);
+  border-radius: 0 8px 8px 0;
+}
+
+.rosary-prayer-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.66;
+  color: #f4ece0;
+}
+
+.rosary-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.rosary-foot-note {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-style: italic;
+}

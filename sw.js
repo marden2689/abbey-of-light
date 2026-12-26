@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abbey-of-light-v5';
+const CACHE_NAME = 'abbey-of-light-v6';
 const ASSETS = [
   './',
   './index.html',

@@ -13,29 +13,55 @@ function buildFullSequence(setKey) {
   const set = MYSTERY_SETS[setKey] || MYSTERY_SETS.joyful;
   const steps = [];
 
-  // Opening
-  steps.push({ kind: 'cross', eyebrow: 'Opening', title: ROSARY_PRAYERS.signOfCross.title, text: ROSARY_PRAYERS.signOfCross.text, chime: 'start', beadIndex: 'open-0' });
-  steps.push({ kind: 'cross', eyebrow: 'Opening', title: ROSARY_PRAYERS.apostlesCreed.title, text: ROSARY_PRAYERS.apostlesCreed.text, beadIndex: 'open-1' });
-  steps.push({ kind: 'large', eyebrow: 'Opening', title: ROSARY_PRAYERS.ourFather.title, text: ROSARY_PRAYERS.ourFather.text, beadIndex: 'open-2' });
-  for (let h = 1; h <= 3; h++) {
-    steps.push({ kind: 'small', eyebrow: `Opening · Faith, Hope & Charity (${h}/3)`, title: `Hail Mary (${h} of 3)`, text: ROSARY_PRAYERS.hailMary.text, beadIndex: `open-hm-${h}` });
-  }
-  steps.push({ kind: 'large', eyebrow: 'Opening', title: ROSARY_PRAYERS.gloryBe.title, text: ROSARY_PRAYERS.gloryBe.text, beadIndex: 'open-glory' });
+  // 1. Bottom Celtic cross: Sign of the Cross + Apostles' Creed
+  steps.push({ kind: 'cross', eyebrow: 'Opening · Celtic Cross', title: ROSARY_PRAYERS.signOfCross.title, text: ROSARY_PRAYERS.signOfCross.text, chime: 'start', anchor: 'cross', phase: 'opening' });
+  steps.push({ kind: 'cross', eyebrow: 'Opening · Celtic Cross', title: ROSARY_PRAYERS.apostlesCreed.title, text: ROSARY_PRAYERS.apostlesCreed.text, anchor: 'cross', phase: 'opening' });
 
-  // 5 Decades
+  // 2. First large stem bead: Our Father
+  steps.push({ kind: 'large', eyebrow: 'Opening · Stem Bead', title: ROSARY_PRAYERS.ourFather.title, text: ROSARY_PRAYERS.ourFather.text, anchor: 'stem-of', phase: 'opening' });
+
+  // 3. Three small stem beads: Hail Mary x 3
+  for (let h = 1; h <= 3; h++) {
+    steps.push({
+      kind: 'small',
+      eyebrow: `Opening · Faith, Hope & Charity (${h}/3)`,
+      title: `Hail Mary (${h} of 3)`,
+      text: ROSARY_PRAYERS.hailMary.text,
+      anchor: `stem-hm-${h}`,
+      phase: 'opening'
+    });
+  }
+
+  // 4. Stem-to-center link: Glory Be
+  steps.push({ kind: 'large', eyebrow: 'Opening · Stem Link', title: ROSARY_PRAYERS.gloryBe.title, text: ROSARY_PRAYERS.gloryBe.text, anchor: 'stem-glory', phase: 'opening' });
+
+  // 5–6. Centerpiece (Mystery 1 + Our Father) then Crown Decades 1–5 around oval (NO Fatima prayer)
+  // Crown slot mapping (clockwise from bottom centerpiece):
+  //   Decade 1 HMs: slots 1..10,  Divider 1 (Glory Be, then M2 + OF): slot 11
+  //   Decade 2 HMs: slots 12..21, Divider 2 (Glory Be, then M3 + OF): slot 22
+  //   Decade 3 HMs: slots 23..32, Divider 3 (Glory Be, then M4 + OF): slot 33
+  //   Decade 4 HMs: slots 34..43, Divider 4 (Glory Be, then M5 + OF): slot 44
+  //   Decade 5 HMs: slots 45..54, then return to centerpiece (Glory Be + Closing)
   set.mysteries.forEach((m, dIdx) => {
     const decNum = dIdx + 1;
     const decLabel = `${set.name} · Decade ${decNum} of 5`;
+    const isFirst = dIdx === 0;
+    const dividerSlot = dIdx * 11; // 11, 22, 33, 44 for decades 2..5
+    const startAnchor = isFirst ? 'centerpiece' : 'crown';
+
     steps.push({
       kind: 'large',
-      eyebrow: decLabel,
+      eyebrow: isFirst ? `${decLabel} · Centerpiece` : `${decLabel} · Divider Bead`,
       title: `${decNum}. ${m.title}`,
       fruit: `${m.fruit} — ${m.cue}`,
       text: ROSARY_PRAYERS.ourFather.text,
       chime: 'decade',
-      decade: dIdx,
-      beadInDecade: 0
+      anchor: startAnchor,
+      beadSlot: isFirst ? 0 : dividerSlot,
+      phase: 'crown'
     });
+
+    const firstHmSlot = dIdx * 11 + 1;
     for (let b = 1; b <= 10; b++) {
       steps.push({
         kind: 'small',
@@ -43,42 +69,40 @@ function buildFullSequence(setKey) {
         title: `Hail Mary (${b} of 10)`,
         fruit: `${m.title} · ${m.fruit}`,
         text: ROSARY_PRAYERS.hailMary.text,
-        decade: dIdx,
-        beadInDecade: b
+        anchor: 'crown',
+        beadSlot: firstHmSlot + (b - 1),
+        phase: 'crown'
       });
     }
+
+    // Glory Be on the inter-decade divider bead (or centerpiece after Decade 5)
+    const isLast = dIdx === 4;
+    const nextDividerSlot = (dIdx + 1) * 11;
     steps.push({
       kind: 'large',
-      eyebrow: decLabel,
+      eyebrow: isLast ? `${decLabel} · Centerpiece` : `${decLabel} · Divider Bead`,
       title: ROSARY_PRAYERS.gloryBe.title,
       fruit: m.title,
       text: ROSARY_PRAYERS.gloryBe.text,
-      decade: dIdx,
-      beadInDecade: 11
-    });
-    steps.push({
-      kind: 'large',
-      eyebrow: decLabel,
-      title: ROSARY_PRAYERS.fatima.title,
-      fruit: m.title,
-      text: ROSARY_PRAYERS.fatima.text,
-      decade: dIdx,
-      beadInDecade: 12
+      anchor: isLast ? 'centerpiece' : 'crown',
+      beadSlot: isLast ? 55 : nextDividerSlot,
+      phase: isLast ? 'closing' : 'crown'
     });
   });
 
-  // Closing
-  steps.push({ kind: 'medallion', eyebrow: 'Closing', title: ROSARY_PRAYERS.hailHolyQueen.title, text: ROSARY_PRAYERS.hailHolyQueen.text, chime: 'decade', beadIndex: 'close-0' });
-  steps.push({ kind: 'medallion', eyebrow: 'Closing', title: ROSARY_PRAYERS.concluding.title, text: ROSARY_PRAYERS.concluding.text, beadIndex: 'close-1' });
-  steps.push({ kind: 'cross', eyebrow: 'Closing', title: ROSARY_PRAYERS.signOfCross.title, text: ROSARY_PRAYERS.signOfCross.text, chime: 'end', beadIndex: 'close-2' });
+  // 7. Closing: Hail Holy Queen + Concluding Prayer at centerpiece, final Sign of the Cross on bottom Celtic cross
+  steps.push({ kind: 'medallion', eyebrow: 'Closing · Centerpiece', title: ROSARY_PRAYERS.hailHolyQueen.title, text: ROSARY_PRAYERS.hailHolyQueen.text, chime: 'decade', anchor: 'centerpiece', beadSlot: 55, phase: 'closing' });
+  steps.push({ kind: 'medallion', eyebrow: 'Closing · Centerpiece', title: ROSARY_PRAYERS.concluding.title, text: ROSARY_PRAYERS.concluding.text, anchor: 'centerpiece', beadSlot: 55, phase: 'closing' });
+  steps.push({ kind: 'cross', eyebrow: 'Closing · Celtic Cross', title: ROSARY_PRAYERS.signOfCross.title, text: ROSARY_PRAYERS.signOfCross.text, chime: 'end', anchor: 'cross', beadSlot: 56, phase: 'closing' });
 
   return steps;
 }
 
 function buildPenalSequence(penalChoice) {
+  const isQuiet = !penalChoice || penalChoice === 'quiet';
   let heading = 'Quiet Decade';
   let fruit = 'Open contemplation — unhurried silence across ten beads.';
-  if (penalChoice && penalChoice !== 'quiet') {
+  if (!isQuiet) {
     const [setKey, idxStr] = penalChoice.split(':');
     const set = MYSTERY_SETS[setKey];
     const m = set && set.mysteries[Number(idxStr)];
@@ -89,19 +113,60 @@ function buildPenalSequence(penalChoice) {
   }
 
   const steps = [];
-  steps.push({ kind: 'cross', eyebrow: 'Irish Penal Rosary', title: ROSARY_PRAYERS.signOfCross.title, text: ROSARY_PRAYERS.signOfCross.text, chime: 'start', penalIdx: 0 });
-  steps.push({ kind: 'large', eyebrow: 'Irish Penal Rosary', title: heading, fruit, text: penalChoice === 'quiet' ? ROSARY_PRAYERS.quietDecade.text : ROSARY_PRAYERS.ourFather.text, penalIdx: 1 });
+  // 1. Bottom Celtic cross: Sign of the Cross
+  steps.push({
+    kind: 'cross',
+    eyebrow: 'Irish Penal Rosary · Celtic Cross',
+    title: ROSARY_PRAYERS.signOfCross.title,
+    text: ROSARY_PRAYERS.signOfCross.text,
+    chime: 'start',
+    penalAnchor: 'cross',
+    penalIdx: 0
+  });
+  // 2. First bead after cross: announce chosen decade/Mystery (or quiet-decade note) + Our Father
+  steps.push({
+    kind: 'large',
+    eyebrow: isQuiet ? 'Irish Penal Rosary · Quiet Intention' : 'Irish Penal Rosary · Announce & Our Father',
+    title: heading,
+    fruit,
+    text: isQuiet
+      ? `${ROSARY_PRAYERS.quietDecade.text}\n\n${ROSARY_PRAYERS.ourFather.text}`
+      : ROSARY_PRAYERS.ourFather.text,
+    penalAnchor: 'clasp',
+    penalIdx: 1
+  });
+  // 3. 10 Hail Mary ring beads
   for (let b = 1; b <= 10; b++) {
     steps.push({
       kind: 'small',
       eyebrow: `Irish Penal Rosary · Bead ${b} of 10`,
       title: `Hail Mary (${b} of 10)`,
       fruit: heading,
-      text: penalChoice === 'quiet' ? ROSARY_PRAYERS.quietDecade.text : ROSARY_PRAYERS.hailMary.text,
+      text: isQuiet ? ROSARY_PRAYERS.quietDecade.text : ROSARY_PRAYERS.hailMary.text,
+      penalAnchor: 'ring',
+      ringIdx: b,
       penalIdx: b + 1
     });
   }
-  steps.push({ kind: 'large', eyebrow: 'Irish Penal Rosary', title: ROSARY_PRAYERS.gloryBe.title, fruit: heading, text: ROSARY_PRAYERS.gloryBe.text, chime: 'end', penalIdx: 12 });
+  // 4. Glory Be (clasp) & Closing Sign of the Cross (bottom Celtic cross) — no Fatima prayer
+  steps.push({
+    kind: 'large',
+    eyebrow: 'Irish Penal Rosary · Closing',
+    title: ROSARY_PRAYERS.gloryBe.title,
+    fruit: heading,
+    text: ROSARY_PRAYERS.gloryBe.text,
+    penalAnchor: 'clasp',
+    penalIdx: 12
+  });
+  steps.push({
+    kind: 'cross',
+    eyebrow: 'Irish Penal Rosary · Celtic Cross',
+    title: ROSARY_PRAYERS.signOfCross.title,
+    text: ROSARY_PRAYERS.signOfCross.text,
+    chime: 'end',
+    penalAnchor: 'cross',
+    penalIdx: 13
+  });
   return steps;
 }
 
@@ -118,6 +183,71 @@ function buildCelticCrossSvg(cx, topY, scale = 1, active = false) {
   </g>`;
 }
 
+// Precompute uniform arc-length bead coordinates around the Full Rosary oval
+// with radius-weighted clearance so no beads ever overlap or bunch at the junction.
+function computeArcLengthOvalCoords(cx, cy, rx, ry) {
+  const SAMPLES = 1024;
+  const startAngle = Math.PI / 2; // bottom centerpiece (6 o'clock)
+  const pts = [];
+  const cumLen = [0];
+
+  for (let i = 0; i <= SAMPLES; i++) {
+    // Increase angle clockwise in SVG coordinates (6 -> 9 -> 12 -> 3 -> 6 o'clock)
+    const t = startAngle + (i / SAMPLES) * Math.PI * 2;
+    const x = cx + Math.cos(t) * rx;
+    const y = cy + Math.sin(t) * ry;
+    pts.push({ x, y });
+    if (i > 0) {
+      const dx = x - pts[i - 1].x;
+      const dy = y - pts[i - 1].y;
+      cumLen.push(cumLen[i - 1] + Math.hypot(dx, dy));
+    }
+  }
+  const totalLen = cumLen[SAMPLES];
+
+  // Slot 0 = centerpiece (bottom medallion); slots 1..54 = 50 HM + 4 inter-decade dividers
+  const pads = [9.5]; // centerpiece vertical/visual clearance radius
+  for (let s = 1; s <= 54; s++) {
+    const isDivider = (s % 11 === 0); // 11, 22, 33, 44
+    pads.push(isDivider ? 6.8 : 4.2);
+  }
+  const occupied = pads.reduce((acc, p) => acc + p * 2, 0);
+  const gap = Math.max(2, (totalLen - occupied) / 55);
+
+  function pointAtArc(targetS) {
+    let s = ((targetS % totalLen) + totalLen) % totalLen;
+    let lo = 0, hi = SAMPLES;
+    while (lo < hi - 1) {
+      const mid = (lo + hi) >> 1;
+      if (cumLen[mid] <= s) lo = mid;
+      else hi = mid;
+    }
+    const seg = cumLen[hi] - cumLen[lo] || 1;
+    const f = (s - cumLen[lo]) / seg;
+    return {
+      x: pts[lo].x + (pts[hi].x - pts[lo].x) * f,
+      y: pts[lo].y + (pts[hi].y - pts[lo].y) * f
+    };
+  }
+
+  const coords = [];
+  let cursor = 0; // slot 0 starts at centerpiece
+  for (let s = 0; s <= 54; s++) {
+    if (s > 0) {
+      cursor += pads[s - 1] + gap + pads[s];
+    }
+    const p = pointAtArc(cursor);
+    coords.push({ slot: s, x: p.x, y: p.y, isDivider: s > 0 && (s % 11 === 0) });
+  }
+  return coords;
+}
+
+const FULL_OVAL_CX = 180;
+const FULL_OVAL_CY = 136;
+const FULL_OVAL_RX = 124;
+const FULL_OVAL_RY = 102;
+const FULL_OVAL_COORDS = computeArcLengthOvalCoords(FULL_OVAL_CX, FULL_OVAL_CY, FULL_OVAL_RX, FULL_OVAL_RY);
+
 function renderBeadSvg(svg, mode, stepObj) {
   if (!svg) return;
   const cx = 180;
@@ -133,23 +263,24 @@ function renderBeadSvg(svg, mode, stepObj) {
 
     let beads = '';
     for (let i = 1; i <= totalBeads; i++) {
-      // Distribute 10 beads gracefully around the ring starting just past the bottom anchor
-      const ang = Math.PI / 2 + 0.34 + ((i - 1) / (totalBeads - 1)) * (Math.PI * 2 - 0.68);
+      // Equal arc spacing clockwise starting just left of bottom clasp
+      const ang = Math.PI / 2 + 0.36 + ((i - 1) / (totalBeads - 1)) * (Math.PI * 2 - 0.72);
       const x = cx + Math.cos(ang) * R;
       const y = cy + Math.sin(ang) * R;
-      const active = curPenal === i + 1;
+      const active = stepObj.penalAnchor === 'ring' && stepObj.ringIdx === i;
       const done = curPenal > i + 1;
-      const r = active ? 12.5 : 9.2;
+      const r = active ? 12.2 : 9.0;
       const fill = active ? '#ffe58a' : (done ? '#d9a441' : '#3a3048');
       const stroke = active ? '#fff4cc' : (done ? '#f7d682' : 'rgba(224,168,38,0.45)');
       const glow = active ? ' filter="url(#rosaryGlow)"' : '';
       beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.5 : 1.5}"${glow} />`;
     }
 
-    const claspActive = curPenal === 1 || curPenal === 12;
-    const clasp = `<circle cx="${cx}" cy="${cy + R}" r="${claspActive ? 8 : 6}" fill="${claspActive ? '#ffe58a' : '#8f6c38'}" stroke="#231a12" stroke-width="1.2"${claspActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
-    const crossActive = curPenal === 0 || curPenal === 12;
-    const crossStem = buildCelticCrossSvg(cx, cy + R + 26, 1.05, crossActive);
+    const claspActive = stepObj.penalAnchor === 'clasp';
+    const claspDone = curPenal > 1 && !claspActive;
+    const clasp = `<circle cx="${cx}" cy="${cy + R}" r="${claspActive ? 8.5 : 6.4}" fill="${claspActive ? '#ffe58a' : (claspDone ? '#d9a441' : '#8f6c38')}" stroke="${claspActive ? '#fff4cc' : '#231a12'}" stroke-width="${claspActive ? 2.2 : 1.2}"${claspActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
+    const crossActive = stepObj.penalAnchor === 'cross';
+    const crossStem = buildCelticCrossSvg(cx, cy + R + 28, 1.05, crossActive);
 
     svg.innerHTML = `
       <defs>
@@ -167,72 +298,53 @@ function renderBeadSvg(svg, mode, stepObj) {
     return;
   }
 
-  // Full 5-Decade Pendant Rosary: upper oval loop (55 beads), center medallion, invitatory drop & bottom Celtic cross
-  const cy = 140;
-  const rx = 122;
-  const ry = 104;
-  const loop = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="rgba(224,168,38,0.22)" stroke-width="1.6" />`;
-  const dropLine = `<line x1="${cx}" y1="${cy + ry}" x2="${cx}" y2="334" stroke="rgba(224,168,38,0.42)" stroke-width="1.8" />`;
+  // Full 5-Decade Pendant Rosary: true arc-length oval (54 crown beads) + centerpiece + uniform vertical stem + Celtic cross
+  const loop = `<ellipse cx="${FULL_OVAL_CX}" cy="${FULL_OVAL_CY}" rx="${FULL_OVAL_RX}" ry="${FULL_OVAL_RY}" fill="none" stroke="rgba(224,168,38,0.22)" stroke-width="1.6" />`;
+  const medY = FULL_OVAL_CY + FULL_OVAL_RY; // 238
+  const dropLine = `<line x1="${cx}" y1="${medY}" x2="${cx}" y2="334" stroke="rgba(224,168,38,0.42)" stroke-width="1.8" />`;
 
-  const activeDec = Number.isInteger(stepObj.decade) ? stepObj.decade : -1;
-  const activeBead = Number.isInteger(stepObj.beadInDecade) ? stepObj.beadInDecade : -1;
-  const bid = typeof stepObj.beadIndex === 'string' ? stepObj.beadIndex : '';
-  const isClosing = bid.startsWith('close');
-  const isOpening = bid.startsWith('open');
+  const anchor = stepObj.anchor || 'cross';
+  const curSlot = Number.isInteger(stepObj.beadSlot) ? stepObj.beadSlot : -1;
+  const isOpening = stepObj.phase === 'opening';
+  const isClosing = stepObj.phase === 'closing';
 
+  // Render the 54 arc-length spaced crown beads (slots 1..54)
   let beads = '';
-  const totalSlots = 55;
-  for (let s = 0; s < totalSlots; s++) {
-    const dec = Math.floor(s / 11);
-    const local = s % 11; // 0 = Our Father, 1..10 = Hail Mary
-    // Start just left of the bottom medallion and travel around the crown
-    const ang = Math.PI / 2 + 0.14 + (s / totalSlots) * (Math.PI * 2 - 0.28);
-    const x = cx + Math.cos(ang) * rx;
-    const y = cy + Math.sin(ang) * ry;
-    const isLarge = local === 0;
-
-    let done = false;
-    let active = false;
-    if (isClosing) {
-      done = true;
-    } else if (activeDec >= 0) {
-      if (dec < activeDec) done = true;
-      else if (dec === activeDec) {
-        if (activeBead === 11 || activeBead === 12) done = true;
-        else if (local < activeBead) done = true;
-        else if (local === activeBead) active = true;
-      }
-    }
-
-    const r = active ? (isLarge ? 10 : 7.8) : (isLarge ? 7.2 : 4.6);
+  for (let s = 1; s <= 54; s++) {
+    const pt = FULL_OVAL_COORDS[s];
+    const isLarge = pt.isDivider;
+    const active = anchor === 'crown' && curSlot === s;
+    const done = isClosing || (curSlot > s);
+    const r = active ? (isLarge ? 9.4 : 7.0) : (isLarge ? 6.6 : 4.2);
     const fill = active ? '#ffe58a' : (done ? '#d9a441' : (isLarge ? '#59442e' : '#352c42'));
     const stroke = active ? '#fff4cc' : (done ? '#f7d682' : 'rgba(224,168,38,0.38)');
     const glow = active ? ' filter="url(#rosaryGlow)"' : '';
-    beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.05}"${glow} />`;
+    beads += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.05}"${glow} />`;
   }
 
-  // Center pendant medallion (between crown loop and invitatory beads)
-  const medY = cy + ry;
-  const medActive = isClosing && bid !== 'close-2';
-  const medFill = medActive ? '#ffe58a' : (activeDec >= 0 || isClosing ? '#c99b4d' : '#7b5c30');
-  const med = `<ellipse cx="${cx}" cy="${medY}" rx="8" ry="9.5" fill="${medFill}" stroke="#231a12" stroke-width="1.2"${medActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
+  // Centerpiece / junction medallion at bottom of oval (Mystery 1 + Our Father, Decade 5 Glory Be, and Closing)
+  const medActive = anchor === 'centerpiece';
+  const medDone = !isOpening && !medActive;
+  const medFill = medActive ? '#ffe58a' : (medDone ? '#c99b4d' : '#7b5c30');
+  const medStroke = medActive ? '#fff4cc' : '#231a12';
+  const med = `<ellipse cx="${cx}" cy="${medY}" rx="7.8" ry="9" fill="${medFill}" stroke="${medStroke}" stroke-width="${medActive ? 2.2 : 1.2}"${medActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
 
-  // Invitatory pendant beads: Our Father, 3 Hail Marys, Glory Be
-  const dropSpecs = [
-    { key: 'open-2', y: 264, r: 6.4 },
-    { key: 'open-hm-1', y: 281, r: 4.8 },
-    { key: 'open-hm-2', y: 295, r: 4.8 },
-    { key: 'open-hm-3', y: 309, r: 4.8 },
-    { key: 'open-glory', y: 325, r: 6.2 }
+  // Vertical pendant stem beads with uniform edge-to-edge spacing (bottom -> top order)
+  const stemSpecs = [
+    { key: 'stem-of', y: 315, r: 6.2 },     // First large stem bead: Our Father
+    { key: 'stem-hm-1', y: 300, r: 4.2 },   // 3 small stem beads: Hail Mary x 3
+    { key: 'stem-hm-2', y: 287, r: 4.2 },
+    { key: 'stem-hm-3', y: 274, r: 4.2 },
+    { key: 'stem-glory', y: 259, r: 5.2 }   // Stem-to-center link: Glory Be
   ];
-  const openOrder = ['open-0', 'open-1', 'open-2', 'open-hm-1', 'open-hm-2', 'open-hm-3', 'open-glory'];
-  const curOpenIdx = openOrder.indexOf(bid);
+  const stemOrder = ['cross', 'stem-of', 'stem-hm-1', 'stem-hm-2', 'stem-hm-3', 'stem-glory'];
+  const curStemIdx = stemOrder.indexOf(anchor);
 
   let dropBeads = '';
-  dropSpecs.forEach(sp => {
-    const spIdx = openOrder.indexOf(sp.key);
-    const active = bid === sp.key;
-    const done = !isOpening || (curOpenIdx > spIdx && spIdx >= 0);
+  stemSpecs.forEach(sp => {
+    const spIdx = stemOrder.indexOf(sp.key);
+    const active = anchor === sp.key;
+    const done = !isOpening || (curStemIdx > spIdx && spIdx >= 0);
     const r = active ? sp.r + 2.2 : sp.r;
     const fill = active ? '#ffe58a' : (done ? '#d9a441' : '#3d3147');
     const stroke = active ? '#fff4cc' : (done ? '#f7d682' : 'rgba(224,168,38,0.42)');
@@ -240,8 +352,8 @@ function renderBeadSvg(svg, mode, stepObj) {
   });
 
   // Ringed Celtic cross anchored at bottom of pendant
-  const crossActive = bid === 'open-0' || bid === 'open-1' || bid === 'close-2';
-  const cross = buildCelticCrossSvg(cx, 336, 1.05, crossActive);
+  const crossActive = anchor === 'cross';
+  const cross = buildCelticCrossSvg(cx, 330, 1.0, crossActive);
 
   svg.innerHTML = `
     <defs>

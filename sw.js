@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abbey-of-light-v15';
+const CACHE_NAME = 'abbey-of-light-v16';
 const ASSETS = [
   './',
   './index.html',
@@ -29,6 +29,7 @@ const ASSETS = [
   './js/core/computus-math.js',
   './js/core/visual-mode.js',
   './js/core/textures.js',
+  './js/core/stained-glass.js',
   './js/data/windows-data.js',
   './js/data/plates-data.js',
   './js/data/airs-data.js',

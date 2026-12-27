@@ -3,6 +3,8 @@ import { appState, saveState } from '../core/state.js';
 import { chimesEnabled, ensureAudio, playChime, playChord, AbbeyShared } from '../core/audio.js';
 import { showToast } from '../core/unlocks.js';
 import { WINS } from '../data/windows-data.js';
+import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
+import { applyAntiqueGlassPass } from '../core/stained-glass.js';
 
 /* ============================================================
  * 5. TAB 3 — 12 STAINED-GLASS WINDOWS (SWAP + ROTATE & 4x4)
@@ -130,6 +132,7 @@ import { WINS } from '../data/windows-data.js';
  }
 
  const canvasCache = {};
+ const illumCanvasCache = {};
  const targetSnapCache = {};
 
  function getWindowCanvas(s) {
@@ -139,6 +142,30 @@ import { WINS } from '../data/windows-data.js';
  targetSnapCache[s.id] = new Uint8ClampedArray(c.getContext('2d').getImageData(0, 0, 400, 400).data);
  }
  return canvasCache[s.id];
+ }
+
+ function getDisplayWindowCanvas(s) {
+ const base = getWindowCanvas(s);
+ if (!isIlluminated()) return base;
+ if (!illumCanvasCache[s.id]) {
+ const c = document.createElement('canvas');
+ c.width = 400; c.height = 400;
+ const ctx = c.getContext('2d');
+ ctx.drawImage(base, 0, 0);
+ const winIdx = WINS.findIndex(w => w.id === s.id);
+ applyAntiqueGlassPass(ctx, 400, 400, {
+ tintHex: s.c1 || '#e0a826',
+ tintSec: s.c2 || s.bg || '#244b8f',
+ warm: true,
+ circular: false,
+ seed: (winIdx >= 0 ? winIdx + 1 : 1) * 17,
+ saddleBars: true,
+ outerLead: true,
+ glowStrength: 0.22
+ });
+ illumCanvasCache[s.id] = c;
+ }
+ return illumCanvasCache[s.id];
  }
 
  function isPaneCorrect(s, st, slotIdx) {
@@ -279,7 +306,7 @@ import { WINS } from '../data/windows-data.js';
  function renderWin() {
  const s = WINS.find(x => x.id === activeWin) || WINS[0];
  const st = ensureWinState(s, false);
- const fullCanvas = getWindowCanvas(s);
+ const fullCanvas = getDisplayWindowCanvas(s);
  const grid = document.getElementById('glassGrid');
  document.getElementById('winTitleLabel').textContent = s.name.toUpperCase();
  grid.innerHTML = '';
@@ -455,6 +482,7 @@ import { WINS } from '../data/windows-data.js';
  };
  }
  onEnter.windows = () => { updateModeUI(); renderWinSelector(); renderWin(); };
+ onVisualModeChange(() => renderWin());
  updateModeUI();
  renderWinSelector();
  renderWin();

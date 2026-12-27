@@ -3,6 +3,7 @@ import { appState, saveState } from '../core/state.js';
 import { audioCtx, chimesEnabled, ensureAudio, playChime, getActiveBellProfile, synthesizeBell, onMuteChange, AbbeyShared } from '../core/audio.js';
 import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
+import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvgStoneEmbrasure, LEAD_DARK, LEAD_HI } from '../core/stained-glass.js';
 
  /* ============================================================
  * 4. TAB 2 — THE CHAPEL (12 BEESWAX CANDLES & ROSE WINDOW)
@@ -200,76 +201,15 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
 
  function buildChapelGlassDefs(tintHex, tintSec, sColor, skyTop, litRatio) {
- const hNow = new Date().getHours();
- const warmHour = (hNow >= 5 && hNow <= 9) || (hNow >= 16 && hNow <= 20);
- const centerGlow = warmHour ? '#fff0c4' : '#dceaff';
- const bloomOp = (0.18 + litRatio * 0.24).toFixed(2);
- return `<defs>
- <pattern id="chapelStoneEmb" patternUnits="userSpaceOnUse" width="120" height="120">
- <image href="./assets/illuminated/stone-wall.webp" x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid slice" />
- </pattern>
- <filter id="chapelAntiqueGlass" x="-5%" y="-5%" width="110%" height="110%">
- <feTurbulence type="fractalNoise" baseFrequency="0.065 0.09" numOctaves="3" seed="17" result="mottle" />
- <feColorMatrix in="mottle" type="matrix" values="0.28 0 0 0 0.72  0 0.26 0 0 0.70  0 0 0.24 0 0.68  0 0 0 1 0" result="tintedMottle" />
- <feBlend in="SourceGraphic" in2="tintedMottle" mode="multiply" result="marbled" />
- <feComponentTransfer in="marbled" result="lifted">
- <feFuncR type="linear" slope="1.14" intercept="0.02" />
- <feFuncG type="linear" slope="1.12" intercept="0.015" />
- <feFuncB type="linear" slope="1.10" intercept="0.01" />
- </feComponentTransfer>
- </filter>
- <filter id="chapelLeadBevel" x="-4%" y="-4%" width="108%" height="108%">
- <feDropShadow dx="0.9" dy="1.1" stdDeviation="0.9" flood-color="#060408" flood-opacity="0.72" />
- </filter>
- <radialGradient id="chapelBacklitGlow" cx="50%" cy="46%" r="54%">
- <stop offset="0%" stop-color="${centerGlow}" stop-opacity="${bloomOp}" />
- <stop offset="52%" stop-color="${tintHex}" stop-opacity="0.14" />
- <stop offset="86%" stop-color="${tintSec}" stop-opacity="0.16" />
- <stop offset="100%" stop-color="#0a0810" stop-opacity="0.58" />
- </radialGradient>
- <radialGradient id="chapelPaneRim" cx="50%" cy="50%" r="50%">
- <stop offset="78%" stop-color="rgba(0,0,0,0)" />
- <stop offset="94%" stop-color="rgba(8,6,12,0.44)" />
- <stop offset="100%" stop-color="rgba(4,3,8,0.82)" />
- </radialGradient>
- <clipPath id="chapelGlassClip"><circle cx="110" cy="110" r="93" /></clipPath>
- <radialGradient id="chapelRoseBg" cx="50%" cy="50%" r="50%">
- <stop offset="0%" stop-color="#fff0bd" />
- <stop offset="52%" stop-color="${sColor}" />
- <stop offset="100%" stop-color="${skyTop}" />
- </radialGradient>
- <linearGradient id="chapelLiveSkyG" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0%" stop-color="${skyTop}" />
- <stop offset="55%" stop-color="${tintSec}" />
- <stop offset="100%" stop-color="${sColor}" />
- </linearGradient>
- <clipPath id="chapelLiveClip"><circle cx="110" cy="110" r="93" /></clipPath>
- </defs>`;
+ return buildSvgGlassDefs({ tintHex, tintSec, sColor, skyTop, litRatio, prefix: 'chapel' });
  }
 
  function buildChapelSeedOverlay() {
- let seeds = '';
- for (let i = 0; i < 48; i++) {
- const ang = (i * 137.5) * Math.PI / 180;
- const rad = Math.sqrt((i + 0.5) / 48) * 89;
- const sx = (110 + Math.cos(ang) * rad).toFixed(1);
- const sy = (110 + Math.sin(ang) * rad).toFixed(1);
- const r = (0.55 + (i % 3) * 0.42).toFixed(2);
- const op = (0.10 + (i % 4) * 0.05).toFixed(2);
- seeds += `<circle cx="${sx}" cy="${sy}" r="${r}" fill="#fff7e2" fill-opacity="${op}" />`;
- }
- return `<g clip-path="url(#chapelGlassClip)" pointer-events="none">${seeds}</g>`;
+ return buildSvgSeedOverlay({ cx: 110, cy: 110, radius: 89, count: 48, clipId: 'chapelGlassClip' });
  }
 
  function buildChapelStoneEmbrasure() {
- return `<g pointer-events="none">
- <circle cx="110" cy="110" r="103" fill="none" stroke="url(#chapelStoneEmb)" stroke-width="14" />
- <circle cx="110" cy="110" r="103" fill="none" stroke="rgba(10,8,10,0.58)" stroke-width="14" />
- <circle cx="110" cy="110" r="108.5" fill="none" stroke="rgba(220,180,104,0.22)" stroke-width="1.2" />
- <circle cx="110" cy="110" r="94.5" fill="none" stroke="#1a191b" stroke-width="5.2" />
- <circle cx="110" cy="110" r="96.2" fill="none" stroke="rgba(255,232,188,0.24)" stroke-width="0.9" />
- <circle cx="110" cy="110" r="92.8" fill="none" stroke="rgba(6,4,8,0.72)" stroke-width="1.6" />
- </g>`;
+ return buildSvgStoneEmbrasure('chapel');
  }
 
  function renderRoseSvg(litRatio, astro, winKey = 'rose') {
@@ -435,20 +375,61 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const op = (0.45 + litRatio * 0.50).toFixed(2);
  const lancetMarkup = illum
  ? `<defs>
- <radialGradient id="lancetGlow" cx="50%" cy="42%" r="60%">
- <stop offset="0%" stop-color="#fff1c8" stop-opacity="0.34" />
- <stop offset="55%" stop-color="${tintHex}" stop-opacity="0.18" />
- <stop offset="100%" stop-color="#08060c" stop-opacity="0.54" />
+ <pattern id="lancetStoneEmb" patternUnits="userSpaceOnUse" width="90" height="90">
+ <image href="./assets/illuminated/stone-wall.webp" x="0" y="0" width="90" height="90" preserveAspectRatio="xMidYMid slice" />
+ </pattern>
+ <filter id="lancetAntiqueGlass" x="-5%" y="-5%" width="110%" height="110%">
+ <feTurbulence type="fractalNoise" baseFrequency="0.08 0.12" numOctaves="3" seed="29" result="mottle" />
+ <feColorMatrix in="mottle" type="matrix" values="0.28 0 0 0 0.72  0 0.26 0 0 0.70  0 0 0.24 0 0.68  0 0 0 1 0" result="tinted" />
+ <feBlend in="SourceGraphic" in2="tinted" mode="multiply" />
+ </filter>
+ <radialGradient id="lancetGlow" cx="50%" cy="40%" r="62%">
+ <stop offset="0%" stop-color="#fff1c8" stop-opacity="${(0.28 + litRatio * 0.24).toFixed(2)}" />
+ <stop offset="56%" stop-color="${tintHex}" stop-opacity="0.20" />
+ <stop offset="100%" stop-color="#08060c" stop-opacity="0.62" />
  </radialGradient>
+ <linearGradient id="lancetSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+ <stop offset="0%" stop-color="rgba(255,248,226,0.12)" />
+ <stop offset="46%" stop-color="rgba(255,248,226,0.0)" />
+ <stop offset="54%" stop-color="rgba(255,248,226,0.14)" />
+ <stop offset="100%" stop-color="rgba(8,6,12,0.22)" />
+ </linearGradient>
+ <clipPath id="lancetClip"><path d="M13 163 L13 60 Q13 21 30 14 Q47 21 47 60 L47 163 Z" /></clipPath>
  </defs>
- <path d="M8 168 L8 58 Q8 12 30 6 Q52 12 52 58 L52 168 Z" fill="${tintSec}" fill-opacity="${op}" stroke="#1a191b" stroke-width="5" />
- <path d="M14 162 L14 60 Q14 22 30 16 Q46 22 46 60 L46 162 Z" fill="${tintHex}" fill-opacity="0.46" stroke="#1a191b" stroke-width="2.8" />
- <path d="M14 162 L14 60 Q14 22 30 16 Q46 22 46 60 L46 162 Z" fill="url(#lancetGlow)" />
- <circle cx="30" cy="48" r="10" fill="#f7d682" fill-opacity="0.78" stroke="#1a191b" stroke-width="2.4" />
- <line x1="30" y1="58" x2="30" y2="162" stroke="#1a191b" stroke-width="2.6" />
- <line x1="14" y1="96" x2="46" y2="96" stroke="#1a191b" stroke-width="2.4" />
- <line x1="14" y1="130" x2="46" y2="130" stroke="#1a191b" stroke-width="2.4" />
- <line x1="31.2" y1="58" x2="31.2" y2="162" stroke="rgba(255,234,192,0.22)" stroke-width="0.7" />`
+ <!-- Outer recessed stone arch reveal -->
+ <path d="M4 172 L4 56 Q4 9 30 2 Q56 9 56 56 L56 172 Z" fill="url(#lancetStoneEmb)" stroke="${LEAD_DARK}" stroke-width="2" />
+ <path d="M4 172 L4 56 Q4 9 30 2 Q56 9 56 56 L56 172 Z" fill="rgba(10,8,10,0.48)" stroke="rgba(220,180,104,0.22)" stroke-width="1" />
+ <!-- Inner jewel-tone antique glass panels -->
+ <g clip-path="url(#lancetClip)" filter="url(#lancetAntiqueGlass)">
+ <rect x="12" y="12" width="36" height="154" fill="${tintSec}" fill-opacity="${op}" />
+ <rect x="13" y="64" width="17" height="32" fill="${tintHex}" fill-opacity="0.56" />
+ <rect x="30" y="96" width="17" height="34" fill="${tintHex}" fill-opacity="0.52" />
+ <rect x="13" y="130" width="17" height="33" fill="${tintHex}" fill-opacity="0.48" />
+ <!-- Trefoil tracery head -->
+ <circle cx="30" cy="40" r="8" fill="#f7d682" fill-opacity="0.82" />
+ <circle cx="22.5" cy="49" r="6" fill="${tintHex}" fill-opacity="0.72" />
+ <circle cx="37.5" cy="49" r="6" fill="${tintHex}" fill-opacity="0.72" />
+ <!-- Seed specks -->
+ <circle cx="20" cy="78" r="0.9" fill="#fff7e2" fill-opacity="0.28" />
+ <circle cx="39" cy="84" r="1.1" fill="#fff7e2" fill-opacity="0.22" />
+ <circle cx="24" cy="112" r="0.8" fill="#fff7e2" fill-opacity="0.26" />
+ <circle cx="36" cy="144" r="1.0" fill="#fff7e2" fill-opacity="0.24" />
+ </g>
+ <!-- Backlit translucency & diagonal sheen -->
+ <path d="M13 163 L13 60 Q13 21 30 14 Q47 21 47 60 L47 163 Z" fill="url(#lancetGlow)" />
+ <path d="M13 163 L13 60 Q13 21 30 14 Q47 21 47 60 L47 163 Z" fill="url(#lancetSheen)" />
+ <!-- 3D beveled lead cames, trefoil frame & horizontal iron saddle bars -->
+ <path d="M13 163 L13 60 Q13 21 30 14 Q47 21 47 60 L47 163 Z" fill="none" stroke="${LEAD_DARK}" stroke-width="3.6" />
+ <path d="M14.2 162 L14.2 60.5 Q14.2 22.8 30 16 Q45.8 22.8 45.8 60.5 L45.8 162 Z" fill="none" stroke="${LEAD_HI}" stroke-width="0.7" />
+ <circle cx="30" cy="40" r="8" fill="none" stroke="${LEAD_DARK}" stroke-width="2.4" />
+ <circle cx="22.5" cy="49" r="6" fill="none" stroke="${LEAD_DARK}" stroke-width="2.1" />
+ <circle cx="37.5" cy="49" r="6" fill="none" stroke="${LEAD_DARK}" stroke-width="2.1" />
+ <line x1="30" y1="55" x2="30" y2="163" stroke="${LEAD_DARK}" stroke-width="2.6" />
+ <line x1="31.1" y1="55" x2="31.1" y2="163" stroke="${LEAD_HI}" stroke-width="0.6" />
+ <line x1="13" y1="96" x2="47" y2="96" stroke="${LEAD_DARK}" stroke-width="2.6" />
+ <line x1="13" y1="130" x2="47" y2="130" stroke="${LEAD_DARK}" stroke-width="2.6" />
+ <line x1="13" y1="95.1" x2="47" y2="95.1" stroke="${LEAD_HI}" stroke-width="0.6" />
+ <line x1="13" y1="129.1" x2="47" y2="129.1" stroke="${LEAD_HI}" stroke-width="0.6" />`
  : `<path d="M8 168 L8 58 Q8 12 30 6 Q52 12 52 58 L52 168 Z" fill="${tintSec}" fill-opacity="${op}" stroke="#4d4259" stroke-width="4" />
  <path d="M14 162 L14 60 Q14 22 30 16 Q46 22 46 60 L46 162 Z" fill="${tintHex}" fill-opacity="0.42" stroke="#110e18" stroke-width="2" />
  <circle cx="30" cy="48" r="10" fill="#f7d682" fill-opacity="0.72" stroke="#110e18" stroke-width="2" />
@@ -797,33 +778,16 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  mctx.fillRect(0, 0, 220, 220);
 
  if (isIlluminated()) {
- // Organic antique glass marbling washes & seed specks
- mctx.save();
- for (let m = 0; m < 10; m++) {
- const mx = 34 + ((m * 47) % 152);
- const my = 30 + ((m * 61) % 160);
- const mr = 24 + (m % 4) * 10;
- const mg = mctx.createRadialGradient(mx, my, 2, mx, my, mr);
- mg.addColorStop(0, m % 2 === 0 ? 'rgba(255,244,210,0.09)' : 'rgba(12,8,16,0.14)');
- mg.addColorStop(1, 'rgba(0,0,0,0)');
- mctx.fillStyle = mg;
- mctx.beginPath(); mctx.arc(mx, my, mr, 0, Math.PI * 2); mctx.fill();
- }
- mctx.fillStyle = 'rgba(255, 248, 228, 0.10)';
- for (let g = 0; g < 130; g++) {
- const gx = ((g * 73) % 206) + 7;
- const gy = ((g * 137) % 206) + 7;
- const gr = (g % 5 === 0) ? 1.5 : 0.9;
- mctx.beginPath(); mctx.arc(gx, gy, gr, 0, Math.PI * 2); mctx.fill();
- }
- // Outer beveled oxidized-lead came ring with specular inner rim
- mctx.strokeStyle = '#1a191b';
- mctx.lineWidth = 7;
- mctx.beginPath(); mctx.arc(110, 110, 105, 0, Math.PI * 2); mctx.stroke();
- mctx.strokeStyle = 'rgba(255,232,188,0.22)';
- mctx.lineWidth = 1;
- mctx.beginPath(); mctx.arc(110, 110, 101.5, 0, Math.PI * 2); mctx.stroke();
- mctx.restore();
+ applyAntiqueGlassPass(mctx, 220, 220, {
+ tintHex,
+ tintSec,
+ warm: warmHour,
+ circular: true,
+ seed: mountedId.length * 13 + 7,
+ saddleBars: true,
+ outerLead: true,
+ glowStrength: 0.22 + ratio * 0.14
+ });
  } else {
  // Seeded subtle glass stipple
  mctx.fillStyle = 'rgba(255, 248, 228, 0.045)';
@@ -832,12 +796,11 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const gy = ((g * 137) % 210) + 5;
  mctx.fillRect(gx, gy, 2, 1.2);
  }
- }
 
  // Lead-came cusp notches around outer stone fillet
  mctx.save();
- mctx.strokeStyle = isIlluminated() ? 'rgba(26, 25, 27, 0.88)' : 'rgba(20, 16, 26, 0.72)';
- mctx.lineWidth = isIlluminated() ? 2.6 : 2;
+ mctx.strokeStyle = 'rgba(20, 16, 26, 0.72)';
+ mctx.lineWidth = 2;
  for (let k = 0; k < 12; k++) {
  const a = (k * Math.PI) / 6;
  const r0 = 98, r1 = 109;
@@ -847,6 +810,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  mctx.stroke();
  }
  mctx.restore();
+ }
  } else {
  roseSvg.classList.remove('hidden');
  if (mountedWrap) mountedWrap.classList.add('hidden');

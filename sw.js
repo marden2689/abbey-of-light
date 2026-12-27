@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abbey-of-light-v23';
+const CACHE_NAME = 'abbey-of-light-v24';
 const ASSETS = [
   './',
   './index.html',
@@ -74,6 +74,28 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isCodeOrDoc =
+    req.mode === 'navigate' ||
+    /\.(?:html|js|mjs|css|json)$/i.test(url.pathname) ||
+    url.pathname.endsWith('/');
+
+  if (isCodeOrDoc) {
+    // Network-first for HTML/JS/CSS so online reloads never serve stale mismatched ES modules
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+        }
+        return res;
+      }).catch(() =>
+        caches.match(req).then((cached) => cached || (req.mode === 'navigate' ? caches.match('./index.html') : undefined))
+      )
+    );
+    return;
+  }
+
+  // Cache-first with background refresh for static images/icons
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req).then((res) => {
@@ -83,9 +105,7 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       }).catch(() => cached);
-
-      if (cached) return cached;
-      return networkFetch.then((res) => res || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
+      return cached || networkFetch;
     })
   );
 });

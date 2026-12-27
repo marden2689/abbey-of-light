@@ -1098,4 +1098,50 @@
   background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--chapel-tint, #e0a826) 22%, transparent) 0%, transparent 70%);
 }
 
+/* ------------------------------------------------------------
+ * 11. THE CLOISTER — Illuminated Coastal-Monastic Layering
+ * Hide only flat Classic background shapes so dynamic weather,
+ * interactive well ripples, and bird/firefly sightings stay live.
+ * ------------------------------------------------------------ */
+[data-visual="illuminated"] #cloisterSceneSvg > g[clip-path="url(#cArchClip)"] > rect[fill="url(#cSky)"],
+[data-visual="illuminated"] #cloisterSceneSvg > g[clip-path="url(#cArchClip)"] > rect[fill="url(#cSeaGrad)"],
+[data-visual="illuminated"] #cloisterSceneSvg > g[clip-path="url(#cArchClip)"] > path[fill="#18322e"],
+[data-visual="illuminated"] #cloisterSceneSvg > g[clip-path="url(#cArchClip)"] > g[fill="#121c1d"],
+[data-visual="illuminated"] #cloisterStarsGroup,
+[data-visual="illuminated"] #cloisterSunGroup,
+[data-visual="illuminated"] #cloisterMoonGroup,
+[data-visual="illuminated"] #cloisterIvyLeft,
+[data-visual="illuminated"] #cloisterIvyRight,
+[data-visual="illuminated"] #cloisterBasinGroup > path,
+[data-visual="illuminated"] #cloisterBasinGroup > ellipse:not(#cloisterBasinHit),
+[data-visual="illuminated"] #cloisterSceneSvg > path[stroke="#5a4f63"],
+[data-visual="illuminated"] #cloisterSceneSvg > path[stroke="#e0a826"],
+[data-visual="illuminated"] #cloisterSceneSvg > rect[fill="#3a3242"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-visual="illuminated"] #cloisterSceneSvg .cloister-cloud-bank {
+  animation: cloisterCloudDrift 34s ease-in-out infinite alternate;
+}
+
+@keyframes cloisterCloudDrift {
+  0% { transform: translateX(-12px); }
+  100% { transform: translateX(14px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-visual="illuminated"] #cloisterSceneSvg .cloister-cloud-bank,
+  [data-visual="illuminated"] #cloisterSceneSvg .sky-star,
+  [data-visual="illuminated"] #cloisterSceneSvg .ivy-left,
+  [data-visual="illuminated"] #cloisterSceneSvg .ivy-right,
+  [data-visual="illuminated"] #cloisterSceneSvg .basin-ripple,
+  [data-visual="illuminated"] #cloisterSceneSvg .rain-streak,
+  [data-visual="illuminated"] #cloisterSceneSvg .surf-crest,
+  [data-visual="illuminated"] #cloisterSceneSvg .mist-band {
+    animation: none !important;
+  }
+}
+
+
 

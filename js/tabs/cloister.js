@@ -2,6 +2,7 @@ import { onEnter } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
 import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeyShared } from '../core/audio.js';
 import { showToast, CLOISTER_SIGHTINGS_KEY, getCloisterSightings, checkAllUnlocks } from '../core/unlocks.js';
+import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
 /* ============================================================
  * 8. TAB 6 — THE CLOISTER (LIVING COURTYARD SOUNDSCAPE)
@@ -339,9 +340,275 @@ import { showToast, CLOISTER_SIGHTINGS_KEY, getCloisterSightings, checkAllUnlock
  `;
  }
 
+ function buildCrateredMoonSvg(phase, cx, cy, r) {
+ const p = ((phase % 1) + 1) % 1;
+ const k = Math.cos(p * Math.PI * 2);
+ const rx = Math.abs(k) * r;
+ const waxing = p < 0.5;
+ let litPath = '';
+ if (p < 0.015 || p > 0.985) {
+ litPath = '';
+ } else if (Math.abs(p - 0.5) < 0.015) {
+ litPath = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#ciMoonLit)" />`;
+ } else if (waxing) {
+ const sweepInner = k > 0 ? 0 : 1;
+ litPath = `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z" fill="url(#ciMoonLit)" />`;
+ } else {
+ const sweepInner = k > 0 ? 1 : 0;
+ litPath = `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z" fill="url(#ciMoonLit)" />`;
+ }
+ const mares = `
+ <g clip-path="url(#ciMoonClip)" pointer-events="none">
+ <ellipse cx="${cx - r * 0.25}" cy="${cy - r * 0.22}" rx="${r * 0.28}" ry="${r * 0.22}" fill="rgba(110,118,128,0.28)" />
+ <ellipse cx="${cx + r * 0.22}" cy="${cy - r * 0.1}" rx="${r * 0.22}" ry="${r * 0.28}" fill="rgba(100,108,118,0.24)" />
+ <circle cx="${cx - r * 0.1}" cy="${cy + r * 0.3}" r="${r * 0.19}" fill="rgba(96,104,116,0.24)" />
+ <circle cx="${cx + r * 0.3}" cy="${cy + r * 0.34}" r="${r * 0.12}" fill="rgba(88,96,108,0.22)" />
+ <circle cx="${cx - r * 0.42}" cy="${cy + r * 0.16}" r="${r * 0.1}" fill="rgba(92,100,112,0.2)" />
+ </g>`;
+ return `
+ <circle cx="${cx}" cy="${cy}" r="${r * 2.1}" fill="url(#ciMoonHalo)" />
+ <circle cx="${cx}" cy="${cy}" r="${r}" fill="#141826" stroke="rgba(247,228,176,0.34)" stroke-width="0.7" />
+ <g clip-path="url(#ciMoonClip)">${litPath}</g>
+ ${litPath ? mares : ''}
+ `;
+ }
+
+ function buildOrganicIvyCluster(side) {
+ const isL = side === 'left';
+ const dir = isL ? 1 : -1;
+ const bx = isL ? 46 : 314;
+ const leaves = [
+ [10, 56, 4.6, 2.5, 22, '#2d5a3b'], [17, 66, 3.8, 2.1, -18, '#3d7048'],
+ [8, 76, 5.1, 2.7, 30, '#234a30'], [19, 86, 4.2, 2.3, -24, '#346341'],
+ [11, 98, 4.8, 2.6, 16, '#285235'], [21, 108, 3.5, 1.9, 34, '#43784e'],
+ [9, 118, 4.4, 2.4, -14, '#1f422b'], [16, 128, 3.6, 2.0, 20, '#325f3e'],
+ [6, 138, 3.2, 1.8, -22, '#254a32'], [14, 48, 3.9, 2.2, 12, '#3a6c45']
+ ];
+ const stem = `M ${bx} 38 Q ${bx + dir * 18} 60 ${bx + dir * 12} 88 Q ${bx + dir * 24} 112 ${bx + dir * 8} 142`;
+ const stem2 = `M ${bx + dir * 6} 58 Q ${bx + dir * 26} 76 ${bx + dir * 18} 102`;
+ const leafHtml = leaves.map(([ox, y, rx, ry, rot, col]) => {
+ const lx = bx + dir * ox;
+ const ang = isL ? rot : -rot;
+ return `<g transform="translate(${lx},${y}) rotate(${ang})">
+ <ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="${col}" stroke="#0d1c13" stroke-width="0.6" />
+ <line x1="${-rx * 0.7}" y1="0" x2="${rx * 0.65}" y2="0" stroke="rgba(182,216,154,0.28)" stroke-width="0.45" />
+ </g>`;
+ }).join('');
+ return `<g class="${isL ? 'ivy-left' : 'ivy-right'}">
+ <path d="${stem}" fill="none" stroke="#262119" stroke-width="1.9" stroke-linecap="round" />
+ <path d="${stem2}" fill="none" stroke="#2d261c" stroke-width="1.2" stroke-linecap="round" />
+ ${leafHtml}
+ </g>`;
+ }
+
+ function renderIlluminatedCloisterScene(astroArg) {
+ const svg = document.getElementById('cloisterSceneSvg');
+ if (!svg) return;
+ const existingBack = document.getElementById('cloisterIllumBack');
+ const existingFrame = document.getElementById('cloisterIllumFrame');
+ if (!isIlluminated()) {
+ if (existingBack) existingBack.remove();
+ if (existingFrame) existingFrame.remove();
+ return;
+ }
+
+ const astro = astroArg || (window.AbbeyShared && window.AbbeyShared.getComputusAstronomy
+ ? window.AbbeyShared.getComputusAstronomy(new Date()) : {
+ skyTop: '#0d1528', skyMid: '#18243d', skyBot: '#21304a',
+ starsOp: 0.75, moonOp: 0.9, sunOp: 0, phase: 0.62
+ });
+
+ const rainLevel = active.rain ? (appState.cloisterLevels.rain / 100) * weatherMod.rain : 0;
+ const cloudDim = Math.max(0.28, 1 - rainLevel * 0.68);
+ const starOp = Math.max(0, (astro.starsOp || 0) * cloudDim).toFixed(2);
+ const rainRingsOp = active.rain ? Math.min(0.85, 0.35 + rainLevel * 0.5).toFixed(2) : '0';
+ const windGlowOp = (active.surf ? 0.28 + (appState.cloisterLevels.surf / 100) * 0.32 : 0.14).toFixed(2);
+ const isNight = (astro.starsOp || 0) > 0.2;
+ const rimCol = isNight ? 'rgba(196,214,238,0.28)' : 'rgba(246,198,128,0.34)';
+
+ // Deterministic pinpoint starfield
+ let stars = '';
+ for (let i = 0; i < 34; i++) {
+ const sx = (52 + ((i * 67 + 19) % 256)).toFixed(1);
+ const sy = (24 + ((i * 43 + 11) % 72)).toFixed(1);
+ const sr = (i % 7 === 0 ? 1.15 : (i % 3 === 0 ? 0.85 : 0.55)).toFixed(2);
+ const del = (-((i * 0.6) % 4)).toFixed(1);
+ stars += `<circle cx="${sx}" cy="${sy}" r="${sr}" class="sky-star" fill="${i % 5 === 0 ? '#ffeecf' : '#eef5ff'}" style="animation-delay:${del}s;" />`;
+ }
+
+ const backMarkup = `
+ <defs>
+ <pattern id="ciStonePat" patternUnits="userSpaceOnUse" width="110" height="110">
+ <image href="./assets/illuminated/stone-wall.webp" x="0" y="0" width="110" height="110" preserveAspectRatio="xMidYMid slice" />
+ </pattern>
+ <linearGradient id="ciSkyG" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="${astro.skyTop}" />
+ <stop offset="46%" stop-color="${astro.skyMid}" />
+ <stop offset="82%" stop-color="${astro.skyBot}" />
+ <stop offset="100%" stop-color="${rainLevel > 0.2 ? '#182230' : '#263346'}" />
+ </linearGradient>
+ <radialGradient id="ciMoonHalo" cx="50%" cy="50%" r="50%">
+ <stop offset="0%" stop-color="#f7edd0" stop-opacity="0.46" />
+ <stop offset="38%" stop-color="#bfd2ea" stop-opacity="0.20" />
+ <stop offset="100%" stop-color="#141c2c" stop-opacity="0" />
+ </radialGradient>
+ <radialGradient id="ciMoonLit" cx="38%" cy="35%" r="65%">
+ <stop offset="0%" stop-color="#fff8e4" />
+ <stop offset="68%" stop-color="#e9dec0" />
+ <stop offset="100%" stop-color="#bfb394" />
+ </radialGradient>
+ <clipPath id="ciMoonClip"><circle cx="118" cy="60" r="14.5" /></clipPath>
+ <linearGradient id="ciSeaG" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#132638" />
+ <stop offset="100%" stop-color="#0b1724" />
+ </linearGradient>
+ <linearGradient id="ciTurfG" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#223626" />
+ <stop offset="38%" stop-color="#192a1e" />
+ <stop offset="100%" stop-color="#0d1711" />
+ </linearGradient>
+ <linearGradient id="ciHazeG" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="rgba(168,188,214,0.16)" />
+ <stop offset="100%" stop-color="rgba(168,188,214,0)" />
+ </linearGradient>
+ <linearGradient id="ciWaterG" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#0e2230" />
+ <stop offset="55%" stop-color="#091824" />
+ <stop offset="100%" stop-color="#050d15" />
+ </linearGradient>
+ <radialGradient id="ciVignette" cx="50%" cy="46%" r="62%">
+ <stop offset="55%" stop-color="rgba(0,0,0,0)" />
+ <stop offset="100%" stop-color="rgba(6,5,8,0.62)" />
+ </radialGradient>
+ <filter id="ciGrain" x="0%" y="0%" width="100%" height="100%">
+ <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+ <feColorMatrix type="saturate" values="0" />
+ </filter>
+ <mask id="ciArchCutout">
+ <rect width="360" height="205" fill="#fff" />
+ <path d="M44 186 L44 102 Q44 26 180 18 Q316 26 316 102 L316 186 Z" fill="#000" />
+ </mask>
+ </defs>
+ <rect width="360" height="205" fill="#121014" />
+ <g clip-path="url(#cArchClip)">
+ <!-- Multi-stop atmospheric sky -->
+ <rect x="36" y="14" width="288" height="176" fill="url(#ciSkyG)" />
+ <!-- Pinpoint twinkling starfield (dimmed behind clouds/rain) -->
+ <g opacity="${starOp}">${stars}</g>
+ <!-- Moon with crater/mare texture & atmospheric halo -->
+ <g opacity="${(astro.moonOp ?? 0.9).toFixed(2)}">${buildCrateredMoonSvg(astro.phase ?? 0.62, 118, 60, 14.5)}</g>
+ <!-- Drifting cloud banks with silver/amber rim lighting -->
+ <g class="cloister-cloud-bank" opacity="${(0.32 + rainLevel * 0.42).toFixed(2)}">
+ <path d="M40 78 Q72 64 108 70 Q138 58 174 72 Q204 66 238 78 L238 92 L40 92 Z" fill="rgba(22,28,40,0.52)" stroke="${rimCol}" stroke-width="0.9" />
+ <path d="M160 54 Q198 40 242 48 Q278 38 320 56 L320 72 L160 72 Z" fill="rgba(18,24,36,0.48)" stroke="${rimCol}" stroke-width="0.8" />
+ </g>
+ <!-- Sun (daytime) -->
+ <g opacity="${(astro.sunOp ?? 0).toFixed(2)}">
+ <circle cx="242" cy="66" r="46" fill="url(#cSunGlow)" />
+ <circle cx="242" cy="66" r="11" fill="#fff4c8" />
+ </g>
+ <!-- Coastal sea horizon & moon shimmer -->
+ <rect x="36" y="128" width="288" height="26" fill="url(#ciSeaG)" />
+ <g opacity="${windGlowOp}">
+ <ellipse cx="118" cy="134" rx="22" ry="1.8" fill="#e8e2cc" opacity="0.34" />
+ <ellipse cx="118" cy="139" rx="30" ry="1.5" fill="#bfd6ea" opacity="0.26" />
+ <ellipse cx="118" cy="144" rx="18" ry="1.2" fill="#e8e2cc" opacity="0.20" />
+ </g>
+ <!-- Distant depth haze -->
+ <rect x="36" y="118" width="288" height="28" fill="url(#ciHazeG)" />
+ <!-- Textured courtyard turf, patchy moss & worn stone path -->
+ <path d="M36 146 Q104 128 180 139 Q256 124 324 146 L324 190 L36 190 Z" fill="url(#ciTurfG)" />
+ <ellipse cx="86" cy="158" rx="38" ry="11" fill="rgba(54,84,48,0.28)" />
+ <ellipse cx="272" cy="160" rx="44" ry="12" fill="rgba(48,76,44,0.26)" />
+ <ellipse cx="180" cy="150" rx="52" ry="10" fill="rgba(68,94,58,0.22)" />
+ <!-- Faint worn flagstone footpath toward cross -->
+ <g fill="rgba(88,84,78,0.26)" stroke="rgba(16,18,16,0.34)" stroke-width="0.6">
+ <ellipse cx="180" cy="156" rx="26" ry="4.2" />
+ <ellipse cx="179" cy="149" rx="19" ry="3.2" />
+ <ellipse cx="180" cy="143" rx="13" ry="2.4" />
+ </g>
+ <!-- Weathered carved granite Celtic Cross with lichen & grounded shadow -->
+ <g>
+ <ellipse cx="182" cy="145" rx="18" ry="3.8" fill="rgba(0,0,0,0.48)" />
+ <path d="M168 145 L170 139 L190 139 L192 145 Z" fill="url(#ciStonePat)" stroke="#141312" stroke-width="0.8" />
+ <rect x="176" y="95" width="8" height="45" rx="1" fill="url(#ciStonePat)" stroke="#121110" stroke-width="0.9" />
+ <rect x="162" y="105" width="36" height="7" rx="1" fill="url(#ciStonePat)" stroke="#121110" stroke-width="0.9" />
+ <circle cx="180" cy="108.5" r="11.2" fill="none" stroke="url(#ciStonePat)" stroke-width="3.6" />
+ <circle cx="180" cy="108.5" r="11.2" fill="none" stroke="#141312" stroke-width="0.8" />
+ <!-- Stone relief highlight & subtle moss/lichen tint -->
+ <line x1="176.8" y1="96" x2="176.8" y2="139" stroke="rgba(242,226,188,0.28)" stroke-width="0.8" />
+ <line x1="163" y1="105.8" x2="197" y2="105.8" stroke="rgba(242,226,188,0.24)" stroke-width="0.7" />
+ <ellipse cx="179" cy="128" rx="3" ry="5" fill="rgba(96,126,74,0.24)" />
+ <circle cx="170" cy="107" r="2.2" fill="rgba(104,132,78,0.22)" />
+ </g>
+ <!-- Foreground stone well/fountain basin with thick curved curb & reflective water -->
+ <g>
+ <ellipse cx="180" cy="186" rx="54" ry="6.5" fill="rgba(0,0,0,0.58)" />
+ <path d="M126 168 L134 186 L226 186 L234 168 Z" fill="url(#ciStonePat)" stroke="#121010" stroke-width="1.2" />
+ <path d="M126 168 L134 186 L226 186 L234 168 Z" fill="rgba(10,10,10,0.46)" />
+ <ellipse cx="180" cy="168" rx="54.5" ry="10.4" fill="url(#ciStonePat)" stroke="#141210" stroke-width="1.4" />
+ <ellipse cx="180" cy="168" rx="54.5" ry="10.4" fill="rgba(16,14,12,0.34)" stroke="rgba(232,208,158,0.24)" stroke-width="0.8" />
+ <ellipse cx="180" cy="168" rx="46.2" ry="7.4" fill="url(#ciWaterG)" stroke="#0d0b0a" stroke-width="1" />
+ <!-- Moon & sky reflection shimmer on dark water -->
+ <ellipse cx="164" cy="168" rx="11" ry="1.8" fill="rgba(244,234,198,0.22)" />
+ <ellipse cx="188" cy="169" rx="14" ry="1.9" fill="rgba(168,204,234,0.16)" />
+ <!-- Raindrop impact rings when rain is active -->
+ <g opacity="${rainRingsOp}" fill="none" stroke="#cde4f7" stroke-width="0.85">
+ <ellipse cx="158" cy="168" rx="5" ry="1.3" class="basin-ripple" />
+ <ellipse cx="196" cy="167" rx="4.5" ry="1.1" class="basin-ripple" style="animation-delay:-0.7s;" />
+ <ellipse cx="176" cy="170" rx="6" ry="1.5" class="basin-ripple" style="animation-delay:-1.3s;" />
+ </g>
+ </g>
+ <!-- Soft inner arch shadow cast onto courtyard -->
+ <path d="M44 186 L44 102 Q44 26 180 18 Q316 26 316 102 L316 186" fill="none" stroke="rgba(0,0,0,0.62)" stroke-width="16" />
+ </g>`;
+
+ const frameMarkup = `
+ <!-- Weathered stone archway surround (stone-wall.webp) -->
+ <rect width="360" height="205" fill="url(#ciStonePat)" mask="url(#ciArchCutout)" />
+ <rect width="360" height="205" fill="rgba(10,9,10,0.46)" mask="url(#ciArchCutout)" />
+ <!-- Subtle damp/moss darkening near base -->
+ <rect x="0" y="156" width="360" height="49" fill="rgba(16,28,16,0.34)" mask="url(#ciArchCutout)" />
+ <!-- Carved bevel arch ring -->
+ <path d="M44 186 L44 102 Q44 26 180 18 Q316 26 316 102 L316 186" fill="none" stroke="rgba(22,19,17,0.92)" stroke-width="10" />
+ <path d="M44 186 L44 102 Q44 26 180 18 Q316 26 316 102 L316 186" fill="none" stroke="rgba(224,186,108,0.28)" stroke-width="1.2" />
+ <!-- Sill ledge -->
+ <rect x="28" y="184" width="304" height="16" rx="2" fill="url(#ciStonePat)" stroke="#121010" stroke-width="1.6" />
+ <rect x="28" y="184" width="304" height="16" rx="2" fill="rgba(12,10,10,0.44)" />
+ <line x1="30" y1="185" x2="330" y2="185" stroke="rgba(232,204,148,0.22)" stroke-width="0.9" />
+ <!-- Organic climbing ivy clusters -->
+ ${buildOrganicIvyCluster('left')}
+ ${buildOrganicIvyCluster('right')}
+ <!-- Subtle film/stone grain + vignette post-pass -->
+ <rect width="360" height="205" fill="url(#ciVignette)" pointer-events="none" />
+ <rect width="360" height="205" filter="url(#ciGrain)" opacity="0.045" pointer-events="none" />`;
+
+ let backG = existingBack;
+ if (!backG) {
+ backG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+ backG.setAttribute('id', 'cloisterIllumBack');
+ backG.setAttribute('pointer-events', 'none');
+ const firstRect = svg.querySelector('rect');
+ if (firstRect && firstRect.nextSibling) svg.insertBefore(backG, firstRect.nextSibling);
+ else svg.appendChild(backG);
+ }
+ backG.innerHTML = backMarkup;
+
+ let frameG = existingFrame;
+ if (!frameG) {
+ frameG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+ frameG.setAttribute('id', 'cloisterIllumFrame');
+ frameG.setAttribute('pointer-events', 'none');
+ // Insert BEFORE interactive creatures/basinHit stay clickable? No, pointer-events:none lets taps pass right through!
+ svg.appendChild(frameG);
+ }
+ frameG.innerHTML = frameMarkup;
+ }
+
  function updateCloisterSky() {
- if (!window.AbbeyShared || !window.AbbeyShared.getComputusAstronomy) return;
- const astro = window.AbbeyShared.getComputusAstronomy(new Date());
+ const astro = (window.AbbeyShared && window.AbbeyShared.getComputusAstronomy)
+ ? window.AbbeyShared.getComputusAstronomy(new Date()) : null;
+ if (astro) {
  const topEl = document.getElementById('cSkyTop');
  const midEl = document.getElementById('cSkyMid');
  const botEl = document.getElementById('cSkyBot');
@@ -363,6 +630,8 @@ import { showToast, CLOISTER_SIGHTINGS_KEY, getCloisterSightings, checkAllUnlock
  if (skyLbl) skyLbl.textContent = astro.hourName;
  const moonLbl = document.getElementById('cloisterMoonLabel');
  if (moonLbl) moonLbl.textContent = `${astro.moonName} (${astro.illum}%)`;
+ }
+ renderIlluminatedCloisterScene(astro);
  }
 
  function updateCloisterUI() {
@@ -416,6 +685,7 @@ import { showToast, CLOISTER_SIGHTINGS_KEY, getCloisterSightings, checkAllUnlock
  document.getElementById('valMaster').textContent = `${appState.cloisterLevels.master}%`;
  document.getElementById('cloisterActiveBadge').textContent = count === 0 ? 'Silence' : `${count} Layer${count > 1 ? 's' : ''} Active`;
  document.getElementById('cloisterStatusPill').classList.toggle('hidden', count === 0);
+ if (isIlluminated()) renderIlluminatedCloisterScene();
  }
 
  function tickLivingWeather() {
@@ -817,6 +1087,7 @@ import { showToast, CLOISTER_SIGHTINGS_KEY, getCloisterSightings, checkAllUnlock
  creatureSpawnTimer = setTimeout(() => { spawnCloisterVisitor(); scheduleCloisterVisitors(); }, 2200);
  }
  };
+ onVisualModeChange(() => { updateCloisterSky(); updateCloisterUI(); });
  updateCloisterSky();
  updateCloisterUI();
  }

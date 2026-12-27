@@ -400,3 +400,57 @@ export function loadIlluminatedImages(onReady) {
   });
   return true;
 }
+
+/* ------------------------------------------------------------
+ * TRANSPARENT PROP CUTOUTS (Lazy, Illuminated Mode Only)
+ * Gracefully falls back to existing canvas/SVG props if missing.
+ * ------------------------------------------------------------ */
+export const ILLUM_PROP_PATHS = {
+  harp: './assets/illuminated/props/harp.webp',
+  kettle: './assets/illuminated/props/kettle.webp',
+  mug: './assets/illuminated/props/mug.webp',
+  celticCross: './assets/illuminated/props/celtic-cross.webp',
+  taperCandle: './assets/illuminated/props/taper-candle.webp',
+  quillInkwell: './assets/illuminated/props/quill-inkwell.webp'
+};
+
+const loadedProps = {};
+const failedProps = new Set();
+let propsLoadStarted = false;
+const propReadyCallbacks = [];
+
+export function getLoadedPropImage(key) {
+  if (!isIlluminated()) return null;
+  const img = loadedProps[key];
+  if (img && img.complete && img.naturalWidth > 0) return img;
+  return null;
+}
+
+export function loadIlluminatedProps(onReady) {
+  if (!isIlluminated()) return false;
+  if (typeof onReady === 'function') propReadyCallbacks.push(onReady);
+  if (typeof Image === 'undefined') return false;
+  if (propsLoadStarted) {
+    if (Object.keys(loadedProps).length > 0 && typeof onReady === 'function') {
+      try { onReady(loadedProps); } catch (e) {}
+    }
+    return true;
+  }
+  propsLoadStarted = true;
+
+  Object.entries(ILLUM_PROP_PATHS).forEach(([key, src]) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      loadedProps[key] = img;
+      propReadyCallbacks.forEach(fn => {
+        try { fn(loadedProps); } catch (e) {}
+      });
+    };
+    img.onerror = () => {
+      failedProps.add(key);
+    };
+    img.src = src;
+  });
+  return true;
+}

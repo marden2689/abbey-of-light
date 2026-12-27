@@ -214,25 +214,24 @@ const ILLUM_ROSARY_DEFS = `
 `;
 
 function buildCelticCrossSvg(cx, topY, scale = 1, active = false, illum = false) {
-  const fill = active ? (illum ? 'url(#beadActive)' : '#ffe58a') : (illum ? 'url(#celticBrassGrad)' : '#c99b4d');
+  if (illum) {
+    const cw = 42 * scale;
+    const ch = 56 * scale;
+    const glowFilter = active ? ' filter="url(#rosaryGlow)"' : '';
+    const halo = active
+      ? `<ellipse cx="${cx}" cy="${(topY + ch * 0.42).toFixed(1)}" rx="${(cw * 0.62).toFixed(1)}" ry="${(ch * 0.48).toFixed(1)}" fill="rgba(255,218,112,0.28)" filter="url(#rosaryGlow)" />`
+      : '';
+    return `<g>${halo}<image href="./assets/illuminated/props/celtic-cross.webp" x="${(cx - cw / 2).toFixed(1)}" y="${(topY - 6).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${glowFilter} /></g>`;
+  }
+  const fill = active ? '#ffe58a' : '#c99b4d';
   const stroke = active ? '#fff6d6' : '#231a12';
-  const crossFilter = active ? ' filter="url(#rosaryGlow)"' : (illum ? ' filter="url(#hammeredMetal)"' : '');
-  const interlace = illum
-    ? `<rect x="-4" y="0" width="8" height="46" rx="2.2" fill="url(#metalCrossPattern)" opacity="0.32" />
-       <rect x="-15" y="13.5" width="30" height="8" rx="2.2" fill="url(#metalCrossPattern)" opacity="0.32" />
-       <circle cx="0" cy="18" r="10.2" fill="none" stroke="rgba(18,12,8,0.58)" stroke-width="1.2" />
-       <circle cx="0" cy="18" r="9.1" fill="none" stroke="rgba(255,236,184,0.38)" stroke-width="0.7" stroke-dasharray="2.2,1.6" />
-       <path d="M 0 3.2 V 11 M 0 24.5 V 42.5 M -11.8 17.5 H -5.5 M 5.5 17.5 H 11.8" stroke="rgba(28,19,11,0.52)" stroke-width="1.05" stroke-linecap="round" />
-       <path d="M -2.2 31 Q 0 28.2 2.2 31 Q 0 33.8 -2.2 31 Z" fill="rgba(255,242,202,0.38)" stroke="rgba(28,19,11,0.48)" stroke-width="0.65" />`
-    : '';
+  const crossFilter = active ? ' filter="url(#rosaryGlow)"' : '';
   return `<g transform="translate(${cx}, ${topY}) scale(${scale})"${crossFilter}>
     <circle cx="0" cy="18" r="11.5" fill="none" stroke="${fill}" stroke-width="3.6" />
     <circle cx="0" cy="18" r="11.5" fill="none" stroke="${stroke}" stroke-width="0.9" />
     <rect x="-4" y="0" width="8" height="46" rx="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2" />
     <rect x="-15" y="13.5" width="30" height="8" rx="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2" />
-    ${interlace}
     <circle cx="0" cy="17.5" r="3.2" fill="${active ? '#fff9e0' : '#8f6928'}" />
-    ${illum ? '<circle cx="-0.9" cy="16.6" r="1.0" fill="rgba(255,248,220,0.65)" />' : ''}
   </g>`;
 }
 

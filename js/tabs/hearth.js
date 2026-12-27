@@ -4,7 +4,7 @@ import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeySha
 import { showToast, unlockRefreshCallbacks, getUnlockMetrics, HEARTH_AIR_CATALOG, isHearthAirUnlocked } from '../core/unlocks.js';
 import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HEARTH_PRESETS } from '../data/airs-data.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
-import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImages, getLoadedTextureImage } from '../core/textures.js';
+import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImages, getLoadedTextureImage, loadIlluminatedProps, getLoadedPropImage } from '../core/textures.js';
 
  /* ============================================================
  * 10. TAB 8 — THE HEARTH (CLÀRSACH, AIRS, REACTIVE FIRE & PROPS)
@@ -888,11 +888,11 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  const onTexReady = () => {
  if (panel.classList.contains('active')) drawHearth(performance.now());
  };
- if (isIlluminated()) loadIlluminatedImages(onTexReady);
+ if (isIlluminated()) { loadIlluminatedImages(onTexReady); loadIlluminatedProps(onTexReady); }
  onVisualModeChange(() => {
  clearTextureCache();
  stoneCacheW = 0;
- if (isIlluminated()) loadIlluminatedImages(onTexReady);
+ if (isIlluminated()) { loadIlluminatedImages(onTexReady); loadIlluminatedProps(onTexReady); }
  if (panel.classList.contains('active')) drawHearth(performance.now());
  });
 
@@ -1172,7 +1172,15 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  ctx.beginPath(); ctx.ellipse(tx + flk * 0.4, mY - th - 4, 2.0, 4.2, 0, 0, Math.PI * 2); ctx.fill();
  }
  } else {
- // Tapered beeswax/tallow cylinder with subsurface glow, drip collar & charred wick
+ // Tapered beeswax/tallow candle (real cutout when loaded, graceful procedural fallback)
+ const taperImg = getLoadedPropImage('taperCandle');
+ if (taperImg) {
+ const tw = Math.max(7.2, th * 0.24);
+ ctx.save();
+ if (!isLit) ctx.globalAlpha = 0.62;
+ ctx.drawImage(taperImg, tx - tw / 2, mY - th - 2, tw, th + 2);
+ ctx.restore();
+ } else {
  const botW = 3.0, topW = 2.0;
  const waxG = ctx.createLinearGradient(tx - botW, mY - th, tx + botW, mY);
  if (isLit) {
@@ -1198,7 +1206,6 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  if (isLit) {
  ctx.fillStyle = 'rgba(255, 232, 180, 0.85)';
  ctx.beginPath(); ctx.ellipse(tx, mY - th + 0.5, 2.5, 1.1, 0, 0, Math.PI * 2); ctx.fill();
- // Single subtle melted wax drip
  const dripSide = (i % 2 === 0) ? 1 : -1;
  ctx.fillStyle = 'rgba(235, 206, 152, 0.82)';
  ctx.beginPath(); ctx.roundRect(tx + dripSide * 1.4 - 0.7, mY - th, 1.4, 4.5 + (i % 3) * 1.8, 0.7); ctx.fill();
@@ -1206,6 +1213,7 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  // Charred dark wick
  ctx.strokeStyle = '#1b120c'; ctx.lineWidth = 1;
  ctx.beginPath(); ctx.moveTo(tx, mY - th); ctx.lineTo(tx, mY - th - 2.6); ctx.stroke();
+ }
 
  if (isLit) {
  const flk = reducedM ? 0 : (Math.sin(t * 6.8 + i * 1.9) * 0.85 + Math.sin(t * 13.1 + i) * 0.25);
@@ -1234,6 +1242,14 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  // 6. Carved Wooden Clàrsach Harp (Left of Hearth) with Live Shimmering Strings
  const hx = w * 0.145, hy = archBase - 2;
  ctx.save();
+ const harpImg = illum ? getLoadedPropImage('harp') : null;
+ if (harpImg) {
+ const hh = h * 0.36;
+ const hw = hh * (harpImg.naturalWidth / harpImg.naturalHeight);
+ ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+ ctx.beginPath(); ctx.ellipse(hx, hy + 2, hw * 0.46, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.drawImage(harpImg, hx - hw * 0.5, hy - hh + 4, hw, hh);
+ } else {
  // Soundbox
  ctx.strokeStyle = '#5f3b21'; ctx.fillStyle = '#472c18'; ctx.lineWidth = 2;
  ctx.beginPath();
@@ -1252,8 +1268,9 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  ctx.moveTo(hx - w * 0.036, hy - h * 0.01);
  ctx.quadraticCurveTo(hx - w * 0.072, hy - h * 0.16, hx - w * 0.044, hy - h * 0.29);
  ctx.lineWidth = 5; ctx.strokeStyle = '#754a2a'; ctx.stroke();
+ }
 
- // 12 vibrating strings
+ // 12 vibrating strings (kept subtle over harpImg, full classic over vector)
  const rep = REPERTOIRE[appState.hearthSettings.harpMode] || REPERTOIRE.dorian;
  for (let s = 0; s < 12; s++) {
  const frac = s / 11;
@@ -1281,6 +1298,12 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  ctx.save();
  ctx.fillStyle = 'rgba(10, 7, 14, 0.45)';
  ctx.beginPath(); ctx.ellipse(kx, ky + 5, w * 0.056, h * 0.016, 0, 0, Math.PI * 2); ctx.fill();
+ const kettleImg = illum ? getLoadedPropImage('kettle') : null;
+ if (kettleImg) {
+ const kh = h * 0.145;
+ const kw = kh * (kettleImg.naturalWidth / kettleImg.naturalHeight);
+ ctx.drawImage(kettleImg, kx - kw * 0.5, ky - kh + 6, kw, kh);
+ } else {
  const kGrad = ctx.createLinearGradient(kx - w * 0.048, ky - h * 0.085, kx + w * 0.048, ky);
  kGrad.addColorStop(0, '#78391c');
  kGrad.addColorStop(0.35, '#d97b43');
@@ -1299,6 +1322,7 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  ctx.lineWidth = 3.2; ctx.strokeStyle = '#4a2e1d'; ctx.stroke();
  ctx.fillStyle = '#f7d682';
  ctx.beginPath(); ctx.arc(kx, ky - h * 0.078, 3.2, 0, Math.PI * 2); ctx.fill();
+ }
  ctx.restore();
 
  if (kettleSteamBoost > 0.02) {
@@ -1327,11 +1351,18 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  // 8. Steaming Stoneware Mug (Right Ledge Corner)
  const mx = w * 0.905, my = archBase - h * 0.006;
  ctx.save();
+ const mugImg = illum ? getLoadedPropImage('mug') : null;
+ if (mugImg) {
+ const mh = h * 0.095;
+ const mw = mh * (mugImg.naturalWidth / mugImg.naturalHeight);
+ ctx.drawImage(mugImg, mx - mw * 0.5, my - mh + 3, mw, mh);
+ } else {
  ctx.fillStyle = '#5a4332'; ctx.strokeStyle = '#241812'; ctx.lineWidth = 1.4;
  ctx.beginPath(); ctx.roundRect(mx - 9, my - 19, 18, 20, 3); ctx.fill(); ctx.stroke();
  ctx.strokeStyle = '#6c523e'; ctx.lineWidth = 2.6;
  ctx.beginPath(); ctx.arc(mx + 9, my - 9, 5.2, -Math.PI / 2, Math.PI / 2); ctx.stroke();
  ctx.fillStyle = '#d4aa6e'; ctx.fillRect(mx - 8.5, my - 18.5, 17, 3.2);
+ }
  // Rising steam wisps
  ctx.strokeStyle = 'rgba(235, 224, 208, 0.34)'; ctx.lineWidth = 1.5;
  for (let s = 0; s < 2; s++) {

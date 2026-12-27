@@ -3,7 +3,7 @@ import { appState, saveState } from '../core/state.js';
 import { playChime, AbbeyShared } from '../core/audio.js';
 import { showToast, unlockRefreshCallbacks, getUnlockMetrics, CELL_DECOR_CATALOG, renderUnlockLedger, checkAllUnlocks } from '../core/unlocks.js';
 import { isIlluminated } from '../core/visual-mode.js';
-import { getLoadedTextureImage, getOakTexture, loadIlluminatedImages } from '../core/textures.js';
+import { getLoadedTextureImage, getOakTexture, loadIlluminatedImages, loadIlluminatedProps, getLoadedPropImage } from '../core/textures.js';
 
  export function initCellDesk() {
  const panel = document.getElementById('tab-cell');
@@ -519,6 +519,14 @@ import { getLoadedTextureImage, getOakTexture, loadIlluminatedImages } from '../
 
  // 7. Inkwell & Two Feathered Quills (Right-Center)
  const ix = w * 0.66, iy = deskY + h * 0.11;
+ const quillImg = isIlluminated() ? (loadIlluminatedProps(), getLoadedPropImage('quillInkwell')) : null;
+ if (quillImg) {
+ const qw = w * 0.16;
+ const qh = qw * (quillImg.naturalHeight / quillImg.naturalWidth);
+ ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+ ctx.beginPath(); ctx.ellipse(ix - qw * 0.08, iy + h * 0.04, qw * 0.34, h * 0.022, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.drawImage(quillImg, ix - qw * 0.45, iy + h * 0.055 - qh, qw, qh);
+ } else {
  ctx.fillStyle = '#26202b';
  ctx.strokeStyle = '#120e14';
  ctx.lineWidth = 1.4;
@@ -551,18 +559,26 @@ import { getLoadedTextureImage, getOakTexture, loadIlluminatedImages } from '../
  ctx.ellipse(w * 0.065, -h * 0.022, w * 0.035, h * 0.014, -0.32, 0, Math.PI * 2);
  ctx.fill();
  ctx.restore();
+ }
 
  // 8. Brass Holder & Beeswax Candle (Right, clickable)
  ctx.fillStyle = '#a87d2d';
  ctx.strokeStyle = '#3b280c';
  ctx.lineWidth = 1.4;
  ctx.beginPath(); ctx.ellipse(cx, cy + h * 0.02, w * 0.045, h * 0.028, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ const candleImg = isIlluminated() ? getLoadedPropImage('taperCandle') : null;
+ if (candleImg) {
+ const ch = h * 0.21;
+ const cw = Math.max(w * 0.032, ch * (candleImg.naturalWidth / candleImg.naturalHeight));
+ ctx.drawImage(candleImg, cx - cw / 2, cy + h * 0.02 - ch, cw, ch);
+ } else {
  ctx.fillStyle = '#e8d4ad';
  ctx.fillRect(cx - w * 0.018, cy - h * 0.17, w * 0.036, h * 0.19);
  ctx.strokeStyle = '#8c7246';
  ctx.strokeRect(cx - w * 0.018, cy - h * 0.17, w * 0.036, h * 0.19);
  ctx.fillStyle = '#1f1814';
  ctx.fillRect(cx - 1, cy - h * 0.195, 2, h * 0.026);
+ }
 
  if (candleLit) {
  const fh = h * 0.075;

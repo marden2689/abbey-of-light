@@ -2,6 +2,8 @@ import { onEnter, switchTab } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
 import { playChord, playLabyrinthBell, setWakeLock, AbbeyShared } from '../core/audio.js';
 import { showToast } from '../core/unlocks.js';
+import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
+import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '../core/textures.js';
 
  /* ============================================================
  * 3. TAB 1 — AUTHENTIC 11-CIRCUIT CHARTRES LABYRINTH
@@ -291,6 +293,26 @@ import { showToast } from '../core/unlocks.js';
  ctx.beginPath();
  ctx.arc(w * 0.5, w * 0.5, w * 0.456, 0, Math.PI * 2);
  ctx.fill();
+
+ if (isIlluminated()) {
+ const stone = getLoadedTextureImage('stone') || getStoneTexture(w, w, { seed: 407 });
+ if (stone) {
+ ctx.save();
+ ctx.beginPath();
+ ctx.arc(w * 0.5, w * 0.5, w * 0.456, 0, Math.PI * 2);
+ ctx.clip();
+ ctx.globalAlpha = 0.28;
+ ctx.drawImage(stone, 0, 0, w, w);
+ ctx.globalAlpha = 1;
+ // Subtle outer moss/damp darkening around courtyard stone rim
+ const moss = ctx.createRadialGradient(w * 0.5, w * 0.5, w * 0.30, w * 0.5, w * 0.5, w * 0.46);
+ moss.addColorStop(0, 'rgba(0,0,0,0)');
+ moss.addColorStop(1, 'rgba(18, 28, 18, 0.46)');
+ ctx.fillStyle = moss;
+ ctx.fillRect(0, 0, w, w);
+ ctx.restore();
+ }
+ }
 
  // Radial limestone paving joints
  ctx.strokeStyle = 'rgba(255, 240, 210, 0.05)';
@@ -677,6 +699,12 @@ import { showToast } from '../core/unlocks.js';
  window.addEventListener('resize', resizeLab);
  window.addEventListener('orientationchange', () => setTimeout(resizeLab, 180));
  onEnter.labyrinth = () => { requestAnimationFrame(resizeLab); updateLabUI(); startLabLoop(); };
+ const onLabTexReady = () => { if (labPanelEl && labPanelEl.classList.contains('active')) drawLab(performance.now()); };
+ if (isIlluminated()) loadIlluminatedImages(onLabTexReady);
+ onVisualModeChange(() => {
+ if (isIlluminated()) loadIlluminatedImages(onLabTexReady);
+ onLabTexReady();
+ });
  updatePaceButtons();
  updateLabUI();
  resizeLab();

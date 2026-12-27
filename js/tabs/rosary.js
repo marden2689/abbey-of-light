@@ -336,6 +336,9 @@ function renderBeadSvg(svg, mode, stepObj) {
       const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.48)' : 'rgba(224,168,38,0.45)'));
       const glow = active ? ' filter="url(#rosaryGlow)"' : '';
       beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.5 : 1.4}"${glow} />`;
+      if (illum && !active && !done) {
+        beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r - 0.6).toFixed(1)}" fill="url(#oakBeadPattern)" opacity="0.28" pointer-events="none" />`;
+      }
     }
 
     const claspActive = stepObj.penalAnchor === 'clasp';
@@ -394,6 +397,9 @@ function renderBeadSvg(svg, mode, stepObj) {
     const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.42)' : 'rgba(224,168,38,0.38)'));
     const glow = active ? ' filter="url(#rosaryGlow)"' : '';
     beads += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.05}"${glow} />`;
+    if (illum && !active && !done && !isLarge) {
+      beads += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${(r - 0.5).toFixed(1)}" fill="url(#oakBeadPattern)" opacity="0.28" pointer-events="none" />`;
+    }
   }
 
   // Centerpiece / junction medallion at bottom of oval (Mystery 1 + Our Father, Decade 5 Glory Be, and Closing)
@@ -427,6 +433,9 @@ function renderBeadSvg(svg, mode, stepObj) {
       : (active ? '#ffe58a' : (done ? '#d9a441' : '#3d3147'));
     const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.44)' : 'rgba(224,168,38,0.42)'));
     dropBeads += `<circle cx="${cx}" cy="${sp.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.1}"${active ? ' filter="url(#rosaryGlow)"' : ''} />`;
+    if (illum && !active && !done && sp.r < 5) {
+      dropBeads += `<circle cx="${cx}" cy="${sp.y}" r="${(r - 0.5).toFixed(1)}" fill="url(#oakBeadPattern)" opacity="0.28" pointer-events="none" />`;
+    }
   });
 
   // Ringed Celtic cross anchored at bottom of pendant

@@ -357,24 +357,41 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const sweepInner = k > 0 ? 1 : 0;
  litShape = `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z" />`;
  }
- // Clip lunar mare shading strictly inside the TRUE lit lunar phase so no ghost circles appear on the dark side
- const phaseClip = litShape
- ? `<clipPath id="ciMoonPhaseClip">${litShape}</clipPath>`
- : '';
- const mares = litShape ? `
- <g clip-path="url(#ciMoonPhaseClip)" pointer-events="none">
- <ellipse cx="${cx - r * 0.24}" cy="${cy - r * 0.20}" rx="${r * 0.26}" ry="${r * 0.20}" fill="rgba(104,112,124,0.22)" />
- <ellipse cx="${cx + r * 0.20}" cy="${cy - r * 0.08}" rx="${r * 0.20}" ry="${r * 0.24}" fill="rgba(96,104,118,0.18)" />
- <ellipse cx="${cx - r * 0.08}" cy="${cy + r * 0.28}" rx="${r * 0.18}" ry="${r * 0.14}" fill="rgba(92,100,114,0.18)" />
- </g>` : '';
+ // Single circular clip path — ZERO offset dark disc, ZERO protruding crescent, ZERO double-moon look
  return `
- ${phaseClip}
- <circle cx="${cx}" cy="${cy}" r="${(r * 2.9).toFixed(1)}" fill="url(#ciMoonHaloOuter)" />
- <circle cx="${cx}" cy="${cy}" r="${(r * 1.65).toFixed(1)}" fill="url(#ciMoonHalo)" />
- <circle cx="${cx}" cy="${cy}" r="${r}" fill="#141a28" fill-opacity="0.72" />
+ <circle cx="${cx}" cy="${cy}" r="${(r * 3.1).toFixed(1)}" fill="url(#ciMoonHaloOuter)" />
+ <circle cx="${cx}" cy="${cy}" r="${(r * 1.75).toFixed(1)}" fill="url(#ciMoonHalo)" />
+ <g clip-path="url(#ciMoonDiscClip)">
+ <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(22, 30, 46, 0.34)" />
  ${litShape ? `<g fill="url(#ciMoonLit)">${litShape}</g>` : ''}
- ${mares}
+ ${litShape ? `<g clip-path="url(#ciMoonPhaseClip)" pointer-events="none">
+ <ellipse cx="${cx - r * 0.24}" cy="${cy - r * 0.20}" rx="${r * 0.26}" ry="${r * 0.20}" fill="rgba(104,112,126,0.20)" />
+ <ellipse cx="${cx + r * 0.20}" cy="${cy - r * 0.08}" rx="${r * 0.20}" ry="${r * 0.24}" fill="rgba(96,104,118,0.16)" />
+ <ellipse cx="${cx - r * 0.08}" cy="${cy + r * 0.28}" rx="${r * 0.18}" ry="${r * 0.14}" fill="rgba(92,100,114,0.16)" />
+ </g>` : ''}
+ </g>
  `;
+ }
+
+ function buildMoonPhaseClipDef(phase, cx, cy, r) {
+ const p = ((phase % 1) + 1) % 1;
+ const k = Math.cos(p * Math.PI * 2);
+ const rx = Math.abs(k) * r;
+ const waxing = p < 0.5;
+ let litShape = '';
+ if (p < 0.015 || p > 0.985) {
+ litShape = '';
+ } else if (Math.abs(p - 0.5) < 0.015) {
+ litShape = `<circle cx="${cx}" cy="${cy}" r="${r}" />`;
+ } else if (waxing) {
+ const sweepInner = k > 0 ? 0 : 1;
+ litShape = `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z" />`;
+ } else {
+ const sweepInner = k > 0 ? 1 : 0;
+ litShape = `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z" />`;
+ }
+ return `<clipPath id="ciMoonDiscClip"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath>`
+ + (litShape ? `<clipPath id="ciMoonPhaseClip">${litShape}</clipPath>` : '');
  }
 
  function buildLobedIvyLeaf(x, y, s, ang, fill, edge) {
@@ -471,18 +488,17 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const cloudDim = Math.max(0.28, 1 - rainLevel * 0.68);
  const starOp = Math.max(0, (astro.starsOp || 0) * cloudDim).toFixed(2);
  const rainRingsOp = active.rain ? Math.min(0.85, 0.35 + rainLevel * 0.5).toFixed(2) : '0';
- const windGlowOp = (active.surf ? 0.28 + (appState.cloisterLevels.surf / 100) * 0.32 : 0.14).toFixed(2);
- const isNight = (astro.starsOp || 0) > 0.2;
- const rimCol = isNight ? 'rgba(196,214,238,0.22)' : 'rgba(246,198,128,0.28)';
+ const windGlowOp = (active.surf ? 0.24 + (appState.cloisterLevels.surf / 100) * 0.28 : 0.12).toFixed(2);
+ const showSun = (astro.sunOp || 0) > 0.02;
+ const moonPhase = astro.phase ?? 0.62;
 
- // Crisp pinpoint twinkling stars (uniform small sizes, no oversized ghost dots)
+ // Crisp pinpoint twinkling stars (kept clear of moon halo center)
  let stars = '';
- for (let i = 0; i < 32; i++) {
- const sx = (54 + ((i * 67 + 19) % 252)).toFixed(1);
- const sy = (26 + ((i * 43 + 11) % 66)).toFixed(1);
- // Keep stars clear of moon halo center (118, 60)
- if (Math.hypot(Number(sx) - 118, Number(sy) - 60) < 24) continue;
- const sr = (i % 6 === 0 ? 0.85 : (i % 3 === 0 ? 0.65 : 0.48)).toFixed(2);
+ for (let i = 0; i < 30; i++) {
+ const sx = (56 + ((i * 67 + 19) % 248)).toFixed(1);
+ const sy = (28 + ((i * 43 + 11) % 64)).toFixed(1);
+ if (Math.hypot(Number(sx) - 118, Number(sy) - 60) < 28) continue;
+ const sr = (i % 6 === 0 ? 0.85 : (i % 3 === 0 ? 0.62 : 0.45)).toFixed(2);
  const del = (-((i * 0.6) % 4)).toFixed(1);
  stars += `<circle cx="${sx}" cy="${sy}" r="${sr}" class="sky-star" fill="${i % 5 === 0 ? '#fff0cf' : '#eef5ff'}" style="animation-delay:${del}s;" />`;
  }
@@ -492,23 +508,23 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  <pattern id="ciStonePat" patternUnits="userSpaceOnUse" width="110" height="110">
  <image href="./assets/illuminated/stone-wall.webp" x="0" y="0" width="110" height="110" preserveAspectRatio="xMidYMid slice" />
  </pattern>
- <!-- Smooth 6-stop sky gradient (zenith -> horizon -> sea haze, zero banding) -->
+ ${buildMoonPhaseClipDef(moonPhase, 118, 60, 14)}
+ <!-- Smooth vertical twilight/night sky gradient (no posterized bands) -->
  <linearGradient id="ciSkyG" x1="0" y1="0" x2="0" y2="1">
  <stop offset="0%" stop-color="${astro.skyTop}" />
- <stop offset="28%" stop-color="${astro.skyTop}" />
- <stop offset="52%" stop-color="${astro.skyMid}" />
- <stop offset="72%" stop-color="${astro.skyBot}" />
- <stop offset="88%" stop-color="${rainLevel > 0.2 ? '#1a2534' : '#253348'}" />
- <stop offset="100%" stop-color="#2c394a" />
+ <stop offset="34%" stop-color="${astro.skyTop}" />
+ <stop offset="60%" stop-color="${astro.skyMid}" />
+ <stop offset="82%" stop-color="${astro.skyBot}" />
+ <stop offset="100%" stop-color="${rainLevel > 0.2 ? '#162130' : '#1b283a'}" />
  </linearGradient>
  <radialGradient id="ciMoonHaloOuter" cx="50%" cy="50%" r="50%">
- <stop offset="0%" stop-color="#d8e4f6" stop-opacity="0.18" />
- <stop offset="55%" stop-color="#9cb4d6" stop-opacity="0.06" />
+ <stop offset="0%" stop-color="#c8d8ee" stop-opacity="0.16" />
+ <stop offset="52%" stop-color="#8fa9cc" stop-opacity="0.06" />
  <stop offset="100%" stop-color="#141c2c" stop-opacity="0" />
  </radialGradient>
  <radialGradient id="ciMoonHalo" cx="50%" cy="50%" r="50%">
- <stop offset="0%" stop-color="#f7edd0" stop-opacity="0.44" />
- <stop offset="46%" stop-color="#bfd2ea" stop-opacity="0.18" />
+ <stop offset="0%" stop-color="#f7edd0" stop-opacity="0.40" />
+ <stop offset="48%" stop-color="#bfd2ea" stop-opacity="0.15" />
  <stop offset="100%" stop-color="#141c2c" stop-opacity="0" />
  </radialGradient>
  <radialGradient id="ciMoonLit" cx="38%" cy="35%" r="65%">
@@ -516,40 +532,38 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  <stop offset="68%" stop-color="#e9dec0" />
  <stop offset="100%" stop-color="#bfb394" />
  </radialGradient>
+ <!-- Soft edge-feathered cloud/mist blur (zero hard lines or box outlines) -->
+ <filter id="ciCloudBlur" x="-20%" y="-40%" width="140%" height="180%">
+ <feGaussianBlur stdDeviation="5.5" />
+ </filter>
+ <filter id="ciSoftGlow" x="-30%" y="-30%" width="160%" height="160%">
+ <feGaussianBlur stdDeviation="1.8" />
+ </filter>
  <linearGradient id="ciSeaG" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0%" stop-color="#15283a" />
- <stop offset="50%" stop-color="#0f1f2f" />
- <stop offset="100%" stop-color="#0a1622" />
+ <stop offset="0%" stop-color="#142638" />
+ <stop offset="50%" stop-color="#0e1d2c" />
+ <stop offset="100%" stop-color="#091520" />
  </linearGradient>
  <linearGradient id="ciTurfG" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0%" stop-color="#263c29" />
- <stop offset="32%" stop-color="#1d3021" />
- <stop offset="68%" stop-color="#142318" />
- <stop offset="100%" stop-color="#0c150f" />
+ <stop offset="0%" stop-color="#213524" />
+ <stop offset="32%" stop-color="#192a1c" />
+ <stop offset="68%" stop-color="#121f15" />
+ <stop offset="100%" stop-color="#0a120c" />
  </linearGradient>
- <filter id="ciTurfNoise" x="0%" y="0%" width="100%" height="100%">
- <feTurbulence type="fractalNoise" baseFrequency="0.45 0.72" numOctaves="3" seed="11" result="n" />
- <feColorMatrix in="n" type="matrix" values="0.22 0 0 0 0.78  0 0.28 0 0 0.72  0 0 0.18 0 0.74  0 0 0 1 0" result="tn" />
- <feBlend in="SourceGraphic" in2="tn" mode="multiply" />
- </filter>
  <linearGradient id="ciHazeG" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0%" stop-color="rgba(168,188,214,0.18)" />
- <stop offset="55%" stop-color="rgba(168,188,214,0.06)" />
- <stop offset="100%" stop-color="rgba(168,188,214,0)" />
+ <stop offset="0%" stop-color="rgba(148,172,202,0.0)" />
+ <stop offset="48%" stop-color="rgba(116,142,174,0.14)" />
+ <stop offset="100%" stop-color="rgba(16,28,22,0.0)" />
  </linearGradient>
  <linearGradient id="ciWaterG" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0%" stop-color="#0e2230" />
- <stop offset="55%" stop-color="#091824" />
- <stop offset="100%" stop-color="#050d15" />
+ <stop offset="0%" stop-color="#0d202e" />
+ <stop offset="55%" stop-color="#081622" />
+ <stop offset="100%" stop-color="#050c14" />
  </linearGradient>
  <radialGradient id="ciVignette" cx="50%" cy="46%" r="62%">
  <stop offset="55%" stop-color="rgba(0,0,0,0)" />
  <stop offset="100%" stop-color="rgba(6,5,8,0.62)" />
  </radialGradient>
- <filter id="ciGrain" x="0%" y="0%" width="100%" height="100%">
- <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
- <feColorMatrix type="saturate" values="0" />
- </filter>
  <mask id="ciArchCutout">
  <rect width="360" height="205" fill="#fff" />
  <path d="M44 186 L44 102 Q44 26 180 18 Q316 26 316 102 L316 186 Z" fill="#000" />
@@ -561,41 +575,39 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  <rect x="36" y="14" width="288" height="176" fill="url(#ciSkyG)" />
  <!-- Pinpoint twinkling starfield (dimmed behind clouds/rain) -->
  <g opacity="${starOp}">${stars}</g>
- <!-- Moon with phase-clipped mare texture & soft atmospheric scattering -->
- <g opacity="${(astro.moonOp ?? 0.9).toFixed(2)}">${buildCrateredMoonSvg(astro.phase ?? 0.62, 118, 60, 14)}</g>
- <!-- Soft drifting cloud banks with subtle silver/amber rim lighting -->
- <g class="cloister-cloud-bank" opacity="${(0.28 + rainLevel * 0.40).toFixed(2)}">
- <path d="M40 82 Q72 68 108 74 Q138 62 174 75 Q204 70 238 82 L238 96 L40 96 Z" fill="rgba(22,28,40,0.42)" stroke="${rimCol}" stroke-width="0.7" />
- <path d="M160 56 Q198 42 242 50 Q278 40 320 58 L320 74 L160 74 Z" fill="rgba(18,24,36,0.38)" stroke="${rimCol}" stroke-width="0.65" />
+ <!-- Single clean moon clipped to one circular disc (no double-moon, no stray discs) -->
+ <g opacity="${(astro.moonOp ?? 0.9).toFixed(2)}">${buildCrateredMoonSvg(moonPhase, 118, 60, 14)}</g>
+ <!-- Soft edge-feathered drifting cloud mist (zero stroke outlines) -->
+ <g class="cloister-cloud-bank" filter="url(#ciCloudBlur)" opacity="${(0.32 + rainLevel * 0.36).toFixed(2)}">
+ <ellipse cx="96" cy="84" rx="68" ry="11" fill="rgba(162,184,212,0.16)" />
+ <ellipse cx="236" cy="64" rx="74" ry="12" fill="rgba(154,176,206,0.14)" />
+ <ellipse cx="184" cy="96" rx="88" ry="9" fill="rgba(34,46,64,0.34)" />
  </g>
- <!-- Sun (daytime) -->
- <g opacity="${(astro.sunOp ?? 0).toFixed(2)}">
+ <!-- Sun (only rendered during daytime) -->
+ ${showSun ? `<g opacity="${astro.sunOp.toFixed(2)}">
  <circle cx="242" cy="66" r="46" fill="url(#cSunGlow)" />
  <circle cx="242" cy="66" r="11" fill="#fff4c8" />
- </g>
+ </g>` : ''}
  <!-- Coastal sea horizon & gentle moon shimmer -->
  <rect x="36" y="128" width="288" height="26" fill="url(#ciSeaG)" />
- <g opacity="${windGlowOp}">
- <ellipse cx="118" cy="134" rx="22" ry="1.6" fill="#e8e2cc" opacity="0.30" />
- <ellipse cx="118" cy="139" rx="30" ry="1.4" fill="#bfd6ea" opacity="0.22" />
- <ellipse cx="118" cy="144" rx="18" ry="1.1" fill="#e8e2cc" opacity="0.16" />
+ <g opacity="${windGlowOp}" filter="url(#ciSoftGlow)">
+ <ellipse cx="118" cy="135" rx="22" ry="1.4" fill="#e8e2cc" opacity="0.28" />
+ <ellipse cx="118" cy="140" rx="28" ry="1.2" fill="#bfd6ea" opacity="0.20" />
  </g>
- <!-- Distant depth haze -->
- <rect x="36" y="114" width="288" height="32" fill="url(#ciHazeG)" />
- <!-- Realistic textured courtyard turf with organic noise, moss patches & worn stone path -->
- <g filter="url(#ciTurfNoise)">
+ <!-- Soft atmospheric dusk/night haze blending sea and courtyard (no white static strip) -->
+ <rect x="36" y="114" width="288" height="36" fill="url(#ciHazeG)" />
+ <!-- Grounded organic courtyard turf with soft moss value variation -->
  <path d="M36 146 Q104 128 180 139 Q256 124 324 146 L324 190 L36 190 Z" fill="url(#ciTurfG)" />
- <ellipse cx="86" cy="158" rx="40" ry="12" fill="rgba(58,88,48,0.30)" />
- <ellipse cx="272" cy="160" rx="46" ry="13" fill="rgba(50,78,44,0.28)" />
- <ellipse cx="180" cy="150" rx="54" ry="10" fill="rgba(72,96,58,0.24)" />
- <ellipse cx="132" cy="166" rx="26" ry="7" fill="rgba(34,54,32,0.32)" />
- <ellipse cx="228" cy="164" rx="28" ry="7" fill="rgba(32,52,30,0.30)" />
- </g>
+ <ellipse cx="86" cy="158" rx="44" ry="12" fill="rgba(48,76,42,0.28)" />
+ <ellipse cx="272" cy="160" rx="48" ry="13" fill="rgba(42,68,38,0.26)" />
+ <ellipse cx="180" cy="150" rx="58" ry="10" fill="rgba(60,84,50,0.20)" />
+ <ellipse cx="132" cy="166" rx="28" ry="7" fill="rgba(22,38,24,0.34)" />
+ <ellipse cx="228" cy="164" rx="30" ry="7" fill="rgba(20,36,22,0.32)" />
  <!-- Faint worn flagstone footpath receding toward the high cross -->
- <g fill="rgba(96,90,82,0.28)" stroke="rgba(16,18,16,0.32)" stroke-width="0.6">
- <ellipse cx="180" cy="158" rx="28" ry="4.4" />
- <ellipse cx="179" cy="151" rx="21" ry="3.4" />
- <ellipse cx="180" cy="145" rx="14" ry="2.4" />
+ <g fill="rgba(82,78,72,0.26)" stroke="rgba(12,14,12,0.28)" stroke-width="0.5">
+ <ellipse cx="180" cy="158" rx="28" ry="4.2" />
+ <ellipse cx="179" cy="151" rx="21" ry="3.2" />
+ <ellipse cx="180" cy="145" rx="14" ry="2.2" />
  </g>
  <!-- Sculpted weathered Celtic High Cross -->
  ${buildSculptedHighCross()}
@@ -605,13 +617,16 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  <path d="M126 168 L134 186 L226 186 L234 168 Z" fill="url(#ciStonePat)" stroke="#121010" stroke-width="1.2" />
  <path d="M126 168 L134 186 L226 186 L234 168 Z" fill="rgba(10,10,10,0.46)" />
  <ellipse cx="180" cy="168" rx="54.5" ry="10.4" fill="url(#ciStonePat)" stroke="#141210" stroke-width="1.4" />
- <ellipse cx="180" cy="168" rx="54.5" ry="10.4" fill="rgba(16,14,12,0.34)" stroke="rgba(232,208,158,0.24)" stroke-width="0.8" />
+ <ellipse cx="180" cy="168" rx="54.5" ry="10.4" fill="rgba(16,14,12,0.34)" stroke="rgba(232,208,158,0.22)" stroke-width="0.8" />
  <ellipse cx="180" cy="168" rx="46.2" ry="7.4" fill="url(#ciWaterG)" stroke="#0d0b0a" stroke-width="1" />
- <!-- Moon & sky reflection shimmer on dark water -->
- <ellipse cx="164" cy="168" rx="11" ry="1.8" fill="rgba(244,234,198,0.24)" />
- <ellipse cx="188" cy="169" rx="14" ry="1.9" fill="rgba(168,204,234,0.16)" />
+ <!-- Gentle curved ripple-style water reflections (no flat solid ovals) -->
+ <g fill="none" stroke-linecap="round" filter="url(#ciSoftGlow)">
+ <path d="M150 168.2 Q164 166.8 178 168.2" stroke="rgba(244,234,198,0.30)" stroke-width="1.1" />
+ <path d="M174 169.4 Q190 168.2 206 169.6" stroke="rgba(168,204,234,0.22)" stroke-width="1.0" />
+ <path d="M162 166.6 Q174 165.8 186 166.6" stroke="rgba(206,224,242,0.16)" stroke-width="0.8" />
+ </g>
  <!-- Raindrop impact rings when rain is active -->
- <g opacity="${rainRingsOp}" fill="none" stroke="#cde4f7" stroke-width="0.85">
+ <g opacity="${rainRingsOp}" fill="none" stroke="#cde4f7" stroke-width="0.8">
  <ellipse cx="158" cy="168" rx="5" ry="1.3" class="basin-ripple" />
  <ellipse cx="196" cy="167" rx="4.5" ry="1.1" class="basin-ripple" style="animation-delay:-0.7s;" />
  <ellipse cx="176" cy="170" rx="6" ry="1.5" class="basin-ripple" style="animation-delay:-1.3s;" />
@@ -637,9 +652,8 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  <!-- Natural climbing ivy clusters (branching stems + lobed leaves) -->
  ${buildOrganicIvyCluster('left')}
  ${buildOrganicIvyCluster('right')}
- <!-- Subtle film/stone grain + vignette post-pass -->
- <rect width="360" height="205" fill="url(#ciVignette)" pointer-events="none" />
- <rect width="360" height="205" filter="url(#ciGrain)" opacity="0.04" pointer-events="none" />`;
+ <!-- Subtle soft vignette post-pass (no noisy static grain band) -->
+ <rect width="360" height="205" fill="url(#ciVignette)" pointer-events="none" />`;
 
  let backG = existingBack;
  if (!backG) {

@@ -197,6 +197,12 @@ const ILLUM_ROSARY_DEFS = `
     <stop offset="48%" stop-color="#b48336" />
     <stop offset="100%" stop-color="#5c3e16" />
   </linearGradient>
+  <pattern id="oakBeadPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+    <image href="./assets/illuminated/aged-oak.webp" width="32" height="32" preserveAspectRatio="xMidYMid slice" />
+  </pattern>
+  <pattern id="metalCrossPattern" width="48" height="48" patternUnits="userSpaceOnUse">
+    <image href="./assets/illuminated/forged-metal.webp" width="48" height="48" preserveAspectRatio="xMidYMid slice" />
+  </pattern>
   <filter id="hammeredMetal" x="-15%" y="-15%" width="130%" height="130%">
     <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="noise" />
     <feDiffuseLighting in="noise" lighting-color="#ffe7b0" surfaceScale="1.2" result="light">
@@ -212,7 +218,9 @@ function buildCelticCrossSvg(cx, topY, scale = 1, active = false, illum = false)
   const stroke = active ? '#fff6d6' : '#231a12';
   const crossFilter = active ? ' filter="url(#rosaryGlow)"' : (illum ? ' filter="url(#hammeredMetal)"' : '');
   const interlace = illum
-    ? `<circle cx="0" cy="18" r="10.2" fill="none" stroke="rgba(18,12,8,0.58)" stroke-width="1.2" />
+    ? `<rect x="-4" y="0" width="8" height="46" rx="2.2" fill="url(#metalCrossPattern)" opacity="0.32" />
+       <rect x="-15" y="13.5" width="30" height="8" rx="2.2" fill="url(#metalCrossPattern)" opacity="0.32" />
+       <circle cx="0" cy="18" r="10.2" fill="none" stroke="rgba(18,12,8,0.58)" stroke-width="1.2" />
        <circle cx="0" cy="18" r="9.1" fill="none" stroke="rgba(255,236,184,0.38)" stroke-width="0.7" stroke-dasharray="2.2,1.6" />
        <path d="M 0 3.2 V 11 M 0 24.5 V 42.5 M -11.8 17.5 H -5.5 M 5.5 17.5 H 11.8" stroke="rgba(28,19,11,0.52)" stroke-width="1.05" stroke-linecap="round" />
        <path d="M -2.2 31 Q 0 28.2 2.2 31 Q 0 33.8 -2.2 31 Z" fill="rgba(255,242,202,0.38)" stroke="rgba(28,19,11,0.48)" stroke-width="0.65" />`

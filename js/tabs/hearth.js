@@ -4,7 +4,7 @@ import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeySha
 import { showToast, unlockRefreshCallbacks, getUnlockMetrics, HEARTH_AIR_CATALOG, isHearthAirUnlocked } from '../core/unlocks.js';
 import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HEARTH_PRESETS } from '../data/airs-data.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
-import { getStoneTexture, getOakTexture, clearTextureCache } from '../core/textures.js';
+import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImages, getLoadedTextureImage } from '../core/textures.js';
 
  /* ============================================================
  * 10. TAB 8 — THE HEARTH (CLÀRSACH, AIRS, REACTIVE FIRE & PROPS)
@@ -885,9 +885,14 @@ import { getStoneTexture, getOakTexture, clearTextureCache } from '../core/textu
  window.matchMedia('(prefers-reduced-motion: reduce)').matches
  );
  const ensureStoneCache = (w, h) => getStoneTexture(w, h, { seed: 407 });
+ const onTexReady = () => {
+ if (panel.classList.contains('active')) drawHearth(performance.now());
+ };
+ if (isIlluminated()) loadIlluminatedImages(onTexReady);
  onVisualModeChange(() => {
  clearTextureCache();
  stoneCacheW = 0;
+ if (isIlluminated()) loadIlluminatedImages(onTexReady);
  if (panel.classList.contains('active')) drawHearth(performance.now());
  });
 
@@ -912,7 +917,17 @@ import { getStoneTexture, getOakTexture, clearTextureCache } from '../core/textu
 
  ctx.clearRect(0, 0, w, h);
 
- // 1. Stone Masonry Wall
+ // 1. Stone Masonry Wall (Real CC0 WebP in Illuminated Mode, graceful procedural fallback)
+ const realStone = illum ? getLoadedTextureImage('stone') : null;
+ if (realStone) {
+ ctx.drawImage(realStone, 0, 0, w, h);
+ const scrim = ctx.createLinearGradient(0, 0, 0, h);
+ scrim.addColorStop(0, 'rgba(18, 14, 22, 0.56)');
+ scrim.addColorStop(0.55, 'rgba(18, 14, 18, 0.42)');
+ scrim.addColorStop(1, 'rgba(12, 10, 12, 0.66)');
+ ctx.fillStyle = scrim;
+ ctx.fillRect(0, 0, w, h);
+ } else {
  const cachedStone = illum ? ensureStoneCache(w, h) : null;
  if (cachedStone) {
  ctx.drawImage(cachedStone, 0, 0, w, h);
@@ -922,6 +937,7 @@ import { getStoneTexture, getOakTexture, clearTextureCache } from '../core/textu
  wallGrad.addColorStop(1, '#120e18');
  ctx.fillStyle = wallGrad;
  ctx.fillRect(0, 0, w, h);
+ }
  }
 
  // Only draw Classic Mode uniform mortar grid when not using Illuminated irregular stone
@@ -1271,10 +1287,10 @@ import { getStoneTexture, getOakTexture, clearTextureCache } from '../core/textu
  ctx.fillStyle = soot;
  ctx.fillRect(w * 0.26, h * 0.16, w * 0.48, h * 0.46);
 
- // Aged oak timber texture overlay across mantel beam
- const oak = getOakTexture(256, 32, { seed: 919 });
+ // Aged oak timber texture overlay across mantel beam (real CC0 WebP with procedural fallback)
+ const oak = getLoadedTextureImage('oak') || getOakTexture(256, 32, { seed: 919 });
  if (oak) {
- ctx.globalAlpha = 0.42;
+ ctx.globalAlpha = 0.48;
  ctx.drawImage(oak, w * 0.22, h * 0.315, w * 0.56, Math.max(8, h * 0.045));
  ctx.globalAlpha = 1;
  }

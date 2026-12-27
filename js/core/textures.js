@@ -344,3 +344,59 @@ export function getGrainOverlay(size = 160, { seed = 521, force = false } = {}) 
   cache.set(key, canvas);
   return canvas;
 }
+
+/* ------------------------------------------------------------
+ * REAL CC0 WEBP TEXTURE LOADER (Lazy, Illuminated Mode Only)
+ * Gracefully falls back to procedural helpers above if missing.
+ * ------------------------------------------------------------ */
+export const ILLUM_ASSET_PATHS = {
+  stone: './assets/illuminated/stone-wall.webp',
+  oak: './assets/illuminated/aged-oak.webp',
+  parchment: './assets/illuminated/parchment.webp',
+  metal: './assets/illuminated/forged-metal.webp'
+};
+
+const loadedImages = {};
+const failedImages = new Set();
+let loadStarted = false;
+const readyCallbacks = [];
+
+export function getLoadedTextureImage(key) {
+  if (!isIlluminated()) return null;
+  const img = loadedImages[key];
+  if (img && img.complete && img.naturalWidth > 0) return img;
+  return null;
+}
+
+export function hasFailedTexture(key) {
+  return failedImages.has(key);
+}
+
+export function loadIlluminatedImages(onReady) {
+  if (!isIlluminated()) return false;
+  if (typeof onReady === 'function') readyCallbacks.push(onReady);
+  if (typeof Image === 'undefined') return false;
+  if (loadStarted) {
+    if (Object.keys(loadedImages).length > 0 && typeof onReady === 'function') {
+      try { onReady(loadedImages); } catch (e) {}
+    }
+    return true;
+  }
+  loadStarted = true;
+
+  Object.entries(ILLUM_ASSET_PATHS).forEach(([key, src]) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      loadedImages[key] = img;
+      readyCallbacks.forEach(fn => {
+        try { fn(loadedImages); } catch (e) {}
+      });
+    };
+    img.onerror = () => {
+      failedImages.add(key);
+    };
+    img.src = src;
+  });
+  return true;
+}

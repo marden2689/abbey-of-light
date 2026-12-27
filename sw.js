@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abbey-of-light-v9';
+const CACHE_NAME = 'abbey-of-light-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,10 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
+  './assets/illuminated/stone-wall.webp',
+  './assets/illuminated/aged-oak.webp',
+  './assets/illuminated/parchment.webp',
+  './assets/illuminated/forged-metal.webp',
   './css/tokens.css',
   './css/layout.css',
   './css/sanctuary.css',

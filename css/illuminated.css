@@ -425,3 +425,76 @@
     animation: none !important;
   }
 }
+
+/* ------------------------------------------------------------
+ * 8. REAL CC0 SURFACE TEXTURES (Poly Haven, Illuminated Only)
+ * Scoped strictly to [data-visual="illuminated"] so Classic Mode
+ * never fetches any image assets.
+ * ------------------------------------------------------------ */
+[data-visual="illuminated"] body::before {
+  background-image:
+    var(--illum-vignette),
+    url("../assets/illuminated/stone-wall.webp");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 420px 420px;
+  opacity: 0.14;
+}
+
+/* Opening Door: aged-oak planks, stone-wall surround, forged-metal straps */
+[data-visual="illuminated"] .entry-arch-frame {
+  background-image:
+    linear-gradient(180deg, rgba(16, 13, 18, 0.55) 0%, rgba(16, 13, 18, 0.35) 55%, rgba(12, 18, 12, 0.62) 100%),
+    url("../assets/illuminated/stone-wall.webp");
+  background-size: 100% 100%, 300px 300px;
+}
+
+[data-visual="illuminated"] .entry-door-leaf {
+  background-image:
+    linear-gradient(180deg, rgba(38, 22, 12, 0.42) 0%, rgba(28, 16, 8, 0.34) 60%, rgba(18, 10, 6, 0.56) 100%),
+    url("../assets/illuminated/aged-oak.webp");
+  background-size: 100% 100%, cover;
+  background-position: center;
+}
+
+[data-visual="illuminated"] .door-strap {
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.45) 100%),
+    url("../assets/illuminated/forged-metal.webp");
+  background-size: 100% 100%, 160px 160px;
+}
+
+/* Global cards, modals, Abbey Directory & Library folios: subtle parchment overlay */
+[data-visual="illuminated"] .sanctuary-card,
+[data-visual="illuminated"] .modal-card,
+[data-visual="illuminated"] .dir-drawer-card {
+  background-image:
+    var(--illum-vignette),
+    linear-gradient(180deg, rgba(24, 20, 28, 0.90) 0%, rgba(15, 13, 19, 0.94) 100%),
+    url("../assets/illuminated/parchment.webp");
+  background-size: 100% 100%, 100% 100%, 380px 380px;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+
+[data-visual="illuminated"] .library-reader-pane {
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(228, 194, 126, 0.11), transparent 62%),
+    linear-gradient(180deg, rgba(30, 24, 20, 0.87) 0%, rgba(19, 15, 14, 0.92) 100%),
+    url("../assets/illuminated/parchment.webp");
+  background-size: 100% 100%, 100% 100%, 340px 340px;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+
+/* Belfry & Cell subtle forged-metal / aged-oak trim accents */
+[data-visual="illuminated"] #tab-belfry .bell-tower-card {
+  background-image:
+    linear-gradient(180deg, rgba(24, 20, 22, 0.86), rgba(14, 12, 16, 0.92)),
+    url("../assets/illuminated/forged-metal.webp");
+  background-size: 100% 100%, 260px 260px;
+}
+
+[data-visual="illuminated"] #tab-cell .cell-composer {
+  background-image:
+    linear-gradient(180deg, rgba(28, 22, 18, 0.86), rgba(18, 14, 14, 0.92)),
+    url("../assets/illuminated/parchment.webp");
+  background-size: 100% 100%, 320px 320px;
+}

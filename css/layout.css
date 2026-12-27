@@ -596,6 +596,8 @@
  }
  .entry-door-leaf.left .door-knocker { right: 10px; }
  .entry-door-leaf.right .door-knocker { left: 10px; }
+ .ep-illum-svg,
+ .door-knocker-illum { display: none; }
  .knocker-ring {
  transform-origin: 14px 10px;
  transition: transform 0.18s ease-out;

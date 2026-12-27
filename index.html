@@ -36,7 +36,7 @@
  <div id="entryDoorStage" class="entry-door-stage" role="button" tabindex="0" aria-label="Knock on the abbey doors three times to enter">
  <div class="entry-arch-frame">
  <div class="entry-chapel-preview" aria-hidden="true">
- <svg viewBox="0 0 240 316" preserveAspectRatio="xMidYMid slice">
+ <svg class="ep-classic-svg" viewBox="0 0 240 316" preserveAspectRatio="xMidYMid slice">
  <defs>
  <radialGradient id="epRoseG" cx="50%" cy="50%" r="50%">
  <stop offset="0%" stop-color="#fff0bd" stop-opacity="0.95" />
@@ -70,6 +70,158 @@
  <circle cx="143" cy="218" r="13" fill="url(#epHalo)" /><ellipse cx="143" cy="219" rx="2.4" ry="4.5" fill="#ffe58a" />
  <circle cx="171" cy="212" r="14" fill="url(#epHalo)" /><ellipse cx="171" cy="213" rx="2.6" ry="5" fill="#ffe58a" />
  </svg>
+
+ <svg class="ep-illum-svg" viewBox="0 0 240 316" preserveAspectRatio="xMidYMid slice">
+ <defs>
+ <pattern id="epiStonePat" width="120" height="120" patternUnits="userSpaceOnUse">
+ <image href="./assets/illuminated/stone-wall.webp" width="120" height="120" preserveAspectRatio="xMidYMid slice" />
+ </pattern>
+ <radialGradient id="epiVig" cx="50%" cy="46%" r="68%">
+ <stop offset="0%" stop-color="#2c1d12" stop-opacity="0.18" />
+ <stop offset="56%" stop-color="#120d0c" stop-opacity="0.62" />
+ <stop offset="100%" stop-color="#070506" stop-opacity="0.94" />
+ </radialGradient>
+ <radialGradient id="epiRoseBack" cx="50%" cy="50%" r="52%">
+ <stop offset="0%" stop-color="#fff0c0" stop-opacity="0.98" />
+ <stop offset="32%" stop-color="#e59e30" stop-opacity="0.88" />
+ <stop offset="68%" stop-color="#224a8c" stop-opacity="0.85" />
+ <stop offset="100%" stop-color="#181224" stop-opacity="0.96" />
+ </radialGradient>
+ <linearGradient id="epiShaftL" x1="50%" y1="0%" x2="20%" y2="100%">
+ <stop offset="0%" stop-color="#ffd580" stop-opacity="0.16" />
+ <stop offset="55%" stop-color="#3a68b8" stop-opacity="0.06" />
+ <stop offset="100%" stop-color="#3a68b8" stop-opacity="0" />
+ </linearGradient>
+ <linearGradient id="epiShaftR" x1="50%" y1="0%" x2="80%" y2="100%">
+ <stop offset="0%" stop-color="#ffbf66" stop-opacity="0.16" />
+ <stop offset="55%" stop-color="#b8382e" stop-opacity="0.06" />
+ <stop offset="100%" stop-color="#b8382e" stop-opacity="0" />
+ </linearGradient>
+ <linearGradient id="epiWax" x1="0%" y1="0%" x2="100%" y2="0%">
+ <stop offset="0%" stop-color="#a88450" />
+ <stop offset="30%" stop-color="#f6e0b4" />
+ <stop offset="62%" stop-color="#fff2d0" />
+ <stop offset="100%" stop-color="#8c6a3c" />
+ </linearGradient>
+ <radialGradient id="epiFlameHalo" cx="50%" cy="50%" r="50%">
+ <stop offset="0%" stop-color="#ffda80" stop-opacity="0.72" />
+ <stop offset="42%" stop-color="#e68a28" stop-opacity="0.28" />
+ <stop offset="100%" stop-color="#c45c18" stop-opacity="0" />
+ </radialGradient>
+ <radialGradient id="epiLampGlow" cx="50%" cy="50%" r="50%">
+ <stop offset="0%" stop-color="#ff9468" stop-opacity="0.82" />
+ <stop offset="45%" stop-color="#c83424" stop-opacity="0.34" />
+ <stop offset="100%" stop-color="#8f1810" stop-opacity="0" />
+ </radialGradient>
+ <linearGradient id="epiLampBrass" x1="0%" y1="0%" x2="100%" y2="0%">
+ <stop offset="0%" stop-color="#6e4f20" />
+ <stop offset="38%" stop-color="#ebd084" />
+ <stop offset="72%" stop-color="#a87c32" />
+ <stop offset="100%" stop-color="#4e3614" />
+ </linearGradient>
+ <linearGradient id="epiAltarTop" x1="0%" y1="0%" x2="0%" y2="100%">
+ <stop offset="0%" stop-color="#4a403a" />
+ <stop offset="40%" stop-color="#2c2524" />
+ <stop offset="100%" stop-color="#171213" />
+ </linearGradient>
+ </defs>
+ <!-- Stone nave masonry backdrop + recessed arch + vignette -->
+ <rect width="240" height="316" fill="#120e0f" />
+ <rect width="240" height="316" fill="url(#epiStonePat)" opacity="0.62" />
+ <path d="M22 316 L22 118 Q22 18 120 12 Q218 18 218 118 L218 316 Z" fill="none" stroke="rgba(8,6,8,0.85)" stroke-width="10" />
+ <path d="M27 316 L27 118 Q27 24 120 18 Q213 24 213 118 L213 316 Z" fill="none" stroke="rgba(218,176,98,0.18)" stroke-width="1.4" />
+ <rect width="240" height="316" fill="url(#epiVig)" />
+
+ <!-- Soft volumetric stained-glass shafts -->
+ <polygon points="88,128 118,128 74,282 18,282" fill="url(#epiShaftL)" />
+ <polygon points="122,128 152,128 222,282 166,282" fill="url(#epiShaftR)" />
+
+ <!-- Recessed stone-mullioned Gothic rose window -->
+ <circle cx="120" cy="108" r="52" fill="#100b0f" stroke="#2c2420" stroke-width="6" />
+ <circle cx="120" cy="108" r="46" fill="url(#epiRoseBack)" stroke="#161114" stroke-width="2.4" />
+ <!-- 12 jewel-tone mottled petals -->
+ <g opacity="0.9">
+ <path d="M120 108 L120 62 A46 46 0 0 1 143 68 Z" fill="#a82a2a" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L143 68 A46 46 0 0 1 160 85 Z" fill="#d89228" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L160 85 A46 46 0 0 1 166 108 Z" fill="#1e4d8f" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L166 108 A46 46 0 0 1 160 131 Z" fill="#1d6850" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L160 131 A46 46 0 0 1 143 148 Z" fill="#b8322a" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L143 148 A46 46 0 0 1 120 154 Z" fill="#d48c28" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L120 154 A46 46 0 0 1 97 148 Z" fill="#204a8c" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L97 148 A46 46 0 0 1 80 131 Z" fill="#1f6a52" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L80 131 A46 46 0 0 1 74 108 Z" fill="#a82a2a" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L74 108 A46 46 0 0 1 80 85 Z" fill="#d89228" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L80 85 A46 46 0 0 1 97 68 Z" fill="#1e4d8f" stroke="#161114" stroke-width="1.6" />
+ <path d="M120 108 L97 68 A46 46 0 0 1 120 62 Z" fill="#1d6850" stroke="#161114" stroke-width="1.6" />
+ </g>
+ <!-- Stone tracery rings & central medallion -->
+ <circle cx="120" cy="108" r="32" fill="none" stroke="#141012" stroke-width="2.6" />
+ <circle cx="120" cy="108" r="22" fill="none" stroke="rgba(255,232,172,0.34)" stroke-width="0.9" />
+ <circle cx="120" cy="108" r="16" fill="none" stroke="#141012" stroke-width="2.2" />
+ <circle cx="120" cy="108" r="10.5" fill="#fff0bd" stroke="#181214" stroke-width="1.8" />
+ <circle cx="120" cy="108" r="6" fill="#f5b844" opacity="0.88" />
+ <circle cx="120" cy="108" r="46" fill="none" stroke="rgba(232,194,116,0.42)" stroke-width="1.2" />
+
+ <!-- Hanging brass-chained sanctuary lamp -->
+ <line x1="120" y1="12" x2="120" y2="39" stroke="url(#epiLampBrass)" stroke-width="1.2" stroke-dasharray="2.5,1.5" />
+ <circle cx="120" cy="52" r="24" fill="url(#epiLampGlow)" />
+ <path d="M113 43 L120 38 L127 43 Z" fill="url(#epiLampBrass)" stroke="#1b120a" stroke-width="0.7" />
+ <ellipse cx="120" cy="51" rx="6.2" ry="7.6" fill="#a8221c" stroke="#1b120a" stroke-width="0.8" />
+ <ellipse cx="118.2" cy="49.2" rx="2.0" ry="3.4" fill="#ff9e78" opacity="0.75" />
+ <path d="M113 56 Q120 62 127 56 L124 59 Q120 64 116 59 Z" fill="url(#epiLampBrass)" />
+
+ <!-- Stone altar mensa & stepped sanctuary floor -->
+ <rect x="30" y="248" width="180" height="9" rx="1.5" fill="url(#epiAltarTop)" stroke="#0e0a0b" stroke-width="1.2" />
+ <line x1="32" y1="249" x2="208" y2="249" stroke="rgba(244,210,148,0.22)" stroke-width="0.9" />
+ <rect x="38" y="257" width="164" height="22" fill="#1c1618" stroke="#0d090a" stroke-width="1" />
+ <rect x="26" y="279" width="188" height="16" fill="#231c1c" stroke="#0e0a0a" stroke-width="1" />
+ <rect x="18" y="295" width="204" height="21" fill="#181314" stroke="#0a0808" stroke-width="1" />
+ <!-- Warm altar bounce light -->
+ <ellipse cx="120" cy="249" rx="76" ry="10" fill="rgba(248,178,76,0.20)" />
+
+ <!-- Five varied-height tapered beeswax altar candles with drips, wicks & multi-layer flames -->
+ <g>
+ <polygon points="65,214 73,214 74.5,248 63.5,248" fill="url(#epiWax)" />
+ <rect x="65" y="214" width="2.2" height="7" rx="1" fill="#f7e4bc" />
+ <line x1="69" y1="214" x2="69" y2="210" stroke="#18100a" stroke-width="1" />
+ <circle cx="69" cy="208" r="19" fill="url(#epiFlameHalo)" />
+ <ellipse cx="69" cy="208" rx="2.4" ry="5.2" fill="#f7b94c" />
+ <ellipse cx="69" cy="209" rx="1.1" ry="2.6" fill="#fff8e0" />
+ </g>
+ <g>
+ <polygon points="93.5,222 100.5,222 102,248 92,248" fill="url(#epiWax)" />
+ <rect x="98" y="222" width="1.8" height="6" rx="0.9" fill="#f3dab0" />
+ <line x1="97" y1="222" x2="97" y2="218" stroke="#18100a" stroke-width="1" />
+ <circle cx="97" cy="216" r="17" fill="url(#epiFlameHalo)" />
+ <ellipse cx="97" cy="216" rx="2.2" ry="4.6" fill="#f7b94c" />
+ <ellipse cx="97" cy="217" rx="1.0" ry="2.3" fill="#fff8e0" />
+ </g>
+ <g>
+ <polygon points="115.2,202 124.8,202 126.2,248 113.8,248" fill="url(#epiWax)" />
+ <rect x="116.5" y="202" width="2.3" height="9" rx="1" fill="#f8e6c2" />
+ <rect x="122" y="202" width="1.8" height="5.5" rx="0.8" fill="#ecd2a2" />
+ <line x1="120" y1="202" x2="120" y2="197.5" stroke="#18100a" stroke-width="1.1" />
+ <circle cx="120" cy="195" r="24" fill="url(#epiFlameHalo)" />
+ <ellipse cx="120" cy="195" rx="2.9" ry="6.2" fill="#f7b94c" />
+ <ellipse cx="120" cy="196.2" rx="1.3" ry="3.1" fill="#fffbe8" />
+ </g>
+ <g>
+ <polygon points="139.5,222 146.5,222 148,248 138,248" fill="url(#epiWax)" />
+ <rect x="140" y="222" width="1.9" height="5.5" rx="0.9" fill="#f3dab0" />
+ <line x1="143" y1="222" x2="143" y2="218" stroke="#18100a" stroke-width="1" />
+ <circle cx="143" cy="216" r="17" fill="url(#epiFlameHalo)" />
+ <ellipse cx="143" cy="216" rx="2.2" ry="4.6" fill="#f7b94c" />
+ <ellipse cx="143" cy="217" rx="1.0" ry="2.3" fill="#fff8e0" />
+ </g>
+ <g>
+ <polygon points="167,214 175,214 176.5,248 165.5,248" fill="url(#epiWax)" />
+ <rect x="172" y="214" width="2.1" height="8" rx="1" fill="#f7e4bc" />
+ <line x1="171" y1="214" x2="171" y2="210" stroke="#18100a" stroke-width="1" />
+ <circle cx="171" cy="208" r="19" fill="url(#epiFlameHalo)" />
+ <ellipse cx="171" cy="208" rx="2.4" ry="5.2" fill="#f7b94c" />
+ <ellipse cx="171" cy="209" rx="1.1" ry="2.6" fill="#fff8e0" />
+ </g>
+ </svg>
  <div class="entry-chapel-glow"></div>
  </div>
  <div class="entry-doors-wrap">
@@ -80,6 +232,39 @@
  <circle cx="14" cy="9" r="5" fill="#c99b52" stroke="#1d110a" stroke-width="1.4" />
  <circle class="knocker-ring" cx="14" cy="19" r="8.5" fill="none" stroke="#e0a826" stroke-width="3.2" />
  </svg>
+ <svg class="door-knocker-illum" viewBox="0 0 36 44" aria-hidden="true">
+ <defs>
+ <radialGradient id="dkPlateL" cx="38%" cy="32%" r="68%">
+ <stop offset="0%" stop-color="#5d503f" />
+ <stop offset="55%" stop-color="#2e2722" />
+ <stop offset="100%" stop-color="#14110f" />
+ </radialGradient>
+ <linearGradient id="dkRingL" x1="15%" y1="0%" x2="85%" y2="100%">
+ <stop offset="0%" stop-color="#fae19a" />
+ <stop offset="32%" stop-color="#c9973e" />
+ <stop offset="70%" stop-color="#7c5620" />
+ <stop offset="100%" stop-color="#3d2910" />
+ </linearGradient>
+ </defs>
+ <!-- Cast shadow beneath escutcheon & ring -->
+ <ellipse cx="19.5" cy="15.5" rx="11.5" ry="11.5" fill="rgba(0,0,0,0.52)" />
+ <circle cx="20" cy="27" r="10.2" fill="none" stroke="rgba(0,0,0,0.58)" stroke-width="4.4" />
+ <!-- Hammered antique-bronze escutcheon backplate with 4 rivets -->
+ <circle cx="18" cy="14" r="11" fill="url(#dkPlateL)" stroke="#0f0b09" stroke-width="1.4" />
+ <circle cx="18" cy="14" r="8.6" fill="none" stroke="rgba(218,176,94,0.28)" stroke-width="0.9" />
+ <circle cx="18" cy="5.8" r="1.2" fill="#8f6c38" stroke="#120c08" stroke-width="0.5" />
+ <circle cx="18" cy="22.2" r="1.2" fill="#8f6c38" stroke="#120c08" stroke-width="0.5" />
+ <circle cx="9.8" cy="14" r="1.2" fill="#8f6c38" stroke="#120c08" stroke-width="0.5" />
+ <circle cx="26.2" cy="14" r="1.2" fill="#8f6c38" stroke="#120c08" stroke-width="0.5" />
+ <!-- Central boss / lug holding ring -->
+ <circle cx="18" cy="14" r="4.2" fill="url(#dkRingL)" stroke="#1b1109" stroke-width="1" />
+ <!-- 3D forged brass knocker ring catching upper seam light -->
+ <g class="knocker-ring">
+ <circle cx="18" cy="25.5" r="10" fill="none" stroke="#1b1209" stroke-width="5.2" />
+ <circle cx="18" cy="25.5" r="10" fill="none" stroke="url(#dkRingL)" stroke-width="3.6" />
+ <path d="M11.2 19.6 A10 10 0 0 1 24.8 19.6" fill="none" stroke="rgba(255,244,208,0.68)" stroke-width="1.1" stroke-linecap="round" />
+ </g>
+ </svg>
  </div>
  <div class="entry-door-leaf right">
  <div class="door-strap top"><span class="door-rivet r1"></span><span class="door-rivet r2"></span></div>
@@ -87,6 +272,35 @@
  <svg class="door-knocker" viewBox="0 0 28 34" aria-hidden="true">
  <circle cx="14" cy="9" r="5" fill="#c99b52" stroke="#1d110a" stroke-width="1.4" />
  <circle class="knocker-ring" cx="14" cy="19" r="8.5" fill="none" stroke="#e0a826" stroke-width="3.2" />
+ </svg>
+ <svg class="door-knocker-illum" viewBox="0 0 36 44" aria-hidden="true">
+ <defs>
+ <radialGradient id="dkPlateR" cx="62%" cy="32%" r="68%">
+ <stop offset="0%" stop-color="#5d503f" />
+ <stop offset="55%" stop-color="#2e2722" />
+ <stop offset="100%" stop-color="#14110f" />
+ </radialGradient>
+ <linearGradient id="dkRingR" x1="85%" y1="0%" x2="15%" y2="100%">
+ <stop offset="0%" stop-color="#fae19a" />
+ <stop offset="32%" stop-color="#c9973e" />
+ <stop offset="70%" stop-color="#7c5620" />
+ <stop offset="100%" stop-color="#3d2910" />
+ </linearGradient>
+ </defs>
+ <ellipse cx="16.5" cy="15.5" rx="11.5" ry="11.5" fill="rgba(0,0,0,0.52)" />
+ <circle cx="16" cy="27" r="10.2" fill="none" stroke="rgba(0,0,0,0.58)" stroke-width="4.4" />
+ <circle cx="18" cy="14" r="11" fill="url(#dkPlateR)" stroke="#0f0b09" stroke-width="1.4" />
+ <circle cx="18" cy="14" r="8.6" fill="none" stroke="rgba(218,176,94,0.28)" stroke-width="0.9" />
+ <circle cx="18" cy="5.8" r="1.2" fill="#8f6c38" stroke="#120c08" stroke-width="0.5" />
+ <circle cx="18" cy="22.2" r="1.2" fill="#8f6c38" stroke="#120c08" stroke-width="0.5" />
+ <circle cx="9.8" cy="14" r="1.2" fill="#8f6c38" stroke="#120c08" stroke-width="0.5" />
+ <circle cx="26.2" cy="14" r="1.2" fill="#8f6c38" stroke="#120c08" stroke-width="0.5" />
+ <circle cx="18" cy="14" r="4.2" fill="url(#dkRingR)" stroke="#1b1109" stroke-width="1" />
+ <g class="knocker-ring">
+ <circle cx="18" cy="25.5" r="10" fill="none" stroke="#1b1209" stroke-width="5.2" />
+ <circle cx="18" cy="25.5" r="10" fill="none" stroke="url(#dkRingR)" stroke-width="3.6" />
+ <path d="M11.2 19.6 A10 10 0 0 1 24.8 19.6" fill="none" stroke="rgba(255,244,208,0.68)" stroke-width="1.1" stroke-linecap="round" />
+ </g>
  </svg>
  </div>
  </div>

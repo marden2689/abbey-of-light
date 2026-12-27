@@ -1210,6 +1210,29 @@
   }
 }
 
+/* ------------------------------------------------------------
+ * 13. THE CELL — Writing Desk Focus & Décor Button Polish
+ * ------------------------------------------------------------ */
+[data-visual="illuminated"] #cellDeskCanvas,
+[data-visual="illuminated"] #cellDeskCanvas:focus,
+[data-visual="illuminated"] .cell-decor-btn,
+[data-visual="illuminated"] .cell-decor-btn:focus {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-visual="illuminated"] #cellDeskCanvas:focus-visible,
+[data-visual="illuminated"] .cell-decor-btn:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 1.5px rgba(236, 198, 108, 0.62);
+}
+
+[data-visual="illuminated"] .cell-decor-btn.active {
+  border-color: rgba(230, 192, 104, 0.72);
+  box-shadow: inset 0 0 10px rgba(224, 168, 38, 0.16), 0 0 10px rgba(224, 168, 38, 0.18);
+}
+
+
 
 
 

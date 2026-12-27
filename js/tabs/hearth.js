@@ -1131,16 +1131,34 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
 
  // 4. Timber Mantle Shelf + Chapel-Synced Taper Candles
  const mY = h * 0.145;
+ const mH = h * 0.048;
  ctx.fillStyle = '#3b281c'; ctx.strokeStyle = '#18100a'; ctx.lineWidth = 1.8;
- ctx.beginPath(); ctx.roundRect(w * 0.21, mY, w * 0.62, h * 0.048, 4); ctx.fill(); ctx.stroke();
+ ctx.beginPath(); ctx.roundRect(w * 0.21, mY, w * 0.62, mH, 4); ctx.fill(); ctx.stroke();
+ if (illum) {
+ const mantelOak = getLoadedTextureImage('oak') || getOakTexture(256, 32, { seed: 919 });
+ if (mantelOak) {
+ ctx.save();
+ ctx.beginPath(); ctx.roundRect(w * 0.21, mY, w * 0.62, mH, 4); ctx.clip();
+ ctx.globalAlpha = 0.72;
+ ctx.drawImage(mantelOak, w * 0.21, mY, w * 0.62, mH);
+ ctx.fillStyle = 'rgba(20, 12, 6, 0.34)';
+ ctx.fillRect(w * 0.21, mY, w * 0.62, mH);
+ ctx.restore();
+ }
+ // Subtle upper highlight & lower bevel on mantel beam
+ ctx.strokeStyle = 'rgba(232, 194, 132, 0.24)'; ctx.lineWidth = 1;
+ ctx.beginPath(); ctx.moveTo(w * 0.215, mY + 1); ctx.lineTo(w * 0.825, mY + 1); ctx.stroke();
+ }
 
  // Up to 12 slender tapers split across the mantle
+ const reducedM = illum && prefersReducedMotion();
  for (let i = 0; i < 12; i++) {
  const sideLeft = i < 6;
  const slotIdx = sideLeft ? i : i - 6;
  const tx = sideLeft ? (w * 0.25 + slotIdx * w * 0.030) : (w * 0.64 + slotIdx * w * 0.030);
  const th = h * (0.060 + ((i * 7) % 3) * 0.016);
  const isLit = i < litCandles;
+ if (!illum) {
  ctx.fillStyle = isLit ? '#f1dfc0' : '#7f7264';
  ctx.fillRect(tx - 2.2, mY - th, 4.4, th);
  if (isLit) {
@@ -1152,6 +1170,60 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  ctx.beginPath(); ctx.arc(tx, mY - th - 4, 15, 0, Math.PI * 2); ctx.fill();
  ctx.fillStyle = '#ffe58a';
  ctx.beginPath(); ctx.ellipse(tx + flk * 0.4, mY - th - 4, 2.0, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+ }
+ } else {
+ // Tapered beeswax/tallow cylinder with subsurface glow, drip collar & charred wick
+ const botW = 3.0, topW = 2.0;
+ const waxG = ctx.createLinearGradient(tx - botW, mY - th, tx + botW, mY);
+ if (isLit) {
+ waxG.addColorStop(0, '#fff0c8');
+ waxG.addColorStop(0.28, '#ead09e');
+ waxG.addColorStop(1, '#9d7c52');
+ } else {
+ waxG.addColorStop(0, '#968776');
+ waxG.addColorStop(1, '#584d42');
+ }
+ ctx.fillStyle = waxG;
+ ctx.beginPath();
+ ctx.moveTo(tx - topW, mY - th);
+ ctx.lineTo(tx + topW, mY - th);
+ ctx.lineTo(tx + botW, mY);
+ ctx.lineTo(tx - botW, mY);
+ ctx.closePath();
+ ctx.fill();
+
+ // Grounded contact shadow & small melted collar at rim
+ ctx.fillStyle = 'rgba(0,0,0,0.38)';
+ ctx.beginPath(); ctx.ellipse(tx, mY + 0.8, 3.8, 1.2, 0, 0, Math.PI * 2); ctx.fill();
+ if (isLit) {
+ ctx.fillStyle = 'rgba(255, 232, 180, 0.85)';
+ ctx.beginPath(); ctx.ellipse(tx, mY - th + 0.5, 2.5, 1.1, 0, 0, Math.PI * 2); ctx.fill();
+ // Single subtle melted wax drip
+ const dripSide = (i % 2 === 0) ? 1 : -1;
+ ctx.fillStyle = 'rgba(235, 206, 152, 0.82)';
+ ctx.beginPath(); ctx.roundRect(tx + dripSide * 1.4 - 0.7, mY - th, 1.4, 4.5 + (i % 3) * 1.8, 0.7); ctx.fill();
+ }
+ // Charred dark wick
+ ctx.strokeStyle = '#1b120c'; ctx.lineWidth = 1;
+ ctx.beginPath(); ctx.moveTo(tx, mY - th); ctx.lineTo(tx, mY - th - 2.6); ctx.stroke();
+
+ if (isLit) {
+ const flk = reducedM ? 0 : (Math.sin(t * 6.8 + i * 1.9) * 0.85 + Math.sin(t * 13.1 + i) * 0.25);
+ const fy = mY - th - 5.2;
+ // Outer warm amber halo
+ const outerH = ctx.createRadialGradient(tx, fy, 0.5, tx, fy, 20);
+ outerH.addColorStop(0, 'rgba(255, 210, 118, 0.72)');
+ outerH.addColorStop(0.45, 'rgba(238, 146, 48, 0.26)');
+ outerH.addColorStop(1, 'rgba(238, 146, 48, 0)');
+ ctx.fillStyle = outerH;
+ ctx.beginPath(); ctx.arc(tx, fy, 20, 0, Math.PI * 2); ctx.fill();
+ // Golden inner flame
+ ctx.fillStyle = '#f8bd4f';
+ ctx.beginPath(); ctx.ellipse(tx + flk * 0.35, fy, 2.1, 4.6, flk * 0.08, 0, Math.PI * 2); ctx.fill();
+ // Pale ivory core
+ ctx.fillStyle = '#fff9e6';
+ ctx.beginPath(); ctx.ellipse(tx + flk * 0.2, fy + 1.0, 1.0, 2.3, flk * 0.05, 0, Math.PI * 2); ctx.fill();
+ }
  }
  }
 
@@ -1281,25 +1353,17 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
 
  // Subtle soot darkening rising inside firebox arch & chimney throat
  const soot = ctx.createRadialGradient(w * 0.50, h * 0.44, w * 0.03, w * 0.50, h * 0.42, w * 0.24);
- soot.addColorStop(0, 'rgba(6, 4, 4, 0.44)');
- soot.addColorStop(0.55, 'rgba(10, 7, 6, 0.18)');
+ soot.addColorStop(0, 'rgba(6, 4, 4, 0.46)');
+ soot.addColorStop(0.55, 'rgba(10, 7, 6, 0.2)');
  soot.addColorStop(1, 'rgba(0, 0, 0, 0)');
  ctx.fillStyle = soot;
  ctx.fillRect(w * 0.26, h * 0.16, w * 0.48, h * 0.46);
 
- // Aged oak timber texture overlay across mantel beam (real CC0 WebP with procedural fallback)
- const oak = getLoadedTextureImage('oak') || getOakTexture(256, 32, { seed: 919 });
- if (oak) {
- ctx.globalAlpha = 0.48;
- ctx.drawImage(oak, w * 0.22, h * 0.315, w * 0.56, Math.max(8, h * 0.045));
- ctx.globalAlpha = 1;
- }
-
  // Grounded contact shadows beneath harp, kettle & mug
- ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
- ctx.beginPath(); ctx.ellipse(hx, hy + 2, w * 0.055, 4.5, 0, 0, Math.PI * 2); ctx.fill();
- ctx.beginPath(); ctx.ellipse(kx, ky + 1, w * 0.05, 4, 0, 0, Math.PI * 2); ctx.fill();
- ctx.beginPath(); ctx.ellipse(mx, my + 2, 12, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.fillStyle = 'rgba(0, 0, 0, 0.46)';
+ ctx.beginPath(); ctx.ellipse(hx, hy + 2, w * 0.056, 4.8, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(kx, ky + 1.5, w * 0.052, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(mx, my + 2, 12.5, 3.4, 0, 0, Math.PI * 2); ctx.fill();
 
  // Additive flickering firelight bounce & asymmetric directional rim glow
  ctx.globalCompositeOperation = 'lighter';
@@ -1311,12 +1375,15 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  ctx.fillStyle = bounce;
  ctx.fillRect(0, 0, w, h);
 
- // Warm rim sheen hitting hearthside harp, kettle, and mug facing the flame
- const rimA = Math.min(0.45, 0.14 + pulse * 0.24);
+ // Warm directional rim sheen & copper/ceramic specular gleams facing the flame
+ const rimA = Math.min(0.48, 0.15 + pulse * 0.25);
  ctx.fillStyle = `rgba(255, 198, 108, ${rimA.toFixed(3)})`;
  ctx.beginPath(); ctx.ellipse(hx + w * 0.036, hy - h * 0.14, 4, h * 0.11, -0.08, 0, Math.PI * 2); ctx.fill();
  ctx.beginPath(); ctx.ellipse(kx - w * 0.032, ky - h * 0.045, 3.5, h * 0.04, 0.12, 0, Math.PI * 2); ctx.fill();
  ctx.beginPath(); ctx.ellipse(mx - 8, my - 9, 2.2, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.fillStyle = `rgba(255, 240, 200, ${(rimA * 0.55).toFixed(3)})`;
+ ctx.beginPath(); ctx.ellipse(kx - w * 0.016, ky - h * 0.056, 2.2, 5.2, -0.25, 0, Math.PI * 2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(mx - 4, my - 11, 1.3, 4.5, 0, 0, Math.PI * 2); ctx.fill();
 
  // Soft floating dust motes (calm stillness under prefers-reduced-motion)
  const reduced = prefersReducedMotion();

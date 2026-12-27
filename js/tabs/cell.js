@@ -2,6 +2,8 @@ import { onEnter, switchTab } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
 import { playChime, AbbeyShared } from '../core/audio.js';
 import { showToast, unlockRefreshCallbacks, getUnlockMetrics, CELL_DECOR_CATALOG, renderUnlockLedger, checkAllUnlocks } from '../core/unlocks.js';
+import { isIlluminated } from '../core/visual-mode.js';
+import { getLoadedTextureImage, getOakTexture, loadIlluminatedImages } from '../core/textures.js';
 
  export function initCellDesk() {
  const panel = document.getElementById('tab-cell');
@@ -443,6 +445,19 @@ import { showToast, unlockRefreshCallbacks, getUnlockMetrics, CELL_DECOR_CATALOG
  ctx.fillStyle = deskG;
  ctx.fillRect(0, deskY, w, h - deskY);
 
+ if (isIlluminated()) {
+ loadIlluminatedImages();
+ const deskOak = getLoadedTextureImage('oak') || getOakTexture(256, 96, { seed: 919 });
+ if (deskOak) {
+ ctx.save();
+ ctx.globalAlpha = 0.56;
+ ctx.drawImage(deskOak, 0, deskY, w, h - deskY);
+ ctx.fillStyle = 'rgba(26, 14, 7, 0.36)';
+ ctx.fillRect(0, deskY, w, h - deskY);
+ ctx.restore();
+ }
+ }
+
  // Wood grain lines & bevel edge
  ctx.fillStyle = '#634128';
  ctx.fillRect(0, deskY, w, 4);
@@ -794,7 +809,7 @@ import { showToast, unlockRefreshCallbacks, getUnlockMetrics, CELL_DECOR_CATALOG
  }
 
  function formatEntriesAsText(list) {
- const header = ['ABBEY OF LIGHT — THE CELL (COMMONPLACE BOOK)', 'Exported: ' + new Date().toLocaleString(), '============================================================', ''];
+ const header = ['ABBEY OF LIGHT — THE CELL (WRITING DESK)', 'Exported: ' + new Date().toLocaleString(), '============================================================', ''];
  const blocks = list.map(en => {
  const tags = Array.isArray(en.tags) && en.tags.length ? ` #${en.tags.join(' #')}` : '';
  return [`${en.starred ? '★ ' : ''}${en.title || 'Untitled Leaf'}`, `${en.dateLabel} • ${en.hour} | [${en.category}]${tags}`, '------------------------------------------------------------', en.body, '', ''].join('\n');
@@ -1074,7 +1089,7 @@ import { showToast, unlockRefreshCallbacks, getUnlockMetrics, CELL_DECOR_CATALOG
  const ta = document.createElement('textarea');
  ta.value = formatEntriesAsText(list); ta.style.cssText = 'position:fixed;opacity:0;';
  document.body.appendChild(ta); ta.select();
- try { document.execCommand('copy'); showToast('Commonplace book copied to clipboard.'); } catch (e) {}
+ try { document.execCommand('copy'); showToast('Writing Desk entries copied to clipboard.'); } catch (e) {}
  document.body.removeChild(ta);
  });
 

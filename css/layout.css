@@ -420,11 +420,17 @@
  justify-content: center;
  gap: 18px;
  padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+ background-color: #0b0810;
  background: radial-gradient(circle at 50% 42%, #241b30 0%, #110d18 62%, #07050a 100%);
+ isolation: isolate;
  transition: opacity 0.9s ease, visibility 0.9s ease;
  overflow: hidden;
  user-select: none;
  -webkit-tap-highlight-color: transparent;
+ }
+ body:has(#abbeyEntryOverlay:not(.entered):not(.opening)) .app-shell {
+ visibility: hidden;
+ pointer-events: none;
  }
  .abbey-entry-overlay.opening {
  pointer-events: none;

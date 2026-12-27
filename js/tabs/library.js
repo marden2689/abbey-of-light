@@ -114,10 +114,10 @@ export function initLibrary() {
 
     let bodyHtml = '';
     if (item.sections && item.sections.length > 0) {
-      bodyHtml = item.sections.map(sec => `
+      bodyHtml = item.sections.map((sec, idx) => `
         <div class="lib-section">
           <h4>${escapeHtml(sec.heading)}</h4>
-          <p>${escapeHtml(sec.body).replace(/\n/g, '<br>')}</p>
+          <p class="${idx === 0 ? 'lib-dropcap' : ''}">${escapeHtml(sec.body).replace(/\n/g, '<br>')}</p>
         </div>
       `).join('');
     } else {
@@ -127,7 +127,7 @@ export function initLibrary() {
       } else if (item.hasExcerptToggle && loricaMode === 'short') {
         chosen = item.textEnShort || item.excerpt || item.textEn || '';
       }
-      bodyHtml = `<div class="lib-prayer-text${item.textLa && langMode === 'la' ? ' is-latin' : ''}">${escapeHtml(chosen).replace(/\n/g, '<br>')}</div>`;
+      bodyHtml = `<div class="lib-prayer-text lib-dropcap${item.textLa && langMode === 'la' ? ' is-latin' : ''}">${escapeHtml(chosen).replace(/\n/g, '<br>')}</div>`;
     }
 
     const nextDoorHtml = (item.nextDoor && item.nextDoor.length)

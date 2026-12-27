@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="./css/tokens.css">
 <link rel="stylesheet" href="./css/sanctuary.css">
 <link rel="stylesheet" href="./css/layout.css">
+<link rel="stylesheet" href="./css/illuminated.css">
+<script>(function(){var m='classic';try{var v=localStorage.getItem('abbey_visual_mode_v1');if(v==='illuminated')m='illuminated';}catch(e){}document.documentElement.setAttribute('data-visual',m);})();</script>
 </head>
 <body>
  <!-- OPENING SEQUENCE: DOUBLE-DOOR LANDING OVERLAY -->
@@ -140,6 +142,13 @@
  <button type="button" class="bg-theme-btn" data-bg-theme="parchment" title="Parchment Dark (Muted Sepia)"><span class="bg-swatch-dot" style="background:radial-gradient(circle,#473828,#140f0a);"></span><span>Sepia</span></button>
  </div>
  <button type="button" class="brand-menu-item" role="menuitem" data-bg-theme="liturgical" id="bgLiturgicalBtn"><span>✦ Dynamic Liturgical</span><span id="bgLiturgicalTag" style="font-size:0.65rem; color:var(--gold-light);"></span></button>
+ <div class="brand-menu-divider"></div>
+ <div class="brand-menu-label">Visual Mode</div>
+ <div class="visual-mode-row" role="group" aria-label="Visual Mode">
+ <button type="button" class="visual-mode-btn active" data-visual-mode-btn="classic" aria-pressed="true">Classic</button>
+ <button type="button" class="visual-mode-btn" data-visual-mode-btn="illuminated" aria-pressed="false">✦ Illuminated</button>
+ </div>
+ <div class="visual-mode-caption" data-visual-mode-caption>Classic: clean minimal sanctuary</div>
  <div class="brand-menu-divider"></div>
  <button type="button" class="brand-menu-item" role="menuitem" data-brand-action="toggle-doors"><span id="brandMenuDoorsLabel">🚪 Entry Doors: On</span></button>
  <button type="button" class="brand-menu-item" role="menuitem" data-brand-action="export-backup"><span>💾 Export Sanctuary Backup</span></button>
@@ -1517,6 +1526,16 @@
  <button id="closeAbbeyDirectory" type="button" class="pill-btn" aria-label="Close Abbey Directory">✕</button>
  </div>
  <div id="abbeyDirectoryBody" class="dir-body"></div>
+ <div class="dir-visual-footer">
+ <div class="dir-visual-copy">
+ <span class="dir-visual-label">Visual Mode</span>
+ <span class="visual-mode-caption" data-visual-mode-caption>Classic: clean minimal sanctuary</span>
+ </div>
+ <div class="visual-mode-row" role="group" aria-label="Visual Mode">
+ <button type="button" class="visual-mode-btn active" data-visual-mode-btn="classic" aria-pressed="true">Classic</button>
+ <button type="button" class="visual-mode-btn" data-visual-mode-btn="illuminated" aria-pressed="false">✦ Illuminated</button>
+ </div>
+ </div>
  </div>
  </div>
 

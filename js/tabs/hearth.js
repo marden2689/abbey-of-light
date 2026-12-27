@@ -3,6 +3,7 @@ import { appState, saveState } from '../core/state.js';
 import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeyShared } from '../core/audio.js';
 import { showToast, unlockRefreshCallbacks, getUnlockMetrics, HEARTH_AIR_CATALOG, isHearthAirUnlocked } from '../core/unlocks.js';
 import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HEARTH_PRESETS } from '../data/airs-data.js';
+import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
  /* ============================================================
  * 10. TAB 8 — THE HEARTH (CLÀRSACH, AIRS, REACTIVE FIRE & PROPS)
@@ -866,10 +867,102 @@ import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HE
  ctx.restore();
  }
 
+ // Offscreen pre-rendered hand-hewn stone masonry (Illuminated Mode only)
+ let stoneCache = null;
+ let stoneCacheW = 0;
+ let stoneCacheH = 0;
+ const dustMotes = Array.from({ length: 18 }, (_, i) => ({
+ x: ((i * 53) % 97) / 97,
+ y: ((i * 37) % 89) / 89,
+ r: 0.9 + (i % 3) * 0.55,
+ spd: 0.006 + (i % 5) * 0.003,
+ phase: i * 1.37
+ }));
+ const prefersReducedMotion = () => (
+ typeof window !== 'undefined' &&
+ window.matchMedia &&
+ window.matchMedia('(prefers-reduced-motion: reduce)').matches
+ );
+ function ensureStoneCache(w, h) {
+ const iw = Math.max(1, Math.round(w));
+ const ih = Math.max(1, Math.round(h));
+ if (stoneCache && stoneCacheW === iw && stoneCacheH === ih) return stoneCache;
+ if (typeof document === 'undefined' || !document.createElement) return null;
+ const off = document.createElement('canvas');
+ off.width = iw;
+ off.height = ih;
+ const og = off.getContext('2d');
+ if (!og) return null;
+
+ // Base dark mortar bed
+ const mg = og.createLinearGradient(0, 0, 0, ih);
+ mg.addColorStop(0, '#141118');
+ mg.addColorStop(0.55, '#191418');
+ mg.addColorStop(1, '#100c0d');
+ og.fillStyle = mg;
+ og.fillRect(0, 0, iw, ih);
+
+ // Layered beveled hand-hewn stone courses
+ const rows = 8;
+ const rowH = ih / rows;
+ for (let r = 0; r < rows; r++) {
+ const cols = (r % 2 === 0) ? 7 : 8;
+ const offset = (r % 2 === 0) ? 0 : -(iw / cols) * 0.45;
+ const colW = iw / cols;
+ for (let c = 0; c <= cols; c++) {
+ const seed = Math.sin((r + 1) * 127.1 + (c + 1) * 311.7) * 43758.5453;
+ const frac = seed - Math.floor(seed);
+ const bx = offset + c * colW + 1.5;
+ const by = r * rowH + 1.5;
+ const bw = colW - 3;
+ const bh = rowH - 3;
+ const shade = Math.round(28 + frac * 18);
+ const warm = Math.round(24 + frac * 14);
+ const bg = og.createLinearGradient(bx, by, bx, by + bh);
+ bg.addColorStop(0, `rgb(${shade + 6}, ${warm + 4}, ${shade + 8})`);
+ bg.addColorStop(1, `rgb(${shade - 6}, ${warm - 5}, ${shade - 4})`);
+ og.fillStyle = bg;
+ og.beginPath();
+ og.roundRect(bx, by, bw, bh, 2.5);
+ og.fill();
+ // Subtle upper bevel highlight & lower shadow seam
+ og.strokeStyle = 'rgba(232, 206, 158, 0.08)';
+ og.lineWidth = 1;
+ og.beginPath();
+ og.moveTo(bx + 2, by + 1);
+ og.lineTo(bx + bw - 2, by + 1);
+ og.stroke();
+ og.strokeStyle = 'rgba(0, 0, 0, 0.42)';
+ og.beginPath();
+ og.moveTo(bx + 2, by + bh - 0.5);
+ og.lineTo(bx + bw - 2, by + bh - 0.5);
+ og.stroke();
+ }
+ }
+
+ // Fine chisel & mineral grain speckles
+ for (let i = 0; i < 420; i++) {
+ const sx = (Math.sin(i * 91.7) * 0.5 + 0.5) * iw;
+ const sy = (Math.cos(i * 47.3) * 0.5 + 0.5) * ih;
+ og.fillStyle = (i % 2 === 0) ? 'rgba(255, 232, 192, 0.035)' : 'rgba(0, 0, 0, 0.09)';
+ og.fillRect(sx, sy, 1.5, 1.5);
+ }
+
+ stoneCache = off;
+ stoneCacheW = iw;
+ stoneCacheH = ih;
+ return off;
+ }
+ onVisualModeChange(() => {
+ stoneCacheW = 0;
+ if (panel.classList.contains('active')) drawHearth(performance.now());
+ });
+
  function drawHearth(nowMs) {
  const w = wrap.getBoundingClientRect().width;
  const h = wrap.getBoundingClientRect().height;
  if (w <= 0 || h <= 0) return;
+ const illum = isIlluminated();
 
  const t = nowMs * 0.001;
  if (stokeBoost > 0) {
@@ -887,11 +980,16 @@ import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HE
  ctx.clearRect(0, 0, w, h);
 
  // 1. Stone Masonry Wall
+ const cachedStone = illum ? ensureStoneCache(w, h) : null;
+ if (cachedStone) {
+ ctx.drawImage(cachedStone, 0, 0, w, h);
+ } else {
  const wallGrad = ctx.createLinearGradient(0, 0, 0, h);
  wallGrad.addColorStop(0, '#1e1926');
  wallGrad.addColorStop(1, '#120e18');
  ctx.fillStyle = wallGrad;
  ctx.fillRect(0, 0, w, h);
+ }
 
  ctx.strokeStyle = 'rgba(8, 6, 12, 0.52)';
  ctx.lineWidth = 1.4;
@@ -1224,6 +1322,35 @@ import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HE
  }
  ctx.globalAlpha = 1;
  ctx.restore();
+
+ // Illuminated Mode: dynamic flickering firelight bounce & floating dust motes
+ if (illum) {
+ ctx.save();
+ ctx.globalCompositeOperation = 'lighter';
+ const bounce = ctx.createRadialGradient(w * 0.50, h * 0.66, w * 0.04, w * 0.50, h * 0.62, w * 0.56);
+ const warmAlpha = Math.min(0.28, 0.09 + pulse * 0.16);
+ bounce.addColorStop(0, `rgba(255, 168, 72, ${warmAlpha.toFixed(3)})`);
+ bounce.addColorStop(0.5, `rgba(208, 102, 36, ${(warmAlpha * 0.45).toFixed(3)})`);
+ bounce.addColorStop(1, 'rgba(0, 0, 0, 0)');
+ ctx.fillStyle = bounce;
+ ctx.fillRect(0, 0, w, h);
+
+ // Soft floating dust motes (calm stillness under prefers-reduced-motion)
+ const reduced = prefersReducedMotion();
+ const moteAlphaBase = 0.08 + intensity * 0.18;
+ for (let i = 0; i < dustMotes.length; i++) {
+ const m = dustMotes[i];
+ const drift = reduced ? 0 : t * m.spd;
+ const mxp = ((m.x + Math.sin(drift * 6 + m.phase) * 0.03) * w);
+ const myp = (((m.y - drift) % 1 + 1) % 1) * h * 0.88;
+ const twinkle = reduced ? 0.6 : (0.35 + 0.65 * Math.sin(t * 1.4 + m.phase));
+ ctx.fillStyle = `rgba(255, 224, 152, ${(moteAlphaBase * twinkle).toFixed(3)})`;
+ ctx.beginPath();
+ ctx.arc(mxp, myp, m.r, 0, Math.PI * 2);
+ ctx.fill();
+ }
+ ctx.restore();
+ }
  }
 
  function hitTestHearthProp(clientX, clientY) {

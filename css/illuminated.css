@@ -1,0 +1,348 @@
+/* ============================================================
+ * ABBEY OF LIGHT — ILLUMINATED MODE (Celtic Monastic Aesthetic)
+ * Strictly scoped to [data-visual="illuminated"] so Classic Mode
+ * remains 100% untouched.
+ * ============================================================ */
+
+[data-visual="illuminated"] {
+  --illum-gold: #c99d42;
+  --illum-gold-soft: #e6c675;
+  --illum-bronze: #8e6c34;
+  --illum-slate: rgba(24, 21, 30, 0.9);
+  --illum-stone-edge: rgba(201, 157, 66, 0.34);
+  --illum-vellum-tint: rgba(238, 216, 174, 0.045);
+  --illum-vignette: radial-gradient(ellipse at 50% 0%, rgba(214, 152, 62, 0.14) 0%, rgba(16, 13, 20, 0) 58%);
+  --illum-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  --illum-knot-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='12' viewBox='0 0 220 12'%3E%3Cg fill='none' stroke='%23c99d42' stroke-opacity='0.42' stroke-width='1'%3E%3Cpath d='M0 6 H88 M132 6 H220'/%3E%3Cpath d='M94 6 Q102 1 110 6 Q118 11 126 6 Q118 1 110 6 Q102 11 94 6 Z'/%3E%3Ccircle cx='110' cy='6' r='2' fill='%23e6c675' fill-opacity='0.45' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Subtle vellum/slate grain & warm candlelit vignette (zero cost in Classic) */
+[data-visual="illuminated"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image: var(--illum-grain), var(--illum-vignette);
+  background-repeat: repeat, no-repeat;
+  background-size: 160px 160px, 100% 100%;
+  opacity: 0.04;
+}
+
+[data-visual="illuminated"] .app-shell {
+  position: relative;
+  z-index: 2;
+}
+
+/* ------------------------------------------------------------
+ * 1. OPENING DOOR SCENE — Weathered Oak, Stone Arch & Seam Glow
+ * ------------------------------------------------------------ */
+[data-visual="illuminated"] .abbey-entry-overlay {
+  background:
+    var(--illum-grain),
+    radial-gradient(circle at 50% 42%, rgba(224, 152, 54, 0.14) 0%, rgba(22, 18, 28, 0.96) 56%, rgba(8, 6, 12, 0.99) 100%);
+  background-size: 180px 180px, 100% 100%;
+}
+
+[data-visual="illuminated"] .entry-door-stage {
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.72));
+}
+
+[data-visual="illuminated"] .entry-arch-frame {
+  border: 10px solid #352f37;
+  box-shadow:
+    inset 0 0 0 2px rgba(201, 157, 66, 0.28),
+    inset 0 12px 30px rgba(0, 0, 0, 0.75),
+    0 0 0 2px #1a161c,
+    0 18px 40px rgba(0, 0, 0, 0.68),
+    0 0 42px rgba(218, 148, 52, 0.16);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(96, 108, 86, 0.08) 0px,
+      rgba(96, 108, 86, 0.08) 12px,
+      rgba(0, 0, 0, 0.14) 12px,
+      rgba(0, 0, 0, 0.14) 14px
+    );
+  position: relative;
+}
+
+/* Carved Celtic interlace lintel flourish above arch */
+[data-visual="illuminated"] .entry-arch-frame::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 12px;
+  background: var(--illum-knot-rule) center / contain no-repeat;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0.9;
+}
+
+/* Flickering candlelight spilling through threshold seam before opening */
+[data-visual="illuminated"] .entry-doors-wrap::after {
+  content: "";
+  position: absolute;
+  top: 4%;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(255, 210, 118, 0.08) 0%, rgba(255, 198, 96, 0.52) 48%, rgba(255, 174, 72, 0.72) 100%);
+  box-shadow: 0 0 18px 4px rgba(240, 168, 56, 0.42);
+  pointer-events: none;
+  z-index: 4;
+  animation: illumSeamFlicker 3.6s ease-in-out infinite;
+}
+
+[data-visual="illuminated"] .entry-door-stage.opening .entry-doors-wrap::after,
+[data-visual="illuminated"] .abbey-entry-overlay.entered .entry-doors-wrap::after {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+@keyframes illumSeamFlicker {
+  0%, 100% { opacity: 0.65; }
+  28% { opacity: 0.92; }
+  54% { opacity: 0.58; }
+  76% { opacity: 0.88; }
+}
+
+[data-visual="illuminated"] .entry-door-leaf {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(20, 12, 7, 0.42) 0px,
+      rgba(20, 12, 7, 0.42) 2px,
+      rgba(92, 62, 34, 0.16) 2px,
+      rgba(68, 44, 24, 0.08) 22px,
+      rgba(20, 12, 7, 0.25) 24px
+    ),
+    radial-gradient(ellipse at 50% 88%, rgba(86, 102, 68, 0.14), transparent 46%),
+    linear-gradient(180deg, #4b331e 0%, #3a2616 55%, #2b1b0f 100%);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.62);
+}
+
+[data-visual="illuminated"] .door-strap {
+  background: linear-gradient(180deg, #3c3a3e 0%, #232125 55%, #161518 100%);
+  border-top: 1px solid rgba(201, 157, 66, 0.22);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.8);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+
+[data-visual="illuminated"] .door-rivet {
+  background: radial-gradient(circle at 35% 32%, #a8884c, #4b3a1e 65%, #1d150b 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+/* ------------------------------------------------------------
+ * 2. GLOBAL SURFACES, 4-WING BAR, DIRECTORY, CARDS & MODALS
+ * ------------------------------------------------------------ */
+[data-visual="illuminated"] .sanctuary-card,
+[data-visual="illuminated"] .modal-card,
+[data-visual="illuminated"] .dir-drawer-card {
+  background:
+    var(--illum-vignette),
+    linear-gradient(180deg, rgba(31, 26, 38, 0.92) 0%, rgba(19, 16, 24, 0.95) 100%);
+  border-color: rgba(201, 157, 66, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 214, 130, 0.16),
+    inset 0 0 0 1px rgba(201, 157, 66, 0.08),
+    0 18px 44px rgba(0, 0, 0, 0.52),
+    0 0 32px rgba(201, 157, 66, 0.05);
+}
+
+[data-visual="illuminated"] .card-head {
+  padding-bottom: 14px;
+  position: relative;
+}
+
+[data-visual="illuminated"] .card-head::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(240px, 78%);
+  height: 12px;
+  background: var(--illum-knot-rule) center / contain no-repeat;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+[data-visual="illuminated"] .nav-bar.wing-bar {
+  background: linear-gradient(180deg, rgba(34, 28, 38, 0.92) 0%, rgba(18, 15, 22, 0.94) 100%);
+  border: 1px solid rgba(201, 157, 66, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(246, 214, 130, 0.15),
+    0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+[data-visual="illuminated"] .wing-btn.active {
+  background: linear-gradient(180deg, #ecd084 0%, #c6963a 100%);
+  border-color: rgba(255, 240, 189, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 224, 0.55), 0 4px 14px rgba(201, 157, 66, 0.28);
+}
+
+[data-visual="illuminated"] .sub-pill-btn {
+  background: linear-gradient(180deg, rgba(28, 23, 34, 0.85), rgba(16, 13, 21, 0.88));
+  border-color: rgba(201, 157, 66, 0.24);
+}
+
+[data-visual="illuminated"] .sub-pill-btn.active {
+  background: linear-gradient(180deg, rgba(201, 157, 66, 0.28), rgba(142, 108, 52, 0.22));
+  border-color: rgba(230, 198, 117, 0.65);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 189, 0.2);
+}
+
+[data-visual="illuminated"] .dir-room-btn {
+  background: linear-gradient(180deg, rgba(32, 26, 38, 0.72), rgba(18, 15, 23, 0.8));
+  border-color: rgba(201, 157, 66, 0.24);
+}
+
+[data-visual="illuminated"] .dir-room-btn.active,
+[data-visual="illuminated"] .dir-room-btn:hover {
+  border-color: rgba(230, 198, 117, 0.58);
+  box-shadow: inset 0 1px 0 rgba(246, 214, 130, 0.14);
+}
+
+[data-visual="illuminated"] .badge,
+[data-visual="illuminated"] .stat-chip {
+  border-color: rgba(201, 157, 66, 0.32);
+  background: rgba(24, 20, 30, 0.72);
+}
+
+/* ------------------------------------------------------------
+ * 3. THE LIBRARY — Illuminated Manuscript Pages & Drop Caps
+ * ------------------------------------------------------------ */
+[data-visual="illuminated"] .library-reader-pane {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(228, 194, 126, 0.08), transparent 62%),
+    linear-gradient(180deg, rgba(36, 29, 24, 0.9) 0%, rgba(22, 18, 16, 0.94) 100%);
+  border: 1px solid rgba(201, 157, 66, 0.38);
+  box-shadow:
+    inset 0 0 0 3px rgba(201, 157, 66, 0.07),
+    inset 0 1px 0 rgba(255, 236, 186, 0.16),
+    0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+[data-visual="illuminated"] .lib-reader-body {
+  max-width: 62ch;
+}
+
+[data-visual="illuminated"] .lib-prayer-text {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #f4ead6;
+  line-height: 1.78;
+}
+
+[data-visual="illuminated"] .lib-dropcap::first-letter {
+  float: left;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 3.1em;
+  line-height: 0.84;
+  padding: 2px 8px 0 0;
+  margin-top: 2px;
+  color: #e6c675;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 14px rgba(201, 157, 66, 0.25);
+  font-weight: 700;
+}
+
+[data-visual="illuminated"] .lib-index-item {
+  border-color: rgba(201, 157, 66, 0.2);
+  background: rgba(24, 19, 26, 0.62);
+}
+
+[data-visual="illuminated"] .lib-index-item.active {
+  background: linear-gradient(180deg, rgba(201, 157, 66, 0.22), rgba(110, 82, 38, 0.18));
+  border-color: rgba(230, 198, 117, 0.62);
+}
+
+/* ------------------------------------------------------------
+ * 4. THE ROSARY — Antique Brass & Olivewood Frame Glow
+ * ------------------------------------------------------------ */
+[data-visual="illuminated"] .rosary-crown-wrap {
+  background: radial-gradient(circle at 50% 38%, rgba(218, 158, 62, 0.13) 0%, rgba(24, 18, 16, 0.42) 60%, transparent 76%);
+  border: 1px solid rgba(201, 157, 66, 0.24);
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+[data-visual="illuminated"] .rosary-prayer-card {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(214, 162, 72, 0.08), transparent 65%),
+    rgba(22, 18, 22, 0.78);
+  border-color: rgba(201, 157, 66, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 186, 0.12);
+}
+
+/* ------------------------------------------------------------
+ * 5. OTHER SANCTUARY ROOMS — Cohesive Monastic Warmth
+ * ------------------------------------------------------------ */
+/* Chapel: soft candle halos & faint stained-glass shafts */
+[data-visual="illuminated"] #tab-chapel .sanctuary-card {
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(240, 178, 72, 0.14) 0%, transparent 52%),
+    linear-gradient(125deg, rgba(118, 78, 186, 0.06) 0%, transparent 32%, rgba(224, 168, 38, 0.07) 58%, transparent 80%),
+    linear-gradient(180deg, rgba(28, 22, 34, 0.94), rgba(16, 13, 21, 0.96));
+}
+
+/* Scriptorium & Windows: vellum & gold-leaf warmth */
+[data-visual="illuminated"] #tab-scriptorium .sanctuary-card,
+[data-visual="illuminated"] #tab-windows .sanctuary-card {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(232, 192, 112, 0.11) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(32, 26, 24, 0.94), rgba(18, 15, 18, 0.96));
+}
+
+/* Cloister: mossy stone tone & subtle well-water sheen */
+[data-visual="illuminated"] #tab-cloister .sanctuary-card {
+  background:
+    radial-gradient(ellipse at 50% 80%, rgba(74, 128, 108, 0.12) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(22, 29, 26, 0.94), rgba(13, 18, 16, 0.96));
+}
+
+/* Belfry: antique bronze sheen & warm acoustic glow */
+[data-visual="illuminated"] #tab-belfry .sanctuary-card {
+  background:
+    radial-gradient(circle at 50% 24%, rgba(208, 154, 62, 0.14) 0%, transparent 56%),
+    linear-gradient(180deg, rgba(30, 24, 24, 0.94), rgba(17, 14, 18, 0.96));
+}
+
+/* Hearth shell: warm recessed masonry bevel */
+[data-visual="illuminated"] .hearth-scene-shell {
+  border-color: rgba(201, 157, 66, 0.48);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.68),
+    0 0 36px rgba(232, 118, 38, 0.22),
+    inset 0 0 0 1px rgba(255, 224, 152, 0.16);
+}
+
+/* Cell (Writing Desk), Stations, Labyrinth, Computus */
+[data-visual="illuminated"] #tab-cell .sanctuary-card,
+[data-visual="illuminated"] #tab-stations .sanctuary-card,
+[data-visual="illuminated"] #tab-labyrinth .sanctuary-card,
+[data-visual="illuminated"] #tab-computus .sanctuary-card {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(214, 174, 96, 0.09) 0%, transparent 58%),
+    linear-gradient(180deg, rgba(30, 25, 32, 0.94), rgba(17, 14, 20, 0.96));
+}
+
+[data-visual="illuminated"] #tab-cell .cell-composer,
+[data-visual="illuminated"] #tab-stations .station-card {
+  border-color: rgba(201, 157, 66, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 186, 0.12);
+}
+
+/* ------------------------------------------------------------
+ * 6. REDUCED MOTION — Calm stillness when preferred
+ * ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  [data-visual="illuminated"] .entry-doors-wrap::after {
+    animation: none !important;
+    opacity: 0.7 !important;
+  }
+}

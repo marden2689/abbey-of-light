@@ -14,8 +14,10 @@ import { initComputus } from './tabs/computus.js';
 import { initCell, initCellDesk } from './tabs/cell.js';
 import { initLibrary } from './tabs/library.js';
 import { initRosary } from './tabs/rosary.js';
+import { initVisualMode } from './core/visual-mode.js';
 
 function bootAbbey() {
+  initVisualMode();
   initNav();
   initSoundToggle();
 

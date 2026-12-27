@@ -1,6 +1,7 @@
 import { onEnter } from '../core/nav.js';
 import { isChimesEnabled, getActiveBellProfile, synthesizeBell } from '../core/audio.js';
 import { ROSARY_PRAYERS, MYSTERY_SETS, getTodaysMysteryKey } from '../data/rosary-data.js';
+import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
 function playRosaryBell(strength = 0.45) {
   if (!isChimesEnabled()) return;
@@ -170,15 +171,49 @@ function buildPenalSequence(penalChoice) {
   return steps;
 }
 
-function buildCelticCrossSvg(cx, topY, scale = 1, active = false) {
-  const fill = active ? '#ffe58a' : '#c99b4d';
+const ILLUM_ROSARY_DEFS = `
+  <radialGradient id="beadOlive" cx="35%" cy="30%" r="68%">
+    <stop offset="0%" stop-color="#8b6944" />
+    <stop offset="45%" stop-color="#4e3722" />
+    <stop offset="100%" stop-color="#1e140d" />
+  </radialGradient>
+  <radialGradient id="beadBrass" cx="35%" cy="30%" r="68%">
+    <stop offset="0%" stop-color="#e8c87a" />
+    <stop offset="50%" stop-color="#9c7532" />
+    <stop offset="100%" stop-color="#3b2810" />
+  </radialGradient>
+  <radialGradient id="beadDone" cx="34%" cy="28%" r="70%">
+    <stop offset="0%" stop-color="#fae092" />
+    <stop offset="52%" stop-color="#c99334" />
+    <stop offset="100%" stop-color="#5c3e12" />
+  </radialGradient>
+  <radialGradient id="beadActive" cx="36%" cy="30%" r="70%">
+    <stop offset="0%" stop-color="#fff8de" />
+    <stop offset="48%" stop-color="#ffd970" />
+    <stop offset="100%" stop-color="#c88a24" />
+  </radialGradient>
+  <linearGradient id="celticBrassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#e8cb80" />
+    <stop offset="48%" stop-color="#b88a3e" />
+    <stop offset="100%" stop-color="#6e4d1e" />
+  </linearGradient>
+`;
+
+function buildCelticCrossSvg(cx, topY, scale = 1, active = false, illum = false) {
+  const fill = active ? (illum ? 'url(#beadActive)' : '#ffe58a') : (illum ? 'url(#celticBrassGrad)' : '#c99b4d');
   const stroke = active ? '#fff6d6' : '#231a12';
   const glow = active ? ' filter="url(#rosaryGlow)"' : '';
+  const interlace = illum
+    ? `<circle cx="0" cy="18" r="9.4" fill="none" stroke="rgba(35,26,18,0.52)" stroke-width="0.9" stroke-dasharray="2.4,1.6" />
+       <path d="M 0 3.5 V 11 M 0 24.5 V 42 M -11.5 17.5 H -5.5 M 5.5 17.5 H 11.5" stroke="rgba(35,26,18,0.48)" stroke-width="1" stroke-linecap="round" />
+       <path d="M -2.2 31 Q 0 28.5 2.2 31 Q 0 33.5 -2.2 31 Z" fill="rgba(255,242,202,0.34)" stroke="rgba(35,26,18,0.45)" stroke-width="0.6" />`
+    : '';
   return `<g transform="translate(${cx}, ${topY}) scale(${scale})"${glow}>
     <circle cx="0" cy="18" r="11.5" fill="none" stroke="${fill}" stroke-width="3.6" />
     <circle cx="0" cy="18" r="11.5" fill="none" stroke="${stroke}" stroke-width="0.9" />
     <rect x="-4" y="0" width="8" height="46" rx="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2" />
     <rect x="-15" y="13.5" width="30" height="8" rx="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2" />
+    ${interlace}
     <circle cx="0" cy="17.5" r="3.2" fill="${active ? '#fff9e0' : '#8f6928'}" />
   </g>`;
 }
@@ -251,6 +286,7 @@ const FULL_OVAL_COORDS = computeArcLengthOvalCoords(FULL_OVAL_CX, FULL_OVAL_CY, 
 function renderBeadSvg(svg, mode, stepObj) {
   if (!svg) return;
   const cx = 180;
+  const illum = isIlluminated();
 
   if (mode === 'penal') {
     // Single-decade pocket ring inspired by the Irish Penal Rosary, Celtic cross anchored at bottom
@@ -258,8 +294,14 @@ function renderBeadSvg(svg, mode, stepObj) {
     const R = 98;
     const totalBeads = 10;
     const curPenal = stepObj.penalIdx || 0;
-    const ring = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(224,168,38,0.24)" stroke-width="2" />`;
-    const cord = `<line x1="${cx}" y1="${cy + R}" x2="${cx}" y2="${cy + R + 28}" stroke="rgba(224,168,38,0.45)" stroke-width="2.2" />`;
+    const ring = illum
+      ? `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(26,18,12,0.85)" stroke-width="4.2" />
+         <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(201,157,66,0.58)" stroke-width="1.8" stroke-dasharray="5,2.2" />`
+      : `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(224,168,38,0.24)" stroke-width="2" />`;
+    const cord = illum
+      ? `<line x1="${cx}" y1="${cy + R}" x2="${cx}" y2="${cy + R + 28}" stroke="rgba(26,18,12,0.85)" stroke-width="4.2" />
+         <line x1="${cx}" y1="${cy + R}" x2="${cx}" y2="${cy + R + 28}" stroke="rgba(201,157,66,0.62)" stroke-width="1.8" stroke-dasharray="4,2" />`
+      : `<line x1="${cx}" y1="${cy + R}" x2="${cx}" y2="${cy + R + 28}" stroke="rgba(224,168,38,0.45)" stroke-width="2.2" />`;
 
     let beads = '';
     for (let i = 1; i <= totalBeads; i++) {
@@ -270,17 +312,22 @@ function renderBeadSvg(svg, mode, stepObj) {
       const active = stepObj.penalAnchor === 'ring' && stepObj.ringIdx === i;
       const done = curPenal > i + 1;
       const r = active ? 12.2 : 9.0;
-      const fill = active ? '#ffe58a' : (done ? '#d9a441' : '#3a3048');
-      const stroke = active ? '#fff4cc' : (done ? '#f7d682' : 'rgba(224,168,38,0.45)');
+      const fill = illum
+        ? (active ? 'url(#beadActive)' : (done ? 'url(#beadDone)' : 'url(#beadOlive)'))
+        : (active ? '#ffe58a' : (done ? '#d9a441' : '#3a3048'));
+      const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.48)' : 'rgba(224,168,38,0.45)'));
       const glow = active ? ' filter="url(#rosaryGlow)"' : '';
-      beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.5 : 1.5}"${glow} />`;
+      beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.5 : 1.4}"${glow} />`;
     }
 
     const claspActive = stepObj.penalAnchor === 'clasp';
     const claspDone = curPenal > 1 && !claspActive;
-    const clasp = `<circle cx="${cx}" cy="${cy + R}" r="${claspActive ? 8.5 : 6.4}" fill="${claspActive ? '#ffe58a' : (claspDone ? '#d9a441' : '#8f6c38')}" stroke="${claspActive ? '#fff4cc' : '#231a12'}" stroke-width="${claspActive ? 2.2 : 1.2}"${claspActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
+    const claspFill = illum
+      ? (claspActive ? 'url(#beadActive)' : (claspDone ? 'url(#beadDone)' : 'url(#beadBrass)'))
+      : (claspActive ? '#ffe58a' : (claspDone ? '#d9a441' : '#8f6c38'));
+    const clasp = `<circle cx="${cx}" cy="${cy + R}" r="${claspActive ? 8.5 : 6.4}" fill="${claspFill}" stroke="${claspActive ? '#fff4cc' : '#231a12'}" stroke-width="${claspActive ? 2.2 : 1.2}"${claspActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
     const crossActive = stepObj.penalAnchor === 'cross';
-    const crossStem = buildCelticCrossSvg(cx, cy + R + 28, 1.05, crossActive);
+    const crossStem = buildCelticCrossSvg(cx, cy + R + 28, 1.05, crossActive, illum);
 
     svg.innerHTML = `
       <defs>
@@ -288,6 +335,7 @@ function renderBeadSvg(svg, mode, stepObj) {
           <feGaussianBlur stdDeviation="5" result="blur" />
           <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
+        ${illum ? ILLUM_ROSARY_DEFS : ''}
       </defs>
       ${ring}
       ${cord}
@@ -299,9 +347,15 @@ function renderBeadSvg(svg, mode, stepObj) {
   }
 
   // Full 5-Decade Pendant Rosary: true arc-length oval (54 crown beads) + centerpiece + uniform vertical stem + Celtic cross
-  const loop = `<ellipse cx="${FULL_OVAL_CX}" cy="${FULL_OVAL_CY}" rx="${FULL_OVAL_RX}" ry="${FULL_OVAL_RY}" fill="none" stroke="rgba(224,168,38,0.22)" stroke-width="1.6" />`;
+  const loop = illum
+    ? `<ellipse cx="${FULL_OVAL_CX}" cy="${FULL_OVAL_CY}" rx="${FULL_OVAL_RX}" ry="${FULL_OVAL_RY}" fill="none" stroke="rgba(26,18,12,0.86)" stroke-width="3.8" />
+       <ellipse cx="${FULL_OVAL_CX}" cy="${FULL_OVAL_CY}" rx="${FULL_OVAL_RX}" ry="${FULL_OVAL_RY}" fill="none" stroke="rgba(201,157,66,0.56)" stroke-width="1.5" stroke-dasharray="4.5,2.2" />`
+    : `<ellipse cx="${FULL_OVAL_CX}" cy="${FULL_OVAL_CY}" rx="${FULL_OVAL_RX}" ry="${FULL_OVAL_RY}" fill="none" stroke="rgba(224,168,38,0.22)" stroke-width="1.6" />`;
   const medY = FULL_OVAL_CY + FULL_OVAL_RY; // 238
-  const dropLine = `<line x1="${cx}" y1="${medY}" x2="${cx}" y2="334" stroke="rgba(224,168,38,0.42)" stroke-width="1.8" />`;
+  const dropLine = illum
+    ? `<line x1="${cx}" y1="${medY}" x2="${cx}" y2="334" stroke="rgba(26,18,12,0.86)" stroke-width="3.8" />
+       <line x1="${cx}" y1="${medY}" x2="${cx}" y2="334" stroke="rgba(201,157,66,0.58)" stroke-width="1.6" stroke-dasharray="4,2" />`
+    : `<line x1="${cx}" y1="${medY}" x2="${cx}" y2="334" stroke="rgba(224,168,38,0.42)" stroke-width="1.8" />`;
 
   const anchor = stepObj.anchor || 'cross';
   const curSlot = Number.isInteger(stepObj.beadSlot) ? stepObj.beadSlot : -1;
@@ -316,8 +370,10 @@ function renderBeadSvg(svg, mode, stepObj) {
     const active = anchor === 'crown' && curSlot === s;
     const done = isClosing || (curSlot > s);
     const r = active ? (isLarge ? 9.4 : 7.0) : (isLarge ? 6.6 : 4.2);
-    const fill = active ? '#ffe58a' : (done ? '#d9a441' : (isLarge ? '#59442e' : '#352c42'));
-    const stroke = active ? '#fff4cc' : (done ? '#f7d682' : 'rgba(224,168,38,0.38)');
+    const fill = illum
+      ? (active ? 'url(#beadActive)' : (done ? 'url(#beadDone)' : (isLarge ? 'url(#beadBrass)' : 'url(#beadOlive)')))
+      : (active ? '#ffe58a' : (done ? '#d9a441' : (isLarge ? '#59442e' : '#352c42')));
+    const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.42)' : 'rgba(224,168,38,0.38)'));
     const glow = active ? ' filter="url(#rosaryGlow)"' : '';
     beads += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.05}"${glow} />`;
   }
@@ -325,7 +381,9 @@ function renderBeadSvg(svg, mode, stepObj) {
   // Centerpiece / junction medallion at bottom of oval (Mystery 1 + Our Father, Decade 5 Glory Be, and Closing)
   const medActive = anchor === 'centerpiece';
   const medDone = !isOpening && !medActive;
-  const medFill = medActive ? '#ffe58a' : (medDone ? '#c99b4d' : '#7b5c30');
+  const medFill = illum
+    ? (medActive ? 'url(#beadActive)' : (medDone ? 'url(#beadDone)' : 'url(#beadBrass)'))
+    : (medActive ? '#ffe58a' : (medDone ? '#c99b4d' : '#7b5c30'));
   const medStroke = medActive ? '#fff4cc' : '#231a12';
   const med = `<ellipse cx="${cx}" cy="${medY}" rx="7.8" ry="9" fill="${medFill}" stroke="${medStroke}" stroke-width="${medActive ? 2.2 : 1.2}"${medActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
 
@@ -346,14 +404,16 @@ function renderBeadSvg(svg, mode, stepObj) {
     const active = anchor === sp.key;
     const done = !isOpening || (curStemIdx > spIdx && spIdx >= 0);
     const r = active ? sp.r + 2.2 : sp.r;
-    const fill = active ? '#ffe58a' : (done ? '#d9a441' : '#3d3147');
-    const stroke = active ? '#fff4cc' : (done ? '#f7d682' : 'rgba(224,168,38,0.42)');
+    const fill = illum
+      ? (active ? 'url(#beadActive)' : (done ? 'url(#beadDone)' : (sp.r >= 5 ? 'url(#beadBrass)' : 'url(#beadOlive)')))
+      : (active ? '#ffe58a' : (done ? '#d9a441' : '#3d3147'));
+    const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.44)' : 'rgba(224,168,38,0.42)'));
     dropBeads += `<circle cx="${cx}" cy="${sp.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.1}"${active ? ' filter="url(#rosaryGlow)"' : ''} />`;
   });
 
   // Ringed Celtic cross anchored at bottom of pendant
   const crossActive = anchor === 'cross';
-  const cross = buildCelticCrossSvg(cx, 330, 1.0, crossActive);
+  const cross = buildCelticCrossSvg(cx, 330, 1.0, crossActive, illum);
 
   svg.innerHTML = `
     <defs>
@@ -361,6 +421,7 @@ function renderBeadSvg(svg, mode, stepObj) {
         <feGaussianBlur stdDeviation="4.5" result="blur" />
         <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
       </filter>
+      ${illum ? ILLUM_ROSARY_DEFS : ''}
     </defs>
     ${loop}
     ${dropLine}
@@ -592,6 +653,10 @@ export function initRosary() {
   onEnter.rosary = () => {
     render();
   };
+
+  onVisualModeChange(() => {
+    render();
+  });
 
   render();
 }

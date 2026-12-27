@@ -2,6 +2,7 @@ import { onEnter } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
 import { audioCtx, chimesEnabled, ensureAudio, playChime, getActiveBellProfile, synthesizeBell, onMuteChange, AbbeyShared } from '../core/audio.js';
 import { showToast, checkAllUnlocks } from '../core/unlocks.js';
+import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
  /* ============================================================
  * 4. TAB 2 — THE CHAPEL (12 BEESWAX CANDLES & ROSE WINDOW)
@@ -198,76 +199,158 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
  return `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 ${waxing ? 1 : 0} ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${sweep} ${cx} ${cy - r} Z" fill="#fff3c9" />`;
  }
 
+ function buildChapelGlassDefs(tintHex, tintSec, sColor, skyTop, litRatio) {
+ const hNow = new Date().getHours();
+ const warmHour = (hNow >= 5 && hNow <= 9) || (hNow >= 16 && hNow <= 20);
+ const centerGlow = warmHour ? '#fff0c4' : '#dceaff';
+ const bloomOp = (0.18 + litRatio * 0.24).toFixed(2);
+ return `<defs>
+ <pattern id="chapelStoneEmb" patternUnits="userSpaceOnUse" width="120" height="120">
+ <image href="./assets/illuminated/stone-wall.webp" x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid slice" />
+ </pattern>
+ <filter id="chapelAntiqueGlass" x="-5%" y="-5%" width="110%" height="110%">
+ <feTurbulence type="fractalNoise" baseFrequency="0.065 0.09" numOctaves="3" seed="17" result="mottle" />
+ <feColorMatrix in="mottle" type="matrix" values="0.28 0 0 0 0.72  0 0.26 0 0 0.70  0 0 0.24 0 0.68  0 0 0 1 0" result="tintedMottle" />
+ <feBlend in="SourceGraphic" in2="tintedMottle" mode="multiply" result="marbled" />
+ <feComponentTransfer in="marbled" result="lifted">
+ <feFuncR type="linear" slope="1.14" intercept="0.02" />
+ <feFuncG type="linear" slope="1.12" intercept="0.015" />
+ <feFuncB type="linear" slope="1.10" intercept="0.01" />
+ </feComponentTransfer>
+ </filter>
+ <filter id="chapelLeadBevel" x="-4%" y="-4%" width="108%" height="108%">
+ <feDropShadow dx="0.9" dy="1.1" stdDeviation="0.9" flood-color="#060408" flood-opacity="0.72" />
+ </filter>
+ <radialGradient id="chapelBacklitGlow" cx="50%" cy="46%" r="54%">
+ <stop offset="0%" stop-color="${centerGlow}" stop-opacity="${bloomOp}" />
+ <stop offset="52%" stop-color="${tintHex}" stop-opacity="0.14" />
+ <stop offset="86%" stop-color="${tintSec}" stop-opacity="0.16" />
+ <stop offset="100%" stop-color="#0a0810" stop-opacity="0.58" />
+ </radialGradient>
+ <radialGradient id="chapelPaneRim" cx="50%" cy="50%" r="50%">
+ <stop offset="78%" stop-color="rgba(0,0,0,0)" />
+ <stop offset="94%" stop-color="rgba(8,6,12,0.44)" />
+ <stop offset="100%" stop-color="rgba(4,3,8,0.82)" />
+ </radialGradient>
+ <clipPath id="chapelGlassClip"><circle cx="110" cy="110" r="93" /></clipPath>
+ <radialGradient id="chapelRoseBg" cx="50%" cy="50%" r="50%">
+ <stop offset="0%" stop-color="#fff0bd" />
+ <stop offset="52%" stop-color="${sColor}" />
+ <stop offset="100%" stop-color="${skyTop}" />
+ </radialGradient>
+ <linearGradient id="chapelLiveSkyG" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="${skyTop}" />
+ <stop offset="55%" stop-color="${tintSec}" />
+ <stop offset="100%" stop-color="${sColor}" />
+ </linearGradient>
+ <clipPath id="chapelLiveClip"><circle cx="110" cy="110" r="93" /></clipPath>
+ </defs>`;
+ }
+
+ function buildChapelSeedOverlay() {
+ let seeds = '';
+ for (let i = 0; i < 48; i++) {
+ const ang = (i * 137.5) * Math.PI / 180;
+ const rad = Math.sqrt((i + 0.5) / 48) * 89;
+ const sx = (110 + Math.cos(ang) * rad).toFixed(1);
+ const sy = (110 + Math.sin(ang) * rad).toFixed(1);
+ const r = (0.55 + (i % 3) * 0.42).toFixed(2);
+ const op = (0.10 + (i % 4) * 0.05).toFixed(2);
+ seeds += `<circle cx="${sx}" cy="${sy}" r="${r}" fill="#fff7e2" fill-opacity="${op}" />`;
+ }
+ return `<g clip-path="url(#chapelGlassClip)" pointer-events="none">${seeds}</g>`;
+ }
+
+ function buildChapelStoneEmbrasure() {
+ return `<g pointer-events="none">
+ <circle cx="110" cy="110" r="103" fill="none" stroke="url(#chapelStoneEmb)" stroke-width="14" />
+ <circle cx="110" cy="110" r="103" fill="none" stroke="rgba(10,8,10,0.58)" stroke-width="14" />
+ <circle cx="110" cy="110" r="108.5" fill="none" stroke="rgba(220,180,104,0.22)" stroke-width="1.2" />
+ <circle cx="110" cy="110" r="94.5" fill="none" stroke="#1a191b" stroke-width="5.2" />
+ <circle cx="110" cy="110" r="96.2" fill="none" stroke="rgba(255,232,188,0.24)" stroke-width="0.9" />
+ <circle cx="110" cy="110" r="92.8" fill="none" stroke="rgba(6,4,8,0.72)" stroke-width="1.6" />
+ </g>`;
+ }
+
  function renderRoseSvg(litRatio, astro, winKey = 'rose') {
  const svg = document.getElementById('chapelRoseSvg');
  if (!svg) return;
+ const illum = isIlluminated();
  const sColor = astro ? astro.seasonHex : '#1e6b4f';
  const skyTop = astro ? astro.skyTop : '#1b3466';
  const skyMid = astro ? astro.skyMid : '#24406e';
  const skyBot = astro ? astro.skyBot : '#2a3e63';
  const glowOp = (0.30 + litRatio * 0.70).toFixed(2);
- const frame = `<circle cx="110" cy="110" r="104" fill="#171320" stroke="#4a4054" stroke-width="6" />`;
+ const lead = illum ? '#1a191b' : '#110e18';
+ const leadHi = illum ? 'rgba(255,234,192,0.26)' : 'none';
+ const frame = illum
+ ? `<circle cx="110" cy="110" r="104" fill="#110e14" />`
+ : `<circle cx="110" cy="110" r="104" fill="#171320" stroke="#4a4054" stroke-width="6" />`;
+
+ let inner = '';
+ let tintHex = '#e0a826';
+ let tintSec = skyTop;
 
  if (winKey === 'wheel') {
- svg.innerHTML = `${frame}
+ tintHex = '#e0a826';
+ tintSec = sColor;
+ inner = `
  <circle cx="110" cy="110" r="93" fill="${skyTop}" opacity="${glowOp}" />
  <circle cx="110" cy="110" r="64" fill="none" stroke="#e0a826" stroke-width="14" stroke-opacity="0.92" />
- <circle cx="110" cy="110" r="64" fill="none" stroke="#110e18" stroke-width="2.5" />
- <path d="M95 22 L125 22 L121 95 L198 91 L198 129 L121 125 L125 198 L95 198 L99 125 L22 129 L22 91 L99 95 Z" fill="${sColor}" fill-opacity="0.94" stroke="#110e18" stroke-width="3" />
- <circle cx="110" cy="110" r="21" fill="#f7d682" stroke="#110e18" stroke-width="3" />
- <circle cx="110" cy="110" r="9" fill="#c43e22" stroke="#110e18" stroke-width="2" />`;
- return;
- }
- if (winKey === 'oculus') {
+ <circle cx="110" cy="110" r="64" fill="none" stroke="${lead}" stroke-width="${illum ? '3.4' : '2.5'}" />
+ ${illum ? `<circle cx="110" cy="110" r="71" fill="none" stroke="${lead}" stroke-width="2.6" /><circle cx="110" cy="110" r="57" fill="none" stroke="${lead}" stroke-width="2.6" />` : ''}
+ <path d="M95 22 L125 22 L121 95 L198 91 L198 129 L121 125 L125 198 L95 198 L99 125 L22 129 L22 91 L99 95 Z" fill="${sColor}" fill-opacity="0.94" stroke="${lead}" stroke-width="${illum ? '3.8' : '3'}" />
+ <circle cx="110" cy="110" r="21" fill="#f7d682" stroke="${lead}" stroke-width="${illum ? '3.6' : '3'}" />
+ <circle cx="110" cy="110" r="9" fill="#c43e22" stroke="${lead}" stroke-width="${illum ? '2.6' : '2'}" />`;
+ } else if (winKey === 'oculus') {
+ tintHex = '#f7d682';
+ tintSec = '#8ec5ff';
  let rays = '';
  for (let i = 0; i < 8; i++) {
- rays += `<g transform="rotate(${i * 45} 110 110)"><polygon points="110,18 118,86 110,110 102,86" fill="${i % 2 === 0 ? '#f7d682' : '#8ec5ff'}" fill-opacity="0.88" stroke="#110e18" stroke-width="2" /></g>`;
+ rays += `<g transform="rotate(${i * 45} 110 110)">
+ <polygon points="110,18 118,86 110,110 102,86" fill="${i % 2 === 0 ? '#f7d682' : '#8ec5ff'}" fill-opacity="0.88" stroke="${lead}" stroke-width="${illum ? '3' : '2'}" />
+ ${illum ? `<line x1="110" y1="20" x2="103" y2="85" stroke="${leadHi}" stroke-width="0.8" />` : ''}
+ </g>`;
  }
- svg.innerHTML = `${frame}
+ inner = `
  <circle cx="110" cy="110" r="93" fill="${skyTop}" opacity="${(0.55 + litRatio * 0.45).toFixed(2)}" />
  <circle cx="62" cy="64" r="1.8" fill="#fff7d6" /><circle cx="162" cy="58" r="1.6" fill="#fff7d6" />
  <circle cx="54" cy="142" r="1.4" fill="#fff7d6" /><circle cx="166" cy="154" r="1.9" fill="#fff7d6" />
  ${rays}
- <circle cx="110" cy="110" r="18" fill="#fff3c2" stroke="#110e18" stroke-width="2.5" />`;
- return;
- }
- if (winKey === 'chalice') {
- svg.innerHTML = `${frame}
+ <circle cx="110" cy="110" r="18" fill="#fff3c2" stroke="${lead}" stroke-width="${illum ? '3.4' : '2.5'}" />
+ ${illum ? `<circle cx="110" cy="110" r="19.6" fill="none" stroke="${leadHi}" stroke-width="0.9" />` : ''}`;
+ } else if (winKey === 'chalice') {
+ tintHex = '#e0a826';
+ tintSec = '#1f3d75';
+ inner = `
  <circle cx="110" cy="110" r="93" fill="#1f3d75" opacity="${glowOp}" />
  <circle cx="110" cy="110" r="78" fill="none" stroke="#e0a826" stroke-width="2" stroke-dasharray="4,4" />
  <path d="M58 148 Q46 114 66 86 M162 148 Q174 114 154 86" fill="none" stroke="#e0a826" stroke-width="4" stroke-linecap="round" />
- <circle cx="110" cy="64" r="22" fill="#f7e3ab" stroke="#110e18" stroke-width="2.6" />
- <path d="M74 98 L146 98 Q142 138 110 144 Q78 138 74 98 Z" fill="#e0a826" stroke="#110e18" stroke-width="2.8" />
- <rect x="103" y="144" width="14" height="30" fill="#e0a826" stroke="#110e18" stroke-width="2.4" />
- <path d="M78 184 L142 184 L126 172 L94 172 Z" fill="#c43e22" stroke="#110e18" stroke-width="2.4" />`;
- return;
- }
- if (winKey === 'chirho') {
- svg.innerHTML = `${frame}
+ <circle cx="110" cy="64" r="22" fill="#f7e3ab" stroke="${lead}" stroke-width="${illum ? '3.4' : '2.6'}" />
+ <path d="M74 98 L146 98 Q142 138 110 144 Q78 138 74 98 Z" fill="#e0a826" stroke="${lead}" stroke-width="${illum ? '3.6' : '2.8'}" />
+ <rect x="103" y="144" width="14" height="30" fill="#e0a826" stroke="${lead}" stroke-width="${illum ? '3.2' : '2.4'}" />
+ <path d="M78 184 L142 184 L126 172 L94 172 Z" fill="#c43e22" stroke="${lead}" stroke-width="${illum ? '3.2' : '2.4'}" />`;
+ } else if (winKey === 'chirho') {
+ tintHex = '#e0a826';
+ tintSec = '#5e1b33';
+ inner = `
  <circle cx="110" cy="110" r="93" fill="#5e1b33" opacity="${glowOp}" />
  <circle cx="110" cy="110" r="72" fill="none" stroke="#f7d682" stroke-width="2.4" />
- <g stroke="#110e18" stroke-width="2.8">
+ <g stroke="${lead}" stroke-width="${illum ? '3.6' : '2.8'}">
  <polygon points="56,52 74,52 164,168 146,168" fill="#e0a826" />
  <polygon points="146,52 164,52 74,168 56,168" fill="#e0a826" />
  <rect x="101" y="34" width="18" height="152" fill="#f4ead5" />
  <path d="M119 42 Q152 46 152 72 Q152 96 119 98 Z" fill="#f4ead5" />
  </g>
- <circle cx="110" cy="110" r="14" fill="#c43e22" stroke="#110e18" stroke-width="2.2" />`;
- return;
- }
- if (winKey === 'livesky') {
+ <circle cx="110" cy="110" r="14" fill="#c43e22" stroke="${lead}" stroke-width="${illum ? '3' : '2.2'}" />`;
+ } else if (winKey === 'livesky') {
+ tintHex = '#ffe7a3';
+ tintSec = skyMid;
  const stOp = astro ? astro.starsOp : 0.6;
  const sunOp = astro ? astro.sunOp : 0;
  const moonOp = astro ? astro.moonOp : 0.8;
  const ph = astro ? astro.phase : 0.35;
- svg.innerHTML = `<defs>
- <linearGradient id="chapelLiveSkyG" x1="0" y1="0" x2="0" y2="1">
- <stop offset="0%" stop-color="${skyTop}" />
- <stop offset="55%" stop-color="${skyMid}" />
- <stop offset="100%" stop-color="${skyBot}" />
- </linearGradient>
- <clipPath id="chapelLiveClip"><circle cx="110" cy="110" r="93" /></clipPath>
- </defs>${frame}
+ inner = `
  <g clip-path="url(#chapelLiveClip)">
  <rect x="14" y="14" width="192" height="192" fill="url(#chapelLiveSkyG)" />
  <g fill="#fff8de" opacity="${stOp}">
@@ -277,52 +360,62 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
  <circle cx="146" cy="74" r="18" fill="#ffe7a3" opacity="${sunOp}" />
  <g opacity="${moonOp}"><circle cx="88" cy="78" r="22" fill="#13192b" stroke="rgba(247,224,158,0.45)" stroke-width="1" />${buildChapelMoonPath(ph, 88, 78, 22)}</g>
  </g>
- <g stroke="#1c1624" stroke-width="3.2" fill="none">
+ <g stroke="${illum ? '#1a191b' : '#1c1624'}" stroke-width="${illum ? '4.2' : '3.2'}" fill="none">
  <line x1="110" y1="17" x2="110" y2="203" /><line x1="17" y1="110" x2="203" y2="110" />
- <circle cx="110" cy="110" r="46" stroke-width="2.4" />
+ <circle cx="110" cy="110" r="46" stroke-width="${illum ? '3.4' : '2.4'}" />
  </g>`;
- return;
- }
- if (winKey === 'liturgical') {
+ } else if (winKey === 'liturgical') {
+ tintHex = sColor;
+ tintSec = '#f7d682';
  let petals = '';
  for (let i = 0; i < 16; i++) {
  petals += `<g transform="rotate(${i * 22.5} 110 110)">
- <path d="M110 110 Q98 62 110 24 Q122 62 110 110 Z" fill="${i % 2 === 0 ? sColor : '#f7d682'}" fill-opacity="${(0.62 + litRatio * 0.34).toFixed(2)}" stroke="#110e18" stroke-width="2" />
+ <path d="M110 110 Q98 62 110 24 Q122 62 110 110 Z" fill="${i % 2 === 0 ? sColor : '#f7d682'}" fill-opacity="${(0.62 + litRatio * 0.34).toFixed(2)}" stroke="${lead}" stroke-width="${illum ? '2.8' : '2'}" />
  </g>`;
  }
- svg.innerHTML = `${frame}
+ inner = `
  <circle cx="110" cy="110" r="93" fill="${sColor}" opacity="${glowOp}" />
  ${petals}
  <circle cx="110" cy="110" r="30" fill="#171320" stroke="#f7d682" stroke-width="2.5" />
  <text x="110" y="114" text-anchor="middle" font-family="Palatino, Georgia, serif" font-size="9" font-weight="700" fill="#f7d682">${(astro && astro.seasonName ? astro.seasonName.split(' ')[0] : 'YEAR').toUpperCase()}</text>`;
- return;
- }
-
+ } else {
  // Default: Gothic Rose
+ tintHex = '#e0a826';
+ tintSec = sColor;
  let petals = '';
  for (let i = 0; i < 12; i++) {
  const ang = (i * 30);
  const col = i % 3 === 0 ? '#e0a826' : (i % 3 === 1 ? sColor : '#244b8f');
  petals += `<g transform="rotate(${ang} 110 110)">
- <path d="M110 110 Q97 66 110 26 Q123 66 110 110 Z" fill="${col}" fill-opacity="${(0.55 + litRatio * 0.42).toFixed(2)}" stroke="#110e18" stroke-width="2.4" />
- <circle cx="110" cy="40" r="5" fill="#f7d682" fill-opacity="0.88" stroke="#110e18" stroke-width="1.5" />
+ <path d="M110 110 Q97 66 110 26 Q123 66 110 110 Z" fill="${col}" fill-opacity="${(0.55 + litRatio * 0.42).toFixed(2)}" stroke="${lead}" stroke-width="${illum ? '3.2' : '2.4'}" />
+ <circle cx="110" cy="40" r="5" fill="#f7d682" fill-opacity="0.88" stroke="${lead}" stroke-width="${illum ? '2.1' : '1.5'}" />
  </g>`;
  }
- svg.innerHTML = `
- <defs>
- <radialGradient id="chapelRoseBg" cx="50%" cy="50%" r="50%">
- <stop offset="0%" stop-color="#fff0bd" />
- <stop offset="52%" stop-color="${sColor}" />
- <stop offset="100%" stop-color="${skyTop}" />
- </radialGradient>
- </defs>
- ${frame}
+ inner = `
  <circle id="chapelRoseDisc" cx="110" cy="110" r="93" fill="url(#chapelRoseBg)" opacity="${glowOp}" />
  ${petals}
- <circle cx="110" cy="110" r="62" fill="none" stroke="#110e18" stroke-width="2.4" />
- <circle cx="110" cy="110" r="24" fill="#e0a826" fill-opacity="0.90" stroke="#110e18" stroke-width="3" />
- <circle cx="110" cy="110" r="9" fill="${sColor}" stroke="#110e18" stroke-width="2" />
- `;
+ <circle cx="110" cy="110" r="62" fill="none" stroke="${lead}" stroke-width="${illum ? '3.2' : '2.4'}" />
+ ${illum ? `<circle cx="110" cy="110" r="63.6" fill="none" stroke="${leadHi}" stroke-width="0.9" />` : ''}
+ <circle cx="110" cy="110" r="24" fill="#e0a826" fill-opacity="0.90" stroke="${lead}" stroke-width="${illum ? '3.8' : '3'}" />
+ <circle cx="110" cy="110" r="9" fill="${sColor}" stroke="${lead}" stroke-width="${illum ? '2.6' : '2'}" />`;
+ }
+
+ if (illum) {
+ svg.innerHTML = `${buildChapelGlassDefs(tintHex, tintSec, sColor, skyTop, litRatio)}
+ ${frame}
+ <g clip-path="url(#chapelGlassClip)" filter="url(#chapelAntiqueGlass)">${inner}</g>
+ ${buildChapelSeedOverlay()}
+ <circle cx="110" cy="110" r="93" fill="url(#chapelBacklitGlow)" pointer-events="none" />
+ <circle cx="110" cy="110" r="93" fill="url(#chapelPaneRim)" pointer-events="none" />
+ ${buildChapelStoneEmbrasure()}`;
+ } else {
+ const classicDefs = (winKey === 'livesky')
+ ? `<defs><linearGradient id="chapelLiveSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}" /><stop offset="55%" stop-color="${skyMid}" /><stop offset="100%" stop-color="${skyBot}" /></linearGradient><clipPath id="chapelLiveClip"><circle cx="110" cy="110" r="93" /></clipPath></defs>`
+ : (winKey === 'rose' || !['wheel','oculus','chalice','chirho','liturgical'].includes(winKey))
+ ? `<defs><radialGradient id="chapelRoseBg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff0bd" /><stop offset="52%" stop-color="${sColor}" /><stop offset="100%" stop-color="${skyTop}" /></radialGradient></defs>`
+ : '';
+ svg.innerHTML = `${classicDefs}${frame}${inner}`;
+ }
  }
 
  function renderLancetSvgs(litRatio, tintHex, tintSec) {
@@ -338,15 +431,30 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
  btn.textContent = show ? 'Lancets: On' : 'Lancets: Off';
  }
  if (!show) return;
+ const illum = isIlluminated();
  const op = (0.45 + litRatio * 0.50).toFixed(2);
- const lancetMarkup = `
- <path d="M8 168 L8 58 Q8 12 30 6 Q52 12 52 58 L52 168 Z" fill="${tintSec}" fill-opacity="${op}" stroke="#4d4259" stroke-width="4" />
+ const lancetMarkup = illum
+ ? `<defs>
+ <radialGradient id="lancetGlow" cx="50%" cy="42%" r="60%">
+ <stop offset="0%" stop-color="#fff1c8" stop-opacity="0.34" />
+ <stop offset="55%" stop-color="${tintHex}" stop-opacity="0.18" />
+ <stop offset="100%" stop-color="#08060c" stop-opacity="0.54" />
+ </radialGradient>
+ </defs>
+ <path d="M8 168 L8 58 Q8 12 30 6 Q52 12 52 58 L52 168 Z" fill="${tintSec}" fill-opacity="${op}" stroke="#1a191b" stroke-width="5" />
+ <path d="M14 162 L14 60 Q14 22 30 16 Q46 22 46 60 L46 162 Z" fill="${tintHex}" fill-opacity="0.46" stroke="#1a191b" stroke-width="2.8" />
+ <path d="M14 162 L14 60 Q14 22 30 16 Q46 22 46 60 L46 162 Z" fill="url(#lancetGlow)" />
+ <circle cx="30" cy="48" r="10" fill="#f7d682" fill-opacity="0.78" stroke="#1a191b" stroke-width="2.4" />
+ <line x1="30" y1="58" x2="30" y2="162" stroke="#1a191b" stroke-width="2.6" />
+ <line x1="14" y1="96" x2="46" y2="96" stroke="#1a191b" stroke-width="2.4" />
+ <line x1="14" y1="130" x2="46" y2="130" stroke="#1a191b" stroke-width="2.4" />
+ <line x1="31.2" y1="58" x2="31.2" y2="162" stroke="rgba(255,234,192,0.22)" stroke-width="0.7" />`
+ : `<path d="M8 168 L8 58 Q8 12 30 6 Q52 12 52 58 L52 168 Z" fill="${tintSec}" fill-opacity="${op}" stroke="#4d4259" stroke-width="4" />
  <path d="M14 162 L14 60 Q14 22 30 16 Q46 22 46 60 L46 162 Z" fill="${tintHex}" fill-opacity="0.42" stroke="#110e18" stroke-width="2" />
  <circle cx="30" cy="48" r="10" fill="#f7d682" fill-opacity="0.72" stroke="#110e18" stroke-width="2" />
  <line x1="30" y1="58" x2="30" y2="162" stroke="#110e18" stroke-width="2" />
  <line x1="14" y1="96" x2="46" y2="96" stroke="#110e18" stroke-width="1.8" />
- <line x1="14" y1="130" x2="46" y2="130" stroke="#110e18" stroke-width="1.8" />
- `;
+ <line x1="14" y1="130" x2="46" y2="130" stroke="#110e18" stroke-width="1.8" />`;
  const ls = document.getElementById('chapelLancetLeftSvg');
  const rs = document.getElementById('chapelLancetRightSvg');
  if (ls) ls.innerHTML = lancetMarkup;
@@ -572,11 +680,40 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
  slot.title = c.spent ? 'Burned out stub — click to replace with fresh beeswax' : (c.lit ? (c.note || `Lit (${theme.label}) — click to edit or extinguish`) : 'Click to kindle candle');
  slot.style.setProperty('--ribbon-color', theme.color);
 
+ const illum = isIlluminated();
  const dripLeft = 3 + ((idx * 5) % 9);
+ const dripLeft2 = 13 + ((idx * 3) % 7);
  const dripH = 10 + ((idx * 7) % 14);
+ const dripH2 = 6 + ((idx * 5) % 11);
  const smokeHtml = smokeQueue.has(c.id) ? '<span class="snuff-smoke"></span>' : '';
  const ribbonHtml = (c.lit && theme.color !== 'transparent') ? '<span class="wax-ribbon"></span>' : '';
 
+ if (illum) {
+ const wickSvg = c.lit
+ ? `<svg class="wick-svg" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9.5 Q4.2 5 6 1.5" fill="none" stroke="#1e1510" stroke-width="1.4" stroke-linecap="round"/><circle cx="6" cy="1.7" r="1.1" fill="#ff9438"/></svg>`
+ : `<svg class="wick-svg" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9.5 Q3.8 5.2 6.4 2" fill="none" stroke="#1b1410" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+ const crownClass = c.lit ? 'wax-crown lit-pool' : (c.spent || hPx < 56 ? 'wax-crown burned' : 'wax-crown');
+ slot.innerHTML = `
+ ${smokeHtml}
+ <div class="flame-wrap">
+ <div class="flame-halo"></div>
+ <svg class="flame-svg" viewBox="0 0 24 38" aria-hidden="true">
+ <path d="M12 2 C17.5 12 20.5 19.5 20.5 26 C20.5 32.5 16.8 35.5 12 35.5 C7.2 35.5 3.5 32.5 3.5 26 C3.5 19.5 6.5 12 12 2 Z" fill="rgba(245,148,36,0.92)" />
+ <path d="M12 9 C15.2 15.8 17.2 21 17.2 26.2 C17.2 30.6 15 33.4 12 33.4 C9 33.4 6.8 30.6 6.8 26.2 C6.8 21 8.8 15.8 12 9 Z" fill="#ffd968" />
+ <ellipse cx="12" cy="27.2" rx="3.1" ry="5.1" fill="#fffbe6" />
+ <ellipse cx="12" cy="32.4" rx="2.7" ry="1.8" fill="rgba(162,206,255,0.72)" />
+ </svg>
+ </div>
+ ${wickSvg}
+ <div class="wax-body" style="height:${hPx}px;">
+ <span class="${crownClass}"></span>
+ <span class="wax-drip" style="left:${dripLeft}px; height:${Math.min(dripH, Math.max(0, hPx - 5))}px;"></span>
+ ${hPx > 18 ? `<span class="wax-drip secondary" style="left:${dripLeft2}px; height:${Math.min(dripH2, Math.max(0, hPx - 7))}px;"></span>` : ''}
+ ${ribbonHtml}
+ </div>
+ <div class="candle-base"><span class="shelf-reflection"></span></div>
+ `;
+ } else {
  slot.innerHTML = `
  ${smokeHtml}
  <div class="flame-wrap">
@@ -594,6 +731,7 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
  </div>
  <div class="candle-base"></div>
  `;
+ }
  slot.addEventListener('click', () => openCandleModal(c.id));
  slot.addEventListener('keydown', e => {
  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCandleModal(c.id); }
@@ -654,10 +792,39 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
  const rad = mctx.createRadialGradient(110, 110, 14, 110, 110, 112);
  rad.addColorStop(0, glowColor);
  rad.addColorStop(0.65, `${tintHex}22`);
- rad.addColorStop(1, 'rgba(10, 8, 16, 0.42)');
+ rad.addColorStop(1, isIlluminated() ? 'rgba(6, 4, 10, 0.62)' : 'rgba(10, 8, 16, 0.42)');
  mctx.fillStyle = rad;
  mctx.fillRect(0, 0, 220, 220);
 
+ if (isIlluminated()) {
+ // Organic antique glass marbling washes & seed specks
+ mctx.save();
+ for (let m = 0; m < 10; m++) {
+ const mx = 34 + ((m * 47) % 152);
+ const my = 30 + ((m * 61) % 160);
+ const mr = 24 + (m % 4) * 10;
+ const mg = mctx.createRadialGradient(mx, my, 2, mx, my, mr);
+ mg.addColorStop(0, m % 2 === 0 ? 'rgba(255,244,210,0.09)' : 'rgba(12,8,16,0.14)');
+ mg.addColorStop(1, 'rgba(0,0,0,0)');
+ mctx.fillStyle = mg;
+ mctx.beginPath(); mctx.arc(mx, my, mr, 0, Math.PI * 2); mctx.fill();
+ }
+ mctx.fillStyle = 'rgba(255, 248, 228, 0.10)';
+ for (let g = 0; g < 130; g++) {
+ const gx = ((g * 73) % 206) + 7;
+ const gy = ((g * 137) % 206) + 7;
+ const gr = (g % 5 === 0) ? 1.5 : 0.9;
+ mctx.beginPath(); mctx.arc(gx, gy, gr, 0, Math.PI * 2); mctx.fill();
+ }
+ // Outer beveled oxidized-lead came ring with specular inner rim
+ mctx.strokeStyle = '#1a191b';
+ mctx.lineWidth = 7;
+ mctx.beginPath(); mctx.arc(110, 110, 105, 0, Math.PI * 2); mctx.stroke();
+ mctx.strokeStyle = 'rgba(255,232,188,0.22)';
+ mctx.lineWidth = 1;
+ mctx.beginPath(); mctx.arc(110, 110, 101.5, 0, Math.PI * 2); mctx.stroke();
+ mctx.restore();
+ } else {
  // Seeded subtle glass stipple
  mctx.fillStyle = 'rgba(255, 248, 228, 0.045)';
  for (let g = 0; g < 90; g++) {
@@ -665,11 +832,12 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
  const gy = ((g * 137) % 210) + 5;
  mctx.fillRect(gx, gy, 2, 1.2);
  }
+ }
 
  // Lead-came cusp notches around outer stone fillet
  mctx.save();
- mctx.strokeStyle = 'rgba(20, 16, 26, 0.72)';
- mctx.lineWidth = 2;
+ mctx.strokeStyle = isIlluminated() ? 'rgba(26, 25, 27, 0.88)' : 'rgba(20, 16, 26, 0.72)';
+ mctx.lineWidth = isIlluminated() ? 2.6 : 2;
  for (let k = 0; k < 12; k++) {
  const a = (k * Math.PI) / 6;
  const r0 = 98, r1 = 109;
@@ -693,6 +861,8 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
  const stageEl = document.getElementById('chapelArchStage');
  if (stageEl) {
  stageEl.style.setProperty('--chapel-glow-op', String((0.10 + ratio * 0.28).toFixed(2)));
+ stageEl.style.setProperty('--chapel-tint', tintHex);
+ stageEl.style.setProperty('--chapel-tint-sec', tintSec);
  }
  document.querySelectorAll('#chapelDustLayer .chapel-dust-mote').forEach((m, idx) => {
  m.style.background = idx % 3 === 0 ? tintHex : (idx % 3 === 1 ? tintSec : 'rgba(247, 224, 158, 0.72)');
@@ -958,6 +1128,7 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
  initDustMotes();
  setInterval(() => { if (processBurnouts()) renderChapel(); }, 30000);
  onEnter.chapel = renderChapel;
+ onVisualModeChange(() => renderChapel());
  renderChapel();
 }
 

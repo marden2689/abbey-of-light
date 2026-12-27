@@ -16,7 +16,7 @@ export function setChimesEnabled(v) { chimesEnabled = Boolean(v); }
  const Ctx = window.AudioContext || window.webkitAudioContext;
  if (Ctx) audioCtx = new Ctx();
  }
- if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+ if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
  return audioCtx;
  } catch (e) {
  return null;

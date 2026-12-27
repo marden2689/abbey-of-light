@@ -2,6 +2,7 @@ import { onEnter } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
 import { playChime, BELL_PROFILES, BELL_ORDER, getActiveBellProfile, synthesizeBell, setWakeLock, AbbeyShared } from '../core/audio.js';
 import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlocks.js';
+import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
  /* ============================================================
  * 9. TAB 7 — THE BELFRY (CANONICAL HOURS, BELL & VIGIL TIMER)
@@ -57,17 +58,19 @@ import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlo
  playBronzeBell(strength);
  const pivot = document.getElementById('bellPivotGroup');
  const waves = ['bellWave1', 'bellWave2', 'bellWave3'].map(id => document.getElementById(id));
+ const isBowl = isIlluminated() && getActiveBellProfile().id === 'scriptorium';
+ const animCls = isBowl ? 'bowl-ringing' : 'bell-swinging';
  if (bellSwingTimer) { clearTimeout(bellSwingTimer); bellSwingTimer = null; }
- pivot.classList.remove('bell-swinging');
+ pivot.classList.remove('bell-swinging', 'bowl-ringing');
  pivot.style.animation = 'none';
  waves.forEach(w => { w.classList.remove('radiate'); w.style.animation = 'none'; });
  void pivot.getBoundingClientRect();
  requestAnimationFrame(() => {
  pivot.style.animation = '';
- pivot.classList.add('bell-swinging');
+ pivot.classList.add(animCls);
  waves.forEach(w => { w.style.animation = ''; w.classList.add('radiate'); });
  bellSwingTimer = setTimeout(() => {
- pivot.classList.remove('bell-swinging');
+ pivot.classList.remove('bell-swinging', 'bowl-ringing');
  waves.forEach(w => w.classList.remove('radiate'));
  bellSwingTimer = null;
  }, 4700);
@@ -211,6 +214,137 @@ import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlo
  } catch (e) {}
  });
  }
+ function buildIlluminatedBellSvg(prof) {
+ const id = prof.id || 'bronze';
+ const g = Array.isArray(prof.grad) && prof.grad.length === 5
+ ? prof.grad
+ : ['#5a4326', '#b88c4a', '#e3be76', '#876332', '#47331c'];
+
+ // Distinct silhouette, patina & hardware for every bell in BELL_ORDER
+ if (id === 'scriptorium') {
+ // Hand-hammered singing/altar bowl seated on dark cloth cushion ring (no hanging yoke)
+ return `
+ <g class="bell-bowl-group">
+ <!-- Aged oak shelf plinth -->
+ <rect x="52" y="168" width="196" height="14" rx="2" fill="url(#bfOakPat)" stroke="#140d08" stroke-width="1.4" />
+ <line x1="54" y1="169" x2="246" y2="169" stroke="rgba(232,198,136,0.28)" stroke-width="0.9" />
+ <!-- Grounded contact shadow & dark woven cushion ring -->
+ <ellipse cx="150" cy="168" rx="56" ry="7" fill="rgba(0,0,0,0.58)" />
+ <ellipse cx="150" cy="163" rx="44" ry="8.5" fill="#2c1722" stroke="#12090e" stroke-width="1.2" />
+ <ellipse cx="150" cy="161" rx="38" ry="5.5" fill="#462234" stroke="rgba(214,174,94,0.34)" stroke-width="0.8" />
+ <!-- Singing bowl outer hammered bronze body -->
+ <path d="M90 120 Q92 162 150 163 Q208 162 210 120 Z" fill="url(#bfBellCyl)" stroke="#24160b" stroke-width="2" />
+ <!-- Concentric lathe/hammer rings -->
+ <path d="M94 132 Q150 140 206 132" fill="none" stroke="rgba(255,232,178,0.24)" stroke-width="1" />
+ <path d="M98 143 Q150 151 202 143" fill="none" stroke="rgba(42,24,10,0.44)" stroke-width="1.2" />
+ <path d="M108 154 Q150 160 192 154" fill="none" stroke="rgba(255,228,168,0.16)" stroke-width="0.8" />
+ <!-- Bowl rim & warm inner cavity -->
+ <ellipse cx="150" cy="120" rx="60" ry="11.5" fill="url(#bfBellCyl)" stroke="#24160b" stroke-width="1.6" />
+ <ellipse cx="150" cy="120" rx="54" ry="8.5" fill="url(#bfBowlInside)" stroke="rgba(255,232,176,0.35)" stroke-width="0.8" />
+ <!-- Subtle specular crescent -->
+ <path d="M102 126 Q110 150 128 158" fill="none" stroke="rgba(255,244,208,0.32)" stroke-width="2.4" stroke-linecap="round" />
+ <!-- Resting wooden & leather mallet -->
+ <g transform="translate(186,158) rotate(-14)">
+ <rect x="0" y="-2.5" width="46" height="5" rx="2.5" fill="url(#bfOakPat)" stroke="#140d08" stroke-width="0.9" />
+ <rect x="34" y="-4" width="12" height="8" rx="3" fill="#5e3a20" stroke="#140d08" stroke-width="0.9" />
+ </g>
+ </g>`;
+ }
+
+ if (id === 'carillon') {
+ // Luminous jewel-toned Stained-Glass Carillon (multi-chime assembly)
+ return `
+ <g class="bell-carillon-group">
+ <!-- Brass suspension cross-bar -->
+ <rect x="88" y="64" width="124" height="8" rx="3" fill="url(#bfBrassYoke)" stroke="#1b140b" stroke-width="1.3" />
+ <circle cx="150" cy="58" r="5.5" fill="url(#bfBrassYoke)" stroke="#1b140b" stroke-width="1.2" />
+ <line x1="150" y1="63" x2="150" y2="66" stroke="#c99d42" stroke-width="2" />
+ <!-- Suspension rods -->
+ <line x1="108" y1="72" x2="108" y2="94" stroke="#d8b462" stroke-width="1.6" />
+ <line x1="150" y1="72" x2="150" y2="82" stroke="#d8b462" stroke-width="1.8" />
+ <line x1="192" y1="72" x2="192" y2="94" stroke="#d8b462" stroke-width="1.6" />
+ <!-- Left Sapphire Chime Bell -->
+ <g transform="translate(108,94)">
+ <path d="M-9 0 Q0 -5 9 0 L13 32 Q18 52 24 58 L-24 58 Q-18 52 -13 32 Z" fill="url(#bfGlassBlue)" stroke="#141316" stroke-width="2.2" />
+ <line x1="-14" y1="42" x2="14" y2="42" stroke="#141316" stroke-width="1.8" />
+ <line x1="-5" y1="6" x2="-9" y2="52" stroke="rgba(220,240,255,0.42)" stroke-width="1.5" stroke-linecap="round" />
+ <circle cx="0" cy="61" r="4" fill="#d8b462" stroke="#1b140b" stroke-width="1.2" />
+ </g>
+ <!-- Right Ruby Chime Bell -->
+ <g transform="translate(192,94)">
+ <path d="M-9 0 Q0 -5 9 0 L13 32 Q18 52 24 58 L-24 58 Q-18 52 -13 32 Z" fill="url(#bfGlassRuby)" stroke="#141316" stroke-width="2.2" />
+ <line x1="-14" y1="42" x2="14" y2="42" stroke="#141316" stroke-width="1.8" />
+ <line x1="-5" y1="6" x2="-9" y2="52" stroke="rgba(255,220,210,0.42)" stroke-width="1.5" stroke-linecap="round" />
+ <circle cx="0" cy="61" r="4" fill="#d8b462" stroke="#1b140b" stroke-width="1.2" />
+ </g>
+ <!-- Center Amber Cathedral Glass Bell -->
+ <g transform="translate(150,82)">
+ <path d="M-12 0 Q0 -7 12 0 L18 42 Q25 68 33 76 L-33 76 Q-25 68 -18 42 Z" fill="url(#bfGlassAmber)" stroke="#141316" stroke-width="2.6" />
+ <line x1="-22" y1="56" x2="22" y2="56" stroke="#141316" stroke-width="2.2" />
+ <line x1="0" y1="0" x2="0" y2="75" stroke="#141316" stroke-width="1.8" />
+ <line x1="-8" y1="8" x2="-14" y2="68" stroke="rgba(255,248,210,0.48)" stroke-width="2" stroke-linecap="round" />
+ <circle cx="0" cy="80" r="5" fill="#e6c675" stroke="#1b140b" stroke-width="1.3" />
+ </g>
+ </g>`;
+ }
+
+ // Hanging cast-metal bells with distinct silhouettes & patinas
+ const specs = {
+ bronze: {
+ yokeW: 76, yokeH: 18, topW: 19, waistW: 28, lipW: 54, botY: 168, topY: 76,
+ verdigris: 'rgba(72, 128, 108, 0.22)', inscribed: 'rgba(247,214,130,0.52)', clapperR: 7.2
+ },
+ sanctus: {
+ yokeW: 58, yokeH: 15, topW: 14, waistW: 22, lipW: 44, botY: 156, topY: 82,
+ verdigris: 'rgba(255, 232, 148, 0.14)', inscribed: 'rgba(255,242,190,0.68)', clapperR: 5.4
+ },
+ iona: {
+ yokeW: 80, yokeH: 19, topW: 21, waistW: 31, lipW: 57, botY: 168, topY: 76,
+ verdigris: 'rgba(84, 166, 152, 0.30)', inscribed: 'rgba(182,232,222,0.56)', clapperR: 7.4
+ },
+ bourdon: {
+ yokeW: 94, yokeH: 22, topW: 25, waistW: 36, lipW: 66, botY: 174, topY: 74,
+ verdigris: 'rgba(130, 124, 152, 0.16)', inscribed: 'rgba(210,204,226,0.44)', clapperR: 9.0
+ }
+ };
+ const sp = specs[id] || specs.bronze;
+ const yk = sp.yokeW / 2;
+ const bodyPath = `M${150 - sp.topW} ${sp.topY} Q150 ${sp.topY - 12} ${150 + sp.topW} ${sp.topY} L${150 + sp.waistW} ${sp.botY - 46} Q${150 + sp.waistW + 10} ${sp.botY - 12} ${150 + sp.lipW} ${sp.botY} L${150 - sp.lipW} ${sp.botY} Q${150 - sp.waistW - 10} ${sp.botY - 12} ${150 - sp.waistW} ${sp.botY - 46} Z`;
+ const soundBowY = sp.botY - 16;
+ const waistBandY = sp.botY - 38;
+ return `
+ <g class="bell-body-wrap">
+ <!-- Heavy oak yoke with forged-iron straps & bolt heads -->
+ <path d="M${150 - yk} 56 L${150 + yk} 56 L${150 + yk - 8} ${sp.topY + 2} L${150 - yk + 8} ${sp.topY + 2} Z" fill="url(#bfOakPat)" stroke="#140d08" stroke-width="1.8" />
+ <rect x="${150 - sp.topW - 4}" y="58" width="6" height="${sp.topY - 54}" rx="1" fill="url(#bfMetalPat)" stroke="#0f0d0c" stroke-width="0.8" />
+ <rect x="${150 + sp.topW - 2}" y="58" width="6" height="${sp.topY - 54}" rx="1" fill="url(#bfMetalPat)" stroke="#0f0d0c" stroke-width="0.8" />
+ <circle cx="150" cy="57" r="5.5" fill="url(#bfBrassYoke)" stroke="#140d08" stroke-width="1.4" />
+ <circle cx="${150 - yk + 12}" cy="64" r="2" fill="#8b7450" stroke="#140d08" stroke-width="0.7" />
+ <circle cx="${150 + yk - 12}" cy="64" r="2" fill="#8b7450" stroke="#140d08" stroke-width="0.7" />
+ <!-- Shadow cast under bell lip onto interior clapper -->
+ <ellipse cx="150" cy="${sp.botY}" rx="${sp.lipW - 4}" ry="6" fill="rgba(0,0,0,0.62)" />
+ <!-- Forged clapper with subtle lag class -->
+ <g class="bell-clapper">
+ <line x1="150" y1="${sp.botY - 12}" x2="150" y2="${sp.botY + 10}" stroke="#2a2420" stroke-width="3.6" />
+ <circle cx="150" cy="${sp.botY + 12}" r="${sp.clapperR}" fill="url(#bfMetalPat)" stroke="#120d0a" stroke-width="1.6" />
+ <circle cx="${148}" cy="${sp.botY + 10}" r="${(sp.clapperR * 0.34).toFixed(1)}" fill="rgba(255,232,190,0.34)" />
+ </g>
+ <!-- Cast bell body with cylindrical metallic shading -->
+ <path d="${bodyPath}" fill="url(#bfBellCyl)" stroke="#1b140d" stroke-width="2.2" />
+ <!-- Subtle patina / verdigris wash along lower shoulder crevices -->
+ <path d="${bodyPath}" fill="${sp.verdigris}" opacity="0.55" style="mix-blend-mode:multiply;" />
+ <!-- Anisotropic curved specular highlight band -->
+ <path d="M${150 - sp.topW * 0.35} ${sp.topY + 4} Q${150 - sp.waistW * 0.32} ${sp.botY - 46} ${150 - sp.lipW * 0.42} ${sp.botY - 4}" fill="none" stroke="rgba(255,244,212,0.28)" stroke-width="4.2" stroke-linecap="round" />
+ <!-- Raised sound-bow molding & inscribed waist bands -->
+ <line x1="${150 - sp.lipW + 8}" y1="${soundBowY}" x2="${150 + sp.lipW - 8}" y2="${soundBowY}" stroke="rgba(22,14,8,0.58)" stroke-width="3.2" />
+ <line x1="${150 - sp.lipW + 10}" y1="${soundBowY - 2}" x2="${150 + sp.lipW - 10}" y2="${soundBowY - 2}" stroke="${sp.inscribed}" stroke-width="1.0" />
+ <line x1="${150 - sp.waistW - 2}" y1="${waistBandY}" x2="${150 + sp.waistW + 2}" y2="${waistBandY}" stroke="${sp.inscribed}" stroke-width="1.1" stroke-dasharray="4 2.5" />
+ <line x1="${150 - sp.waistW - 2}" y1="${waistBandY - 4}" x2="${150 + sp.waistW + 2}" y2="${waistBandY - 4}" stroke="rgba(22,14,8,0.45)" stroke-width="1.2" />
+ <!-- Lower bevel rim lip -->
+ <path d="M${150 - sp.lipW} ${sp.botY} Q150 ${sp.botY + 5} ${150 + sp.lipW} ${sp.botY}" fill="none" stroke="${g[2]}" stroke-width="1.3" opacity="0.58" />
+ </g>`;
+ }
+
  function applyBellVisual() {
  const prof = getActiveBellProfile();
  const stops = document.querySelectorAll('#bronzeGrad stop');
@@ -221,6 +355,119 @@ import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlo
  if (desc) desc.textContent = `${prof.name} — ${prof.desc} (synced to Chapel, Labyrinth & Stations)`;
  const ringBtn = document.getElementById('ringBellBtn');
  if (ringBtn) ringBtn.textContent = `🔔 Ring ${prof.name}`;
+
+ const svg = document.getElementById('belfryBellSvg');
+ if (!svg) return;
+ const existingBg = document.getElementById('belfryIllumBg');
+ const existingBell = document.getElementById('belfryIllumBell');
+ if (!isIlluminated()) {
+ if (existingBg) existingBg.remove();
+ if (existingBell) existingBell.remove();
+ return;
+ }
+
+ const g = Array.isArray(prof.grad) && prof.grad.length === 5
+ ? prof.grad
+ : ['#5a4326', '#b88c4a', '#e3be76', '#876332', '#47331c'];
+
+ const bgMarkup = `
+ <defs>
+ <pattern id="bfStonePat" patternUnits="userSpaceOnUse" width="120" height="120">
+ <image href="./assets/illuminated/stone-wall.webp" x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid slice" />
+ </pattern>
+ <pattern id="bfOakPat" patternUnits="userSpaceOnUse" width="120" height="60">
+ <image href="./assets/illuminated/aged-oak.webp" x="0" y="0" width="120" height="60" preserveAspectRatio="xMidYMid slice" />
+ </pattern>
+ <pattern id="bfMetalPat" patternUnits="userSpaceOnUse" width="90" height="90">
+ <image href="./assets/illuminated/forged-metal.webp" x="0" y="0" width="90" height="90" preserveAspectRatio="xMidYMid slice" />
+ </pattern>
+ <linearGradient id="bfBellCyl" x1="0" y1="0" x2="1" y2="0">
+ <stop offset="0%" stop-color="${g[0]}" />
+ <stop offset="28%" stop-color="${g[1]}" />
+ <stop offset="48%" stop-color="${g[2]}" />
+ <stop offset="76%" stop-color="${g[3]}" />
+ <stop offset="100%" stop-color="${g[4]}" />
+ </linearGradient>
+ <linearGradient id="bfBrassYoke" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#e8c878" />
+ <stop offset="55%" stop-color="#9e7430" />
+ <stop offset="100%" stop-color="#4e3614" />
+ </linearGradient>
+ <radialGradient id="bfBowlInside" cx="50%" cy="40%" r="60%">
+ <stop offset="0%" stop-color="#2b1b0e" />
+ <stop offset="75%" stop-color="#6b441f" />
+ <stop offset="100%" stop-color="#c99546" />
+ </radialGradient>
+ <linearGradient id="bfGlassBlue" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0%" stop-color="#8ec5ff" />
+ <stop offset="52%" stop-color="#2456a4" />
+ <stop offset="100%" stop-color="#102246" />
+ </linearGradient>
+ <linearGradient id="bfGlassAmber" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0%" stop-color="#fff0a6" />
+ <stop offset="50%" stop-color="#e09a26" />
+ <stop offset="100%" stop-color="#6e3e0c" />
+ </linearGradient>
+ <linearGradient id="bfGlassRuby" x1="0" y1="0" x2="1" y2="1">
+ <stop offset="0%" stop-color="#ff9a8a" />
+ <stop offset="52%" stop-color="#b8242e" />
+ <stop offset="100%" stop-color="#4c0c14" />
+ </linearGradient>
+ <radialGradient id="bfChamberVig" cx="50%" cy="44%" r="64%">
+ <stop offset="28%" stop-color="rgba(224,168,72,0.10)" />
+ <stop offset="72%" stop-color="rgba(12,10,14,0.44)" />
+ <stop offset="100%" stop-color="rgba(6,5,8,0.86)" />
+ </radialGradient>
+ <mask id="bfArchCut">
+ <rect x="14" y="14" width="272" height="192" rx="14" fill="#fff" />
+ <path d="M44 202 L44 106 Q44 30 150 26 Q256 30 256 106 L256 202 Z" fill="#000" />
+ </mask>
+ </defs>
+ <!-- Deep recessed stone belfry chamber background -->
+ <rect x="14" y="14" width="272" height="192" rx="14" fill="#110e12" />
+ <path d="M44 202 L44 106 Q44 30 150 26 Q256 30 256 106 L256 202 Z" fill="url(#bfStonePat)" />
+ <path d="M44 202 L44 106 Q44 30 150 26 Q256 30 256 106 L256 202 Z" fill="rgba(8,7,10,0.62)" />
+ <path d="M44 202 L44 106 Q44 30 150 26 Q256 30 256 106 L256 202 Z" fill="url(#bfChamberVig)" />
+ <!-- Outer masonry wall spandrels & carved bevel arch reveal -->
+ <rect x="14" y="14" width="272" height="192" rx="14" fill="url(#bfStonePat)" mask="url(#bfArchCut)" />
+ <rect x="14" y="14" width="272" height="192" rx="14" fill="rgba(12,10,12,0.52)" mask="url(#bfArchCut)" />
+ <path d="M44 202 L44 106 Q44 30 150 26 Q256 30 256 106 L256 202" fill="none" stroke="rgba(16,13,12,0.92)" stroke-width="10" />
+ <path d="M44 202 L44 106 Q44 30 150 26 Q256 30 256 106 L256 202" fill="none" stroke="rgba(220,178,96,0.28)" stroke-width="1.3" />
+ <rect x="14" y="14" width="272" height="192" rx="14" fill="none" stroke="#2c2522" stroke-width="3" />
+ <!-- Heavy chamfered aged-oak mounting beam with iron brackets & bolt heads (hidden for Scriptorium Bowl) -->
+ ${prof.id !== 'scriptorium' ? `
+ <g>
+ <rect x="44" y="52" width="212" height="16" rx="2" fill="rgba(0,0,0,0.45)" />
+ <rect x="44" y="48" width="212" height="15" rx="2" fill="url(#bfOakPat)" stroke="#140d08" stroke-width="1.6" />
+ <line x1="46" y1="49" x2="254" y2="49" stroke="rgba(232,198,136,0.26)" stroke-width="0.9" />
+ <!-- Forged-iron mounting bracket plates & bolts -->
+ <rect x="44" y="46" width="16" height="19" rx="1" fill="url(#bfMetalPat)" stroke="#0d0a09" stroke-width="1" />
+ <rect x="240" y="46" width="16" height="19" rx="1" fill="url(#bfMetalPat)" stroke="#0d0a09" stroke-width="1" />
+ <circle cx="52" cy="51.5" r="1.5" fill="#9a8258" /><circle cx="52" cy="59.5" r="1.5" fill="#9a8258" />
+ <circle cx="248" cy="51.5" r="1.5" fill="#9a8258" /><circle cx="248" cy="59.5" r="1.5" fill="#9a8258" />
+ </g>` : ''}`;
+
+ let bgG = existingBg;
+ if (!bgG) {
+ bgG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+ bgG.setAttribute('id', 'belfryIllumBg');
+ bgG.setAttribute('pointer-events', 'none');
+ const wave1 = document.getElementById('bellWave1');
+ if (wave1) svg.insertBefore(bgG, wave1);
+ else svg.insertBefore(bgG, svg.firstChild);
+ }
+ bgG.innerHTML = bgMarkup;
+
+ const pivot = document.getElementById('bellPivotGroup');
+ if (pivot) {
+ let bellG = existingBell;
+ if (!bellG) {
+ bellG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+ bellG.setAttribute('id', 'belfryIllumBell');
+ pivot.appendChild(bellG);
+ }
+ bellG.innerHTML = buildIlluminatedBellSvg(prof);
+ }
  }
  function renderBellSelector() {
  const sel = document.getElementById('belfryBellSelector');
@@ -525,6 +772,7 @@ import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlo
  }
  initBelfryGames();
  onEnter.belfry = () => { renderHours(); updateVigilUI(); renderVigilLog(); renderBellSelector(); };
+ onVisualModeChange(() => applyBellVisual());
  renderVigilLog();
  updateVigilUI();
  }

@@ -193,28 +193,38 @@ const ILLUM_ROSARY_DEFS = `
     <stop offset="100%" stop-color="#c88a24" />
   </radialGradient>
   <linearGradient id="celticBrassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-    <stop offset="0%" stop-color="#e8cb80" />
-    <stop offset="48%" stop-color="#b88a3e" />
-    <stop offset="100%" stop-color="#6e4d1e" />
+    <stop offset="0%" stop-color="#f0d58a" />
+    <stop offset="48%" stop-color="#b48336" />
+    <stop offset="100%" stop-color="#5c3e16" />
   </linearGradient>
+  <filter id="hammeredMetal" x="-15%" y="-15%" width="130%" height="130%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="noise" />
+    <feDiffuseLighting in="noise" lighting-color="#ffe7b0" surfaceScale="1.2" result="light">
+      <feDistantLight azimuth="42" elevation="58" />
+    </feDiffuseLighting>
+    <feComposite in="light" in2="SourceGraphic" operator="in" result="lit" />
+    <feBlend in="SourceGraphic" in2="lit" mode="soft-light" />
+  </filter>
 `;
 
 function buildCelticCrossSvg(cx, topY, scale = 1, active = false, illum = false) {
   const fill = active ? (illum ? 'url(#beadActive)' : '#ffe58a') : (illum ? 'url(#celticBrassGrad)' : '#c99b4d');
   const stroke = active ? '#fff6d6' : '#231a12';
-  const glow = active ? ' filter="url(#rosaryGlow)"' : '';
+  const crossFilter = active ? ' filter="url(#rosaryGlow)"' : (illum ? ' filter="url(#hammeredMetal)"' : '');
   const interlace = illum
-    ? `<circle cx="0" cy="18" r="9.4" fill="none" stroke="rgba(35,26,18,0.52)" stroke-width="0.9" stroke-dasharray="2.4,1.6" />
-       <path d="M 0 3.5 V 11 M 0 24.5 V 42 M -11.5 17.5 H -5.5 M 5.5 17.5 H 11.5" stroke="rgba(35,26,18,0.48)" stroke-width="1" stroke-linecap="round" />
-       <path d="M -2.2 31 Q 0 28.5 2.2 31 Q 0 33.5 -2.2 31 Z" fill="rgba(255,242,202,0.34)" stroke="rgba(35,26,18,0.45)" stroke-width="0.6" />`
+    ? `<circle cx="0" cy="18" r="10.2" fill="none" stroke="rgba(18,12,8,0.58)" stroke-width="1.2" />
+       <circle cx="0" cy="18" r="9.1" fill="none" stroke="rgba(255,236,184,0.38)" stroke-width="0.7" stroke-dasharray="2.2,1.6" />
+       <path d="M 0 3.2 V 11 M 0 24.5 V 42.5 M -11.8 17.5 H -5.5 M 5.5 17.5 H 11.8" stroke="rgba(28,19,11,0.52)" stroke-width="1.05" stroke-linecap="round" />
+       <path d="M -2.2 31 Q 0 28.2 2.2 31 Q 0 33.8 -2.2 31 Z" fill="rgba(255,242,202,0.38)" stroke="rgba(28,19,11,0.48)" stroke-width="0.65" />`
     : '';
-  return `<g transform="translate(${cx}, ${topY}) scale(${scale})"${glow}>
+  return `<g transform="translate(${cx}, ${topY}) scale(${scale})"${crossFilter}>
     <circle cx="0" cy="18" r="11.5" fill="none" stroke="${fill}" stroke-width="3.6" />
     <circle cx="0" cy="18" r="11.5" fill="none" stroke="${stroke}" stroke-width="0.9" />
     <rect x="-4" y="0" width="8" height="46" rx="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2" />
     <rect x="-15" y="13.5" width="30" height="8" rx="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.2" />
     ${interlace}
     <circle cx="0" cy="17.5" r="3.2" fill="${active ? '#fff9e0' : '#8f6928'}" />
+    ${illum ? '<circle cx="-0.9" cy="16.6" r="1.0" fill="rgba(255,248,220,0.65)" />' : ''}
   </g>`;
 }
 

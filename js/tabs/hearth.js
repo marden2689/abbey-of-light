@@ -4,6 +4,7 @@ import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeySha
 import { showToast, unlockRefreshCallbacks, getUnlockMetrics, HEARTH_AIR_CATALOG, isHearthAirUnlocked } from '../core/unlocks.js';
 import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HEARTH_PRESETS } from '../data/airs-data.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
+import { getStoneTexture, getOakTexture, clearTextureCache } from '../core/textures.js';
 
  /* ============================================================
  * 10. TAB 8 — THE HEARTH (CLÀRSACH, AIRS, REACTIVE FIRE & PROPS)
@@ -883,77 +884,9 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  window.matchMedia &&
  window.matchMedia('(prefers-reduced-motion: reduce)').matches
  );
- function ensureStoneCache(w, h) {
- const iw = Math.max(1, Math.round(w));
- const ih = Math.max(1, Math.round(h));
- if (stoneCache && stoneCacheW === iw && stoneCacheH === ih) return stoneCache;
- if (typeof document === 'undefined' || !document.createElement) return null;
- const off = document.createElement('canvas');
- off.width = iw;
- off.height = ih;
- const og = off.getContext('2d');
- if (!og) return null;
-
- // Base dark mortar bed
- const mg = og.createLinearGradient(0, 0, 0, ih);
- mg.addColorStop(0, '#141118');
- mg.addColorStop(0.55, '#191418');
- mg.addColorStop(1, '#100c0d');
- og.fillStyle = mg;
- og.fillRect(0, 0, iw, ih);
-
- // Layered beveled hand-hewn stone courses
- const rows = 8;
- const rowH = ih / rows;
- for (let r = 0; r < rows; r++) {
- const cols = (r % 2 === 0) ? 7 : 8;
- const offset = (r % 2 === 0) ? 0 : -(iw / cols) * 0.45;
- const colW = iw / cols;
- for (let c = 0; c <= cols; c++) {
- const seed = Math.sin((r + 1) * 127.1 + (c + 1) * 311.7) * 43758.5453;
- const frac = seed - Math.floor(seed);
- const bx = offset + c * colW + 1.5;
- const by = r * rowH + 1.5;
- const bw = colW - 3;
- const bh = rowH - 3;
- const shade = Math.round(28 + frac * 18);
- const warm = Math.round(24 + frac * 14);
- const bg = og.createLinearGradient(bx, by, bx, by + bh);
- bg.addColorStop(0, `rgb(${shade + 6}, ${warm + 4}, ${shade + 8})`);
- bg.addColorStop(1, `rgb(${shade - 6}, ${warm - 5}, ${shade - 4})`);
- og.fillStyle = bg;
- og.beginPath();
- og.roundRect(bx, by, bw, bh, 2.5);
- og.fill();
- // Subtle upper bevel highlight & lower shadow seam
- og.strokeStyle = 'rgba(232, 206, 158, 0.08)';
- og.lineWidth = 1;
- og.beginPath();
- og.moveTo(bx + 2, by + 1);
- og.lineTo(bx + bw - 2, by + 1);
- og.stroke();
- og.strokeStyle = 'rgba(0, 0, 0, 0.42)';
- og.beginPath();
- og.moveTo(bx + 2, by + bh - 0.5);
- og.lineTo(bx + bw - 2, by + bh - 0.5);
- og.stroke();
- }
- }
-
- // Fine chisel & mineral grain speckles
- for (let i = 0; i < 420; i++) {
- const sx = (Math.sin(i * 91.7) * 0.5 + 0.5) * iw;
- const sy = (Math.cos(i * 47.3) * 0.5 + 0.5) * ih;
- og.fillStyle = (i % 2 === 0) ? 'rgba(255, 232, 192, 0.035)' : 'rgba(0, 0, 0, 0.09)';
- og.fillRect(sx, sy, 1.5, 1.5);
- }
-
- stoneCache = off;
- stoneCacheW = iw;
- stoneCacheH = ih;
- return off;
- }
+ const ensureStoneCache = (w, h) => getStoneTexture(w, h, { seed: 407 });
  onVisualModeChange(() => {
+ clearTextureCache();
  stoneCacheW = 0;
  if (panel.classList.contains('active')) drawHearth(performance.now());
  });
@@ -991,6 +924,8 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  ctx.fillRect(0, 0, w, h);
  }
 
+ // Only draw Classic Mode uniform mortar grid when not using Illuminated irregular stone
+ if (!illum) {
  ctx.strokeStyle = 'rgba(8, 6, 12, 0.52)';
  ctx.lineWidth = 1.4;
  for (let row = 0; row < 7; row++) {
@@ -1000,6 +935,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  for (let col = 0; col < 7; col++) {
  const x = off + (col / 6) * w;
  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h / 7); ctx.stroke();
+ }
  }
  }
 
@@ -1323,17 +1259,48 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  ctx.globalAlpha = 1;
  ctx.restore();
 
- // Illuminated Mode: dynamic flickering firelight bounce & floating dust motes
+ // Illuminated Mode: soot throat, oak mantel grain, contact shadows, rim light & dust motes
  if (illum) {
  ctx.save();
+
+ // Subtle soot darkening rising inside firebox arch & chimney throat
+ const soot = ctx.createRadialGradient(w * 0.50, h * 0.44, w * 0.03, w * 0.50, h * 0.42, w * 0.24);
+ soot.addColorStop(0, 'rgba(6, 4, 4, 0.44)');
+ soot.addColorStop(0.55, 'rgba(10, 7, 6, 0.18)');
+ soot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+ ctx.fillStyle = soot;
+ ctx.fillRect(w * 0.26, h * 0.16, w * 0.48, h * 0.46);
+
+ // Aged oak timber texture overlay across mantel beam
+ const oak = getOakTexture(256, 32, { seed: 919 });
+ if (oak) {
+ ctx.globalAlpha = 0.42;
+ ctx.drawImage(oak, w * 0.22, h * 0.315, w * 0.56, Math.max(8, h * 0.045));
+ ctx.globalAlpha = 1;
+ }
+
+ // Grounded contact shadows beneath harp, kettle & mug
+ ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+ ctx.beginPath(); ctx.ellipse(hx, hy + 2, w * 0.055, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(kx, ky + 1, w * 0.05, 4, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(mx, my + 2, 12, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+
+ // Additive flickering firelight bounce & asymmetric directional rim glow
  ctx.globalCompositeOperation = 'lighter';
- const bounce = ctx.createRadialGradient(w * 0.50, h * 0.66, w * 0.04, w * 0.50, h * 0.62, w * 0.56);
- const warmAlpha = Math.min(0.28, 0.09 + pulse * 0.16);
+ const bounce = ctx.createRadialGradient(w * 0.50, h * 0.66, w * 0.04, w * 0.50, h * 0.62, w * 0.58);
+ const warmAlpha = Math.min(0.32, 0.10 + pulse * 0.18);
  bounce.addColorStop(0, `rgba(255, 168, 72, ${warmAlpha.toFixed(3)})`);
- bounce.addColorStop(0.5, `rgba(208, 102, 36, ${(warmAlpha * 0.45).toFixed(3)})`);
+ bounce.addColorStop(0.48, `rgba(208, 102, 36, ${(warmAlpha * 0.48).toFixed(3)})`);
  bounce.addColorStop(1, 'rgba(0, 0, 0, 0)');
  ctx.fillStyle = bounce;
  ctx.fillRect(0, 0, w, h);
+
+ // Warm rim sheen hitting hearthside harp, kettle, and mug facing the flame
+ const rimA = Math.min(0.45, 0.14 + pulse * 0.24);
+ ctx.fillStyle = `rgba(255, 198, 108, ${rimA.toFixed(3)})`;
+ ctx.beginPath(); ctx.ellipse(hx + w * 0.036, hy - h * 0.14, 4, h * 0.11, -0.08, 0, Math.PI * 2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(kx - w * 0.032, ky - h * 0.045, 3.5, h * 0.04, 0.12, 0, Math.PI * 2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(mx - 8, my - 9, 2.2, 7.5, 0, 0, Math.PI * 2); ctx.fill();
 
  // Soft floating dust motes (calm stillness under prefers-reduced-motion)
  const reduced = prefersReducedMotion();

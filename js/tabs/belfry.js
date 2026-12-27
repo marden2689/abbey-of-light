@@ -1,6 +1,6 @@
 import { onEnter } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
-import { playChime, BELL_PROFILES, BELL_ORDER, getActiveBellProfile, synthesizeBell, setWakeLock, AbbeyShared } from '../core/audio.js';
+import { playChime, BELL_PROFILES, BELL_ORDER, getActiveBellProfile, synthesizeBell, playBronzeBell, setWakeLock, AbbeyShared } from '../core/audio.js';
 import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlocks.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
@@ -55,7 +55,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
  let bellSwingTimer = null;
  function triggerBell(strength = 1.0) {
- playBronzeBell(strength);
+ try { playBronzeBell(strength); } catch (e) {}
  const pivot = document.getElementById('bellPivotGroup');
  const waves = ['bellWave1', 'bellWave2', 'bellWave3'].map(id => document.getElementById(id));
  const isBowl = isIlluminated() && getActiveBellProfile().id === 'scriptorium';
@@ -148,22 +148,24 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  });
  });
 
+ let vigilEndMs = 0;
  document.getElementById('vigilStartBtn').addEventListener('click', () => {
  if (vigilRunning) { stopVigilLoop(); updateVigilUI(); return; }
  if (vigilRemSec <= 0) { vigilRemSec = vigilTotalSec; halfwayRung = false; }
  const freshStart = vigilRemSec === vigilTotalSec;
  vigilRunning = true;
- if (freshStart) triggerBell(0.9);
+ vigilEndMs = Date.now() + vigilRemSec * 1000;
  updateVigilUI();
+ if (freshStart) triggerBell(0.9);
  vigilIntervalId = setInterval(() => {
- vigilRemSec = Math.max(0, vigilRemSec - 1);
- if (document.getElementById('vigilIntervalToggle').checked && !halfwayRung && vigilRemSec === Math.floor(vigilTotalSec / 2) && vigilRemSec > 0) {
+ vigilRemSec = Math.max(0, Math.round((vigilEndMs - Date.now()) / 1000));
+ if (document.getElementById('vigilIntervalToggle').checked && !halfwayRung && vigilRemSec <= Math.floor(vigilTotalSec / 2) && vigilRemSec > 0) {
  halfwayRung = true;
  triggerBell(0.45);
  }
  updateVigilUI();
  if (vigilRemSec <= 0) completeVigil();
- }, 1000);
+ }, 500);
  });
 
  document.getElementById('vigilResetBtn').addEventListener('click', () => {

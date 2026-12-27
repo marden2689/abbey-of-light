@@ -209,7 +209,7 @@ export function setChimesEnabled(v) { chimesEnabled = Boolean(v); }
  } catch (e) {}
  }
 
- function playBronzeBell(strength = 1.0) {
+ export function playBronzeBell(strength = 1.0) {
  synthesizeBell(getActiveBellProfile(), strength);
  }
 

@@ -1143,5 +1143,20 @@
   }
 }
 
+/* Remove harsh white rectangular tap/focus box around the stone well */
+[data-visual="illuminated"] #cloisterBasinHit,
+[data-visual="illuminated"] #cloisterBasinHit:focus {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-visual="illuminated"] #cloisterBasinHit:focus-visible {
+  outline: none !important;
+  stroke: rgba(244, 214, 134, 0.55);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+
 
 

@@ -42,12 +42,20 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  }
  }
 
- // 1. South entrance straight inward to Ring 5
- addPt(0.475, S + PAD, 1);
- addRadial(0.475, ringRadius(5), S + PAD, 5, 10);
+ // 1. South entrance slightly right of centerline, entering cleanly into Ring 5
+ const ENT_START = S - 0.01; // ~89.4° (slightly right of vertical 6 o'clock)
+ const ENT_END = S; // 90.0° (centered between SW 4->3/2->1 and SE 5->6/3->4/1->2)
+ addPt(0.475, ENT_START, 1);
+ {
+ const rFrom = 0.475, rTo = ringRadius(5), steps = 10;
+ for (let i = 1; i <= steps; i++) {
+ const t = i / steps;
+ addPt(rFrom + (rTo - rFrom) * t, ENT_START + (ENT_END - ENT_START) * t, 5);
+ }
+ }
 
  // 2. Outer SW Quadrant (Rings 5 -> 4 -> 3 -> 2 -> 1)
- addArc(5, S + PAD, W - PAD);
+ addArc(5, ENT_END, W - PAD);
  addRadial(ringRadius(5), ringRadius(4), W - PAD, 4);
  addArc(4, W - PAD, S + PAD);
  addRadial(ringRadius(4), ringRadius(3), S + PAD, 3);

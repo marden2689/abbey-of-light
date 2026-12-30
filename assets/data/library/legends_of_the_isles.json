@@ -1,0 +1,199 @@
+{
+  "id": "legends_of_the_isles",
+  "title": "Legends of the Isles",
+  "subtitle": "Twelve quiet monastic tales from Ireland, Scotland, Wales, and Northumbria.",
+  "entries": [
+    {
+      "id": "brigid-expanding-cloak",
+      "title": "St. Brigid's Expanding Cloak",
+      "saints": "St. Brigid of Kildare",
+      "saintRefId": "brigid-of-kildare",
+      "region": "Kildare, Ireland",
+      "feast": "Feb 1",
+      "feastMonth": 2,
+      "feastDay": 1,
+      "narrative": [
+        "When Brigid wished to build a monastery and house of hospitality in the green plain of Kildare, she went to the local king of Leinster to ask for land. The king, reluctant to part with his fertile pasture, scoffed at her request. Smiling gently, Brigid asked only for as much ground as her woven cloak could cover.",
+        "Amused by the modesty of her plea, the king agreed at once. Brigid thanked him, untied her woollen mantle, and laid it softly upon the grass. Then she asked four of her sisters to take hold of its four corners and walk calmly outward—north, south, east, and west.",
+        "To the king's astonishment, the fabric began to stretch effortlessly across meadow, grove, and spring, growing wide enough to shelter a great abbey, a farm, and grazing pasture for the poor. Seeing the hand of God at work, the king knelt in wonder, granted the land freely, and later helped support Brigid's thriving community."
+      ],
+      "historyNote": "First preserved in later medieval Irish folklore and hagiography, this tale captures the real sixth-century prestige of Kildare, a double monastery that grew into one of Ireland's most generous centers of learning and hospitality."
+    },
+    {
+      "id": "patrick-deers-cry",
+      "title": "St. Patrick and the Deer's Cry (Fáed Fíada)",
+      "saints": "St. Patrick",
+      "saintRefId": "patrick",
+      "region": "Tara, County Meath, Ireland",
+      "feast": "March 17",
+      "feastMonth": 3,
+      "feastDay": 17,
+      "narrative": [
+        "After kindling the Easter Paschal fire on the Hill of Slane in sight of the High King's fortress at Tara, Patrick was summoned to answer for lighting a flame before the royal hearth. Knowing that armed guards lay waiting along the road in the dusk, Patrick walked peacefully forward with his companions chanting a hymn of protection.",
+        "As they passed through the shadowy woodland ambush, the soldiers waiting with drawn spears saw no bishop and no singing monks. Instead, they beheld only a gentle doe followed by twenty fawns trotting swiftly through the twilight grass toward the hill.",
+        "Thus the ancient hymn of trust—calling upon Christ before, behind, beneath, and above—received its Gaelic name, Fáed Fíada, 'The Deer's Cry,' and is cherished to this day as St. Patrick's Breastplate."
+      ],
+      "historyNote": "While the miracle of the deer belongs to the eighth-century Lives of Patrick, the Old Irish lorica associated with it is a genuine early medieval devotional masterwork still prayed throughout the Christian world."
+    },
+    {
+      "id": "kevin-and-the-blackbird",
+      "title": "St. Kevin and the Blackbird",
+      "saints": "St. Kevin of Glendalough",
+      "saintRefId": null,
+      "region": "Glendalough, County Wicklow, Ireland",
+      "feast": "June 3",
+      "feastMonth": 6,
+      "feastDay": 3,
+      "narrative": [
+        "In the quiet valley of the two lakes at Glendalough, Kevin used to kneel in his cramped stone cell during Lent, stretching one open hand out through the narrow window toward the forested hillside as he prayed the Psalms.",
+        "One spring morning, a passing blackbird mistook his still, weathered palm for a forked branch. She gathered twigs and moss, wove a neat nest across his fingers, and laid her speckled eggs inside.",
+        "When Kevin realized what had happened, he refused to disturb the mother bird or chill her fragile brood. Keeping his arm extended without complaint through wind and rain, he waited patiently until the eggs hatched, the fledglings grew feathers, and the nestlings took flight above the dark lake."
+      ],
+      "historyNote": "Recorded by Gerald of Wales in the twelfth century and immortalized in modern verse by Seamus Heaney, the story reflects authentic Celtic reverence for small creatures and patient stillness."
+    },
+    {
+      "id": "ciaran-stag-psalter",
+      "title": "St. Ciarán's Stag and the Open Psalter",
+      "saints": "St. Ciarán of Saighir",
+      "saintRefId": "ciaran-of-saighir",
+      "region": "Saighir (Slieve Bloom), Ireland",
+      "feast": "March 5",
+      "feastMonth": 3,
+      "feastDay": 5,
+      "narrative": [
+        "Before human disciples gathered around Ciarán in the forest of Saighir, his earliest choir was made of wild creatures drawn by his gentleness. A great forest stag came often to listen while the hermit chanted the daily Hours beside the spring.",
+        "Whenever Ciarán sat to read, the stag knelt calmly beside him and offered its wide, branching antlers as a living lectern. There the monk would rest his heavy vellum Psalter open to the morning canticle, turning the leaves softly while birds sang overhead.",
+        "Even when brothers arrived and built wooden cells around the glade, the stag returned seasonally to visit the quiet meadow, a living sign that peace between humanity and the earth belongs to the Kingdom of God."
+      ],
+      "historyNote": "Similar antler-lectern tales appear across several early Irish Lives, echoing the desert tradition that holiness restores harmony with wild creation."
+    },
+    {
+      "id": "brendan-jasconius",
+      "title": "St. Brendan and the Great Whale Jasconius",
+      "saints": "St. Brendan of Clonfert (The Navigator)",
+      "saintRefId": "brendan-of-clonfert",
+      "region": "North Atlantic / Clonfert, Ireland",
+      "feast": "May 16",
+      "feastMonth": 5,
+      "feastDay": 16,
+      "narrative": [
+        "Sailing the grey northern sea in an ox-hide currach during Holy Week, Brendan and his brothers sighted a bare, dark island rising gently from the swells. Exhausted from rowing, they pulled ashore to kindle a small fire and celebrate the Easter Vigil beneath the stars.",
+        "As the monks began chanting the Alleluia and their kettle grew warm, the island trembled and started to move across the water. Frightened, the brothers scrambled back into their boat—yet Brendan remained calm, blessing the sea as the great beast slipped smoothly beneath the waves.",
+        "It was not an island at all, but Jasconius, the mightiest whale of the ocean, who had held himself utterly still so the weary pilgrims might keep Easter. Every year thereafter, the story says, Jasconius returned to carry Brendan's Easter altar upon his back."
+      ],
+      "historyNote": "Composed around the ninth century, the Navigatio Sancti Brendani blends vivid monastic liturgy with real memories of Irish monks voyaging in hide boats to the Hebrides, Orkney, Faroe Islands, and Iceland."
+    },
+    {
+      "id": "columba-white-horse-ness",
+      "title": "St. Columba, the White Horse & the River Ness",
+      "saints": "St. Columba of Iona (Colmcille)",
+      "saintRefId": "columba-of-iona",
+      "region": "Iona & Loch Ness, Scotland",
+      "feast": "June 9",
+      "feastMonth": 6,
+      "feastDay": 9,
+      "narrative": [
+        "Two gentle stories from Adomnán's Life of Columba reveal the breadth of the abbot's heart. Once, while travelling through the Highlands near the River Ness, Columba saw a fierce water-beast surge toward a swimming monk. Raising his hand, he made the sign of the cross and calmly commanded the creature to turn back and leave the man unharmed; the beast sank back into the deep, and the terrified crowd praised God.",
+        "Years later, on the very day before his death on Iona, the aging abbot rested along the island lane when the monastery's old white packhorse—which carried milk pails daily to the kitchen—walked slowly up to him. Laying its head against Columba's chest, the horse wept quietly, as if knowing its friend would soon depart.",
+        "When an attendant tried to shoo the animal away, Columba forbade him: 'Leave him alone; he loves me, and God has revealed to him that his master is leaving.' Gently blessing the horse, the abbot walked back to his cell to copy his final verse of the Psalms."
+      ],
+      "historyNote": "Both accounts appear in Adomnán's Vita Columbae (c. 697 AD), written barely a century after Columba's death—making the River Ness passage the earliest surviving written mention of a creature in Loch Ness."
+    },
+    {
+      "id": "cuthbert-sea-otters",
+      "title": "St. Cuthbert and the Sea Otters",
+      "saints": "St. Cuthbert",
+      "saintRefId": "cuthbert",
+      "region": "Coldingham / Lindisfarne, Northumbria",
+      "feast": "March 20",
+      "feastMonth": 3,
+      "feastDay": 20,
+      "narrative": [
+        "While visiting the seaside monastery of Coldingham, Cuthbert slipped quietly down to the rocky shore each night to pray in the freezing surf until the tide reached his chin, singing the Psalms alongside the crash of the North Sea.",
+        "One moonlit night, a curious monk crept down the cliff path to see where the saint went. Watching from the shadows, he saw Cuthbert wade stiffly back onto the shingle at dawn and kneel in thanksgiving. Immediately, two small otters emerged from the foaming water.",
+        "Bowing low beside the shivering saint, the otters warmed his numbed feet with their breath and gently dried them with their thick fur. When Cuthbert rose and blessed them with his hand, they slipped joyfully back into the waves before morning."
+      ],
+      "historyNote": "First told by St. Bede the Venerable in his prose Life of St. Cuthbert (c. 721 AD), this beloved Northumbrian account became one of the defining emblems of Celtic-Anglo-Saxon friendship with the coastal world."
+    },
+    {
+      "id": "hilda-stone-serpents",
+      "title": "St. Hilda and the Stone Serpents of Whitby",
+      "saints": "St. Hilda of Whitby",
+      "saintRefId": "hilda-of-whitby",
+      "region": "Whitby, North Yorkshire, England",
+      "feast": "Nov 17",
+      "feastMonth": 11,
+      "feastDay": 17,
+      "narrative": [
+        "When Abbess Hilda founded her great double monastery high on the windswept cliffs of Streoneshalh (Whitby), the headland was said to be overrun with coiled vipers hiding among the coastal grass.",
+        "Seeking safety for the monks, sisters, and pilgrims who walked the clifftop paths, Hilda knelt upon the headland and prayed for God's protection over the abbey. In the legend, every serpent coiled tightly into stone and tumbled down the cliff edge into the shale below.",
+        "Ever since, storm-tossed beaches beneath Whitby Abbey have yielded smooth spiral stones resembling curled snakes—remembered by generations of Northumbrian pilgrims as St. Hilda's stone serpents."
+      ],
+      "historyNote": "The 'stone serpents' found beneath Whitby's cliffs are Jurassic ammonite fossils. Local medieval lore wove this remarkable geology into the enduring memory of St. Hilda, one of England's wisest abbesses."
+    },
+    {
+      "id": "aidan-silver-dish",
+      "title": "St. Aidan and the King's Silver Dish",
+      "saints": "St. Aidan of Lindisfarne",
+      "saintRefId": "aidan",
+      "region": "Lindisfarne & Bamburgh, Northumbria",
+      "feast": "Aug 31",
+      "feastMonth": 8,
+      "feastDay": 31,
+      "narrative": [
+        "One Easter Sunday at the royal fortress of Bamburgh, King Oswald sat at dinner beside Bishop Aidan of Lindisfarne. A large silver platter heaped with rich delicacies had just been set before them, and Aidan lifted his hand to ask a blessing over the feast.",
+        "At that moment, the king's almoner hurried in to report that a crowd of hungry beggars waited outside the gates hoping for a share of royal charity. Without a second's hesitation, King Oswald commanded that the entire meal be carried outside—and that the precious silver dish itself be broken into pieces and divided among the poor.",
+        "Deeply moved, Aidan took the king's generous right hand and prayed aloud: 'May this hand never decay!' When the king fell in battle years later, tradition recorded that his hand remained incorrupt, a lasting testimony to joyful mercy."
+      ],
+      "historyNote": "Recorded directly by St. Bede in his Ecclesiastical History of the English People (731 AD), the friendship between the Irish bishop Aidan and the English king Oswald shaped Northumbria's golden age."
+    },
+    {
+      "id": "kentigern-robin",
+      "title": "St. Kentigern (Mungo) and the Robin",
+      "saints": "St. Kentigern (Mungo)",
+      "saintRefId": "kentigern-mungo",
+      "region": "Culross / Glasgow, Scotland",
+      "feast": "Jan 13",
+      "feastMonth": 1,
+      "feastDay": 13,
+      "narrative": [
+        "As a boy studying at the monastery of St. Serf in Culross, young Kentigern—affectionately called Mungo, 'my dear one'—watched his teacher delight in a tame robin that hopped cheerfully around the schoolroom.",
+        "One afternoon, jealous classmates roughly startled and killed the little bird, planning to lay the blame upon Kentigern. Heartsick when he found the motionless robin, the boy quietly lifted it in his cupped hands and offered a simple prayer to the Giver of all life.",
+        "To the amazement of the watching boys, the robin fluttered its wings, opened its eyes, and flew singing straight back to St. Serf's shoulder. That small bird still sits atop the heraldic shield of Glasgow beside the bell, tree, and fish."
+      ],
+      "historyNote": "Preserved in Jocelyn of Furness's twelfth-century Life of Kentigern, this beloved legend anchors Glasgow's historic civic crest ('Here is the bird that never flew...')."
+    },
+    {
+      "id": "melangell-and-the-hare",
+      "title": "St. Melangell and the Hare",
+      "saints": "St. Melangell",
+      "saintRefId": null,
+      "region": "Pennant Melangell, Wales",
+      "feast": "May 27",
+      "feastMonth": 5,
+      "feastDay": 27,
+      "narrative": [
+        "Seeking a life of prayer hidden among the green valleys of Powys, an Irish princess named Melangell settled inside a dense grove of brambles where she lived quietly in solitude for fifteen years.",
+        "One autumn morning, Prince Brochwel of Powys rode through the valley hunting with his hounds. Terrified and exhausted, a trembling hare burst straight through the thorns and curled safely beneath the folds of Melangell's woollen skirt. When the barking dogs reached the edge of the clearing, they halted abruptly and whimpered, unable to cross toward the serene woman.",
+        "Struck by the stillness of the scene, the prince called off the hunt and gifted the entire valley to Melangell as a perpetual sanctuary where neither hare nor human fugitive could be harmed. To this day, Pennant Melangell remains a quiet pilgrimage shrine of mercy."
+      ],
+      "historyNote": "The twelfth-century Romanesque shrine of St. Melangell still stands in northern Wales, making her one of Britain's oldest patron saints of wildlife and sanctuary."
+    },
+    {
+      "id": "david-llanddewi-brefi",
+      "title": "St. David and the Rising Ground of Llanddewi Brefi",
+      "saints": "St. David of Wales",
+      "saintRefId": "david-of-wales",
+      "region": "Llanddewi Brefi, Wales",
+      "feast": "March 1",
+      "feastMonth": 3,
+      "feastDay": 1,
+      "narrative": [
+        "When bishops and teachers from across Wales gathered at Llanddewi Brefi to calm heated disputes over false teaching, the crowd swelled so large across the open valley that even the strongest preachers could barely be heard by those standing along the back slopes.",
+        "At last, David—who had preferred quiet prayer in his coastal valley—stepped gently forward to speak of Christ's grace and humility. As he began preaching, a white dove alighted softly upon his shoulder, and the very turf beneath his feet began to rise like a gentle green hillock.",
+        "Lifted above the multitude without pride or shouting, David's clear voice carried effortlessly to the furthest edge of the valley, restoring peace and unity to the assembly."
+      ],
+      "historyNote": "Recorded by Rhygyfarch in his eleventh-century Life of St. David, this image gave rise to St. David's traditional emblem—the white dove on his shoulder—and echoes his enduring counsel: 'Be joyful, keep the faith, and do the little things.'"
+    }
+  ]
+}

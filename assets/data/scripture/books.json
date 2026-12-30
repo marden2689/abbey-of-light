@@ -1,0 +1,54 @@
+{
+  "translation": "Catholic Public Domain Version (CPDV)",
+  "source": "Public Domain — SacredBible.org / CPDV-JSON (Psalms normalized to Hebrew / Roman Lectionary 1–150)",
+  "books": [
+    {
+      "id": "psalms",
+      "title": "Psalms",
+      "group": "psalms",
+      "chapterCount": 150,
+      "verseCount": 2535,
+      "file": "./assets/data/scripture/psalms.json"
+    },
+    {
+      "id": "matthew",
+      "title": "Gospel of Matthew",
+      "group": "gospels",
+      "chapterCount": 28,
+      "verseCount": 1070,
+      "file": "./assets/data/scripture/matthew.json"
+    },
+    {
+      "id": "mark",
+      "title": "Gospel of Mark",
+      "group": "gospels",
+      "chapterCount": 16,
+      "verseCount": 677,
+      "file": "./assets/data/scripture/mark.json"
+    },
+    {
+      "id": "luke",
+      "title": "Gospel of Luke",
+      "group": "gospels",
+      "chapterCount": 24,
+      "verseCount": 1151,
+      "file": "./assets/data/scripture/luke.json"
+    },
+    {
+      "id": "john",
+      "title": "Gospel of John",
+      "group": "gospels",
+      "chapterCount": 21,
+      "verseCount": 880,
+      "file": "./assets/data/scripture/john.json"
+    },
+    {
+      "id": "acts",
+      "title": "Acts of the Apostles",
+      "group": "acts",
+      "chapterCount": 28,
+      "verseCount": 1004,
+      "file": "./assets/data/scripture/acts.json"
+    }
+  ]
+}

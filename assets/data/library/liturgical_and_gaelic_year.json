@@ -1,0 +1,135 @@
+{
+  "id": "liturgical_and_gaelic_year",
+  "title": "The Sacred Year",
+  "subtitle": "The Christian Liturgical Calendar, the Four Gaelic Festivals, and how early Insular Christians baptized time.",
+  "liturgicalSeasons": [
+    {
+      "id": "advent",
+      "name": "Advent",
+      "color": "Purple (Violet)",
+      "colorHex": "#6a2e63",
+      "timing": "Four Sundays before Christmas",
+      "note": "A season of watchful waiting and quiet hope, preparing the heart for both the birth of Christ at Bethlehem and His return in glory."
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas (Christmastide)",
+      "color": "White / Gold",
+      "colorHex": "#e0a826",
+      "timing": "Dec 25 through Epiphany / Baptism of the Lord",
+      "note": "Celebrates the Incarnation—the Light born into winter darkness—extending through twelve joyful days to the manifestation of Christ to the nations."
+    },
+    {
+      "id": "ordinary",
+      "name": "Ordinary Time",
+      "color": "Green",
+      "colorHex": "#2e8b67",
+      "timing": "Between Epiphany and Lent, and after Pentecost to Advent",
+      "note": "Called 'ordinary' from the Latin ordo ('ordered' or numbered). It forms the steady, green backbone of the year devoted to daily discipleship and growth."
+    },
+    {
+      "id": "lent",
+      "name": "Lent",
+      "color": "Purple (Violet)",
+      "colorHex": "#6a2e63",
+      "timing": "Ash Wednesday through Holy Thursday (40 days)",
+      "note": "A desert pilgrimage of prayer, fasting, and almsgiving echoing Christ's forty days in the wilderness, clearing away distractions to return to God."
+    },
+    {
+      "id": "triduum",
+      "name": "Sacred Paschal Triduum",
+      "color": "White / Red",
+      "colorHex": "#c43e22",
+      "timing": "Evening of Holy Thursday through Easter Sunday Vespers",
+      "note": "The single three-day liturgical summit of the year: the Last Supper, the Passion and Cross on Good Friday, the silent tomb, and the Easter Vigil fire."
+    },
+    {
+      "id": "easter",
+      "name": "Eastertide",
+      "color": "White / Gold",
+      "colorHex": "#e0a826",
+      "timing": "50 days from Easter Sunday to Pentecost",
+      "note": "A radiant week of weeks singing Alleluia for the Resurrection, anchored by the Paschal candle and the promise of new creation."
+    },
+    {
+      "id": "pentecost",
+      "name": "Pentecost",
+      "color": "Red",
+      "colorHex": "#c43e22",
+      "timing": "50th day after Easter",
+      "note": "Marks the outpouring of the Holy Spirit upon the Apostles—the fiery wind that sends the Church outward to speak the Gospel in every tongue."
+    }
+  ],
+  "liturgicalColors": [
+    { "name": "White / Gold", "hex": "#e0a826", "meaning": "Joy, purity, resurrection light, and triumph — worn for Christmas, Easter, feasts of the Lord, Mary, and non-martyr saints." },
+    { "name": "Purple (Violet)", "hex": "#6a2e63", "meaning": "Watchful preparation, penance, and quiet humility — worn in Advent, Lent, and Masses of remembrance." },
+    { "name": "Red", "hex": "#c43e22", "meaning": "The fire of the Holy Spirit and the sacrificial blood of love — worn on Palm Sunday, Good Friday, Pentecost, and feasts of martyrs." },
+    { "name": "Green", "hex": "#2e8b67", "meaning": "Hope, renewal, and steady everyday growth — worn throughout Ordinary Time." }
+  ],
+  "feastTypes": [
+    { "heading": "Fixed Feasts", "body": "Anchored to the same civil calendar date each year—such as Christmas (Dec 25), St. Brigid / Imbolc (Feb 1), St. Patrick (March 17), St. Columba (June 9), and All Saints (Nov 1)." },
+    { "heading": "Movable Feasts", "body": "Follow the lunar-solar reckoning of Easter (the first Sunday after the first full moon on or after the vernal equinox). Ash Wednesday, Palm Sunday, Ascension, Pentecost, and Corpus Christi all move with Easter each year." }
+  ],
+  "canonicalHours": [
+    { "name": "Matins / Office of Readings", "time": "Night / Pre-dawn", "note": "Long vigils of psalms and Scripture in the stillness before morning." },
+    { "name": "Lauds (Morning Prayer)", "time": "Dawn", "note": "Praise at sunrise, welcoming Christ the Rising Sun." },
+    { "name": "Terce / Sext / None", "time": "9 AM · Noon · 3 PM", "note": "Brief daytime pauses anchoring work in the third, sixth, and ninth hours." },
+    { "name": "Vespers (Evening Prayer)", "time": "Sunset", "note": "Lighting the lamps, thanksgiving for the day, and chanting the Magnificat." },
+    { "name": "Compline (Night Prayer)", "time": "Before sleep", "note": "Quiet examination of conscience, the Nunc Dimittis, and entrusting the night to God." }
+  ],
+  "gaelicFestivals": [
+    {
+      "id": "imbolc",
+      "name": "Imbolc",
+      "gaelicName": "Oimelc / Lá Fhéile Bríde",
+      "date": "Feb 1",
+      "christian": "Feast of St. Brigid & Candlemas (Feb 2)",
+      "body": "Midway between the winter solstice and the spring equinox, Imbolc ('in the belly' or 'ewe's milk') marks the first quiet quickening of spring and the return of the lengthening day. In Ireland it became inseparably joined to St. Brigid of Kildare and the Candlemas blessing of tapers, weaving rushes into Brigid's Crosses above hearth and doorway."
+    },
+    {
+      "id": "beltane",
+      "name": "Beltane",
+      "gaelicName": "Bealtaine",
+      "date": "May 1",
+      "christian": "Rogationtide & Month of Mary",
+      "body": "Opening the bright half of the year, Beltane celebrated the blessing of herds moving to summer pasture, hawthorn blossom, and hilltop fires kindled for protection. Christian communities in the Isles carried those prayers into May devotions and Rogationtide processions—asking God's blessing upon fields, cattle, and labor."
+    },
+    {
+      "id": "lughnasadh",
+      "name": "Lughnasadh",
+      "gaelicName": "Lùnastal",
+      "date": "Aug 1",
+      "christian": "Lammas ('Loaf-Mass')",
+      "body": "At the threshold of harvest, families climbed holy hills and gathered the first cut grain to bake fresh loaves of thanksgiving. In Anglo-Saxon and Insular churches, this became Lammas Day—literally 'Loaf-Mass'—when the first bread of the new wheat was brought to the altar as an offering of gratitude."
+    },
+    {
+      "id": "samhain",
+      "name": "Samhain",
+      "gaelicName": "Samhuinn",
+      "date": "Oct 31 – Nov 1",
+      "christian": "All Hallows' Triduum (All Saints & All Souls)",
+      "body": "Marking the close of the harvest and the beginning of the dark half of the year, Samhain was a thin threshold of remembrance and lantern-light. The Church gathered this solemn watch into All Hallows' Eve, All Saints' Day (Nov 1), and All Souls' Day (Nov 2)—honouring the communion of saints and praying for the faithful departed."
+    }
+  ],
+  "essay": {
+    "title": "Why the Gaelic Festivals Remained Vital to Early Christians in the British Isles",
+    "sections": [
+      {
+        "heading": "1. Agricultural & Pastoral Survival",
+        "body": "For monks and layfolk alike along the Atlantic edge, survival depended on reading the real turning of the seasons. Lambing, planting, driving cattle to summer grazing, cutting the first grain, and storing winter fuel all aligned with the four cross-quarter days—Imbolc, Beltane, Lughnasadh, and Samhain. Keeping these markers inside the abbey's rhythm meant prayers rose directly from the land's actual labor and fragility."
+      },
+      {
+        "heading": "2. Christian Inculturation ('Baptizing Time')",
+        "body": "When Pope Gregory the Great wrote to Abbot Mellitus in 601 AD, he famously counseled missionaries not to shatter every harmless ancestral custom, but to consecrate what was good in them to the worship of the true God. Rather than erasing the old Gaelic turning points, Insular Christianity 'baptized time'—replacing anxious appeasement of winter darkness with Candlemas tapers, Rogation blessings, Lammas loaves, and the joyful communion of All Saints."
+      },
+      {
+        "heading": "3. Creation as God's 'Second Book'",
+        "body": "Early Celtic theologians loved to speak of two books written by the same Author: the book of Sacred Scripture and the book of the living world. Watching the solstice sun pause over the sea or the hawthorn open in May was not superstition; it was reading the faithfulness of the Creator who promised seedtime and harvest would not cease. Prayer in the cell was always in conversation with wind, tide, and soil."
+      },
+      {
+        "heading": "4. Harmonizing Solar & Liturgical Time",
+        "body": "The medieval Computus—passionately debated between Iona, Lindisfarne, and Rome—existed precisely to weave heavenly geometry with human worship. By placing fixed Gaelic quarter days alongside the movable lunar arc of Easter, the monastery held both rhythms together: the steady wheel of the sun grounding the body, and the risen light of Easter lifting the soul toward eternity."
+      }
+    ]
+  }
+}

@@ -408,15 +408,7 @@
  </div>
  </header>
 
- <!-- LIVE PERSISTENT STATS -->
- <div class="stats-strip" role="group" aria-label="Sanctuary Progress Shortcuts">
- <button type="button" class="stat-chip" data-jump-tab="labyrinth" title="Jump to The Labyrinth">✦ Walks: <strong id="statWalks">0</strong></button>
- <button type="button" class="stat-chip" data-jump-tab="chapel" title="Jump to The Chapel">🕯 Candles: <strong id="statCandles">0</strong>/12</button>
- <button type="button" class="stat-chip" data-jump-tab="windows" title="Jump to Stained-Glass Windows">❖ Windows: <strong id="statWindows">0</strong>/36</button>
- <button type="button" class="stat-chip" data-jump-tab="scriptorium" title="Jump to The Scriptorium">✒ Plates: <strong id="statPlates">0</strong>/36</button>
- <button type="button" class="stat-chip" data-jump-tab="stations" title="Jump to Stations of the Cross">✠ Stations: <strong id="statStations">0</strong></button>
- <button type="button" class="stat-chip" data-jump-tab="belfry" title="Jump to The Belfry">🔔 Vigils: <strong id="statVigils">0</strong> (<span id="statSilenceMin">0</span>m)</button>
- </div>
+
 
  <!-- ============================================================ -->
  <!-- TAB 1: THE LABYRINTH -->
@@ -1503,7 +1495,14 @@
  </div>
  <div id="libraryCatPills" class="library-cat-pills" role="tablist" aria-label="Library Categories">
  <button type="button" class="pill-btn active" data-lib-cat="all">All</button>
+ <button type="button" class="pill-btn" data-lib-cat="scripture">Scripture</button>
  <button type="button" class="pill-btn" data-lib-cat="monasteries">Monasteries</button>
+ <button type="button" class="pill-btn" data-lib-cat="apostles">Apostles of Ireland</button>
+ <button type="button" class="pill-btn" data-lib-cat="saints">Saints of the Isles</button>
+ <button type="button" class="pill-btn" data-lib-cat="sacred-year">Sacred Year</button>
+ <button type="button" class="pill-btn" data-lib-cat="glossaries">Glossary &amp; Symbols</button>
+ <button type="button" class="pill-btn" data-lib-cat="legends">Legends</button>
+ <button type="button" class="pill-btn" data-lib-cat="sayings">Sayings</button>
  <button type="button" class="pill-btn" data-lib-cat="craft">Craft &amp; Hours</button>
  <button type="button" class="pill-btn" data-lib-cat="prayers">Prayers</button>
  </div>
@@ -1575,6 +1574,21 @@
  <span id="cellLedgerTotalBadge" style="font-size:0.7rem; color:var(--muted);">0 / 0 Unlocked</span>
  </div>
  <div id="cellUnlockLedgerGrid" class="ledger-grid"></div>
+ </div>
+ <div id="cellChronicleCard" class="cell-chronicle-card" role="region" aria-label="Abbey Chronicle Progress Summary">
+ <div class="ledger-header-row">
+ <span class="font-title" style="font-size:0.74rem; color:var(--gold-light); letter-spacing:0.08em;">✦ ABBEY CHRONICLE</span>
+ <span style="font-size:0.7rem; color:var(--muted);">Sanctuary Progress</span>
+ </div>
+ <div class="cell-chronicle-grid stats-strip" role="group" aria-label="Sanctuary Progress Shortcuts" data-chronicle-grid>
+ <button type="button" class="stat-chip" data-jump-tab="labyrinth" title="Jump to The Labyrinth">✦ Walks: <strong id="statWalks">0</strong></button>
+ <button type="button" class="stat-chip" data-jump-tab="chapel" title="Jump to The Chapel">🕯 Candles: <strong id="statCandles">0</strong>/12</button>
+ <button type="button" class="stat-chip" data-jump-tab="windows" title="Jump to Stained-Glass Windows">❖ Windows: <strong id="statWindows">0</strong>/36</button>
+ <button type="button" class="stat-chip" data-jump-tab="scriptorium" title="Jump to The Scriptorium">✒ Plates: <strong id="statPlates">0</strong>/36</button>
+ <button type="button" class="stat-chip" data-jump-tab="stations" title="Jump to Stations of the Cross">✠ Stations: <strong id="statStations">0</strong></button>
+ <button type="button" class="stat-chip" data-jump-tab="belfry" title="Jump to The Belfry">🔔 Vigils: <strong id="statVigils">0</strong> (<span id="statSilenceMin">0</span>m)</button>
+ <!-- Future milestone slots: Garden blooms, Lectio Divina entries, Hearth games, Loom works -->
+ </div>
  </div>
  </div>
  <div class="land-col-controls">

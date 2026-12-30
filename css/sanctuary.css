@@ -2028,3 +2028,279 @@
 .rosary-prayer-text {
   white-space: pre-line;
 }
+
+/* ============================================================
+ * WAVE 1: REUSABLE DROP-CAP HOOK (WAVE 4 READY)
+ * ============================================================ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.abbey-dropcap {
+  float: left;
+  font-family: var(--font-title);
+  font-size: 2.35em;
+  line-height: 0.86;
+  padding: 2px 7px 0 0;
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+.abbey-dropcap-p::after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* ============================================================
+ * WAVE 1: SCRIPTURE READER & SIX LIBRARY COLLECTIONS
+ * ============================================================ */
+.library-layout--full {
+  grid-template-columns: 1fr !important;
+}
+.library-layout--full .library-index-list {
+  display: none;
+}
+
+.lib-feast-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-family: var(--font-title);
+  letter-spacing: 0.04em;
+  color: #1c1306;
+  background: linear-gradient(135deg, #f7d682, #d4a133);
+  vertical-align: middle;
+}
+
+.lib-intro-callout {
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: rgba(224, 168, 38, 0.08);
+  border: 1px solid rgba(224, 168, 38, 0.28);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.lib-intro-callout p { margin: 6px 0 0; color: #e2d6c3; }
+.lib-gaelic { color: var(--muted); font-style: italic; font-size: 0.82rem; }
+.lib-meta-box,
+.lib-lore-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(14, 11, 22, 0.65);
+  border: 1px solid rgba(224, 168, 38, 0.2);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #ddd2be;
+}
+.lib-prayer-callout {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gold);
+  background: rgba(224, 168, 38, 0.06);
+  border-radius: 0 10px 10px 0;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #f0e6d2;
+}
+.lib-group-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.lib-index-note {
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: rgba(224, 168, 38, 0.06);
+  border: 1px solid rgba(224, 168, 38, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.78rem;
+}
+.lib-index-note small { color: var(--muted); }
+
+/* Scripture */
+.scr-wrap { display: flex; flex-direction: column; gap: 12px; }
+.scr-continue-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(224, 168, 38, 0.18), rgba(40, 30, 22, 0.65));
+  border: 1px solid rgba(224, 168, 38, 0.42);
+  color: var(--ivory);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.scr-continue-card:hover { border-color: var(--gold-light); transform: translateY(-1px); }
+.scr-continue-eyebrow { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--gold-light); display: block; }
+.scr-continue-ref { font-family: var(--font-title); font-size: 0.94rem; }
+.scr-continue-arrow { color: var(--gold-light); font-size: 1.1rem; }
+
+.scr-mode-bar, .scr-filter-row, .scr-nav-arrows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.scr-reader-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.scr-select {
+  background: rgba(16, 13, 24, 0.92);
+  color: var(--ivory);
+  border: 1px solid rgba(224, 168, 38, 0.32);
+  border-radius: 9px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+}
+.scr-ch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(224, 168, 38, 0.22);
+  padding-bottom: 8px;
+}
+.scr-ch-title-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+.scr-bm-star { font-size: 0.72rem; color: var(--muted); }
+.scr-bm-star.is-saved { color: var(--gold-light); }
+.scr-numbering-note { font-size: 0.72rem; color: var(--muted); font-style: italic; }
+
+.scr-verses { display: flex; flex-direction: column; gap: 4px; max-width: 68ch; }
+.scr-verse {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 8px;
+  align-items: start;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.18s ease;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: #ece1cd;
+}
+.scr-verse:hover { background: rgba(224, 168, 38, 0.08); }
+.scr-verse.is-bookmarked { background: rgba(224, 168, 38, 0.12); border-left: 2px solid var(--gold); }
+.scr-vnum { font-family: var(--font-ui); font-size: 0.72rem; color: var(--gold-light); opacity: 0.85; padding-top: 4px; text-align: right; }
+.scr-v-actions { display: flex; align-items: center; gap: 4px; opacity: 0.55; }
+.scr-verse:hover .scr-v-actions, .scr-verse.is-bookmarked .scr-v-actions { opacity: 1; }
+.scr-send-v { background: none; border: none; cursor: pointer; font-size: 0.82rem; padding: 2px; }
+@keyframes scrPulseGlow {
+  0% { background: rgba(247, 214, 130, 0.36); }
+  100% { background: rgba(224, 168, 38, 0.10); }
+}
+.scr-pulse { animation: scrPulseGlow 2.1s ease-out forwards; }
+
+.scr-search-panel { display: flex; flex-direction: column; gap: 10px; }
+.scr-search-row { display: flex; gap: 8px; }
+.scr-search-count { font-size: 0.78rem; color: var(--muted); }
+.scr-results-list, .scr-bm-list { display: flex; flex-direction: column; gap: 8px; }
+.scr-result-item, .scr-bm-jump {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(16, 13, 24, 0.72);
+  border: 1px solid rgba(224, 168, 38, 0.2);
+  color: var(--ivory);
+  cursor: pointer;
+}
+.scr-result-item strong, .scr-bm-jump strong { font-family: var(--font-title); font-size: 0.82rem; color: var(--gold-light); }
+.scr-result-item span, .scr-bm-jump span { font-family: var(--font-body); font-size: 0.88rem; color: #e2d6c3; line-height: 1.45; }
+.scr-bm-item { display: flex; align-items: stretch; gap: 6px; }
+.scr-bm-remove { flex-shrink: 0; align-self: center; }
+.scr-highlight { background: rgba(247, 214, 130, 0.32); color: #fff8e0; padding: 0 2px; border-radius: 3px; }
+.scr-translation-note { font-size: 0.72rem; color: var(--muted); font-style: italic; padding-top: 8px; border-top: 1px solid rgba(224, 168, 38, 0.14); }
+
+/* Sacred Year, Glossary & Sayings */
+.sy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.sy-card, .gl-item, .saying-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(14, 11, 22, 0.65);
+  border: 1px solid rgba(224, 168, 38, 0.18);
+}
+.sy-card-head, .saying-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.sy-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; display: inline-block; margin-right: 6px; }
+.sy-card small { color: var(--muted); display: block; margin-bottom: 4px; font-size: 0.74rem; }
+.sy-card p, .gl-item p { margin: 4px 0 0; font-size: 0.86rem; line-height: 1.5; color: #ddd2be; }
+.sy-hours-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.sy-hour-row { padding: 7px 10px; border-radius: 8px; background: rgba(14, 11, 22, 0.5); border-left: 2px solid var(--gold); }
+.sy-hour-row span { color: var(--gold-light); font-size: 0.74rem; margin-left: 6px; }
+.sy-hour-row p { margin: 2px 0 0; font-size: 0.84rem; color: #ddd2be; }
+.sy-essay-sec { margin-top: 10px; }
+.gl-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 10px 0 12px; }
+.gl-filter { max-width: 240px; }
+.gl-list, .sayings-list { display: flex; flex-direction: column; gap: 8px; }
+.gl-item strong { color: var(--gold-light); font-family: var(--font-title); font-size: 0.86rem; }
+
+.saying-daily-card {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(224, 168, 38, 0.14), rgba(22, 17, 32, 0.78));
+  border: 1px solid rgba(224, 168, 38, 0.36);
+}
+.saying-theme-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  color: var(--gold-light);
+  border: 1px solid rgba(224, 168, 38, 0.32);
+  background: rgba(224, 168, 38, 0.1);
+}
+.saying-daily-text, .saying-text {
+  margin: 8px 0 6px;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.58;
+  color: #f4ece0;
+  font-style: italic;
+}
+.saying-attr { font-family: var(--font-title); font-size: 0.8rem; color: var(--gold-light); margin-bottom: 4px; }
+.saying-refl { font-size: 0.84rem; color: #cfc3ae; margin: 4px 0 8px; line-height: 1.48; }
+

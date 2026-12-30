@@ -2,6 +2,9 @@ import { onEnter, switchTab } from '../core/nav.js';
 import { playChime } from '../core/audio.js';
 import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { LIBRARY_ITEMS } from '../data/library-data.js';
+import { createScriptureView } from './scripture.js';
+import { createCollectionsView, loadCollection } from './library-collections.js';
+import { renderDropCapParagraph } from '../core/dropcap.js';
 
 const CELL_KEY = 'abbey_cell_entries_v1';
 
@@ -55,13 +58,50 @@ export function initLibrary() {
   const indexEl = document.getElementById('libraryIndexList');
   const readerEl = document.getElementById('libraryReaderPane');
   const countBadge = document.getElementById('libraryCountBadge');
+  const layoutEl = panel.querySelector('.library-layout');
+  const searchWrap = panel.querySelector('.library-search-wrap');
 
   let activeCat = 'all';
   let activeSub = 'all';
   let query = '';
   let activeId = LIBRARY_ITEMS[0] ? LIBRARY_ITEMS[0].id : null;
+  let activeColId = null;
   let langMode = 'en'; // 'en' | 'la'
   let loricaMode = 'full'; // 'full' | 'short'
+
+  const scriptureView = createScriptureView();
+  const collectionsView = createCollectionsView({
+    onCrossRef: async (col, targetId) => {
+      if (col === 'apostles_of_ireland') {
+        activeCat = 'apostles';
+        activeColId = targetId;
+        catPills.forEach(b => b.classList.toggle('active', b.getAttribute('data-lib-cat') === 'apostles'));
+        render();
+      } else if (col === 'saints_lookup') {
+        try {
+          const ap = await loadCollection('apostles_of_ireland');
+          if ((ap.entries || []).some(e => e.id === targetId)) {
+            activeCat = 'apostles';
+            activeColId = targetId;
+            catPills.forEach(b => b.classList.toggle('active', b.getAttribute('data-lib-cat') === 'apostles'));
+            render();
+            return;
+          }
+          const sb = await loadCollection('saints_british_isles');
+          for (const g of (sb.collections || [])) {
+            if ((g.entries || []).some(e => e.id === targetId)) {
+              collectionsView.setSaintGroup(g.id);
+              activeCat = 'saints';
+              activeColId = targetId;
+              catPills.forEach(b => b.classList.toggle('active', b.getAttribute('data-lib-cat') === 'saints'));
+              render();
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+    }
+  });
 
   function getFiltered() {
     const q = query.trim().toLowerCase();
@@ -117,7 +157,7 @@ export function initLibrary() {
       bodyHtml = item.sections.map((sec, idx) => `
         <div class="lib-section">
           <h4>${escapeHtml(sec.heading)}</h4>
-          <p class="${idx === 0 ? 'lib-dropcap' : ''}">${escapeHtml(sec.body).replace(/\n/g, '<br>')}</p>
+          ${idx === 0 ? renderDropCapParagraph(sec.body) : `<p>${escapeHtml(sec.body).replace(/\n/g, '<br>')}</p>`}
         </div>
       `).join('');
     } else {
@@ -127,7 +167,7 @@ export function initLibrary() {
       } else if (item.hasExcerptToggle && loricaMode === 'short') {
         chosen = item.textEnShort || item.excerpt || item.textEn || '';
       }
-      bodyHtml = `<div class="lib-prayer-text lib-dropcap${item.textLa && langMode === 'la' ? ' is-latin' : ''}">${escapeHtml(chosen).replace(/\n/g, '<br>')}</div>`;
+      bodyHtml = renderDropCapParagraph(chosen, { tag: 'div', className: `lib-prayer-text${item.textLa && langMode === 'la' ? ' is-latin' : ''}` });
     }
 
     const nextDoorHtml = (item.nextDoor && item.nextDoor.length)
@@ -198,9 +238,44 @@ export function initLibrary() {
   }
 
   function render() {
+    const isScripture = activeCat === 'scripture';
+    const isColCat = ['apostles', 'saints', 'sacred-year', 'glossaries', 'legends', 'sayings'].includes(activeCat);
+    if (subPillsWrap) subPillsWrap.classList.toggle('hidden', activeCat !== 'prayers');
+    if (searchWrap) searchWrap.classList.toggle('hidden', isScripture || isColCat);
+    if (layoutEl) layoutEl.classList.toggle('library-layout--full', isScripture);
+
+    if (isScripture) {
+      if (countBadge) countBadge.textContent = '6 Books · CPDV';
+      if (indexEl) indexEl.innerHTML = '';
+      scriptureView.render(readerEl);
+      return;
+    }
+
+    if (isColCat) {
+      const setActive = (id) => { activeColId = id; render(); };
+      const labels = {
+        apostles: '12 Apostles',
+        saints: '5 Lineages',
+        'sacred-year': 'Sacred Year',
+        glossaries: '46 Entries',
+        legends: '12 Tales',
+        sayings: '24 Sayings'
+      };
+      if (countBadge) countBadge.textContent = labels[activeCat] || 'Folios';
+      const handleErr = () => {
+        if (readerEl) readerEl.innerHTML = `<div class="library-empty">Could not load this offline collection. Check your connection or cached files.</div>`;
+      };
+      if (activeCat === 'apostles') collectionsView.renderApostles(indexEl, readerEl, activeColId, setActive).catch(handleErr);
+      else if (activeCat === 'saints') collectionsView.renderSaints(indexEl, readerEl, activeColId, setActive).catch(handleErr);
+      else if (activeCat === 'sacred-year') collectionsView.renderSacredYear(indexEl, readerEl).catch(handleErr);
+      else if (activeCat === 'glossaries') collectionsView.renderGlossaries(indexEl, readerEl, render).catch(handleErr);
+      else if (activeCat === 'legends') collectionsView.renderLegends(indexEl, readerEl, activeColId, setActive).catch(handleErr);
+      else if (activeCat === 'sayings') collectionsView.renderSayings(indexEl, readerEl, render).catch(handleErr);
+      return;
+    }
+
     const list = getFiltered();
     if (countBadge) countBadge.textContent = `${list.length} ${list.length === 1 ? 'Folio' : 'Folios'}`;
-    if (subPillsWrap) subPillsWrap.classList.toggle('hidden', activeCat !== 'prayers');
     if (searchClear) searchClear.classList.toggle('hidden', !query);
 
     if (list.length > 0 && !list.some(x => x.id === activeId)) {
@@ -242,6 +317,7 @@ export function initLibrary() {
   catPills.forEach(btn => {
     btn.addEventListener('click', () => {
       activeCat = btn.getAttribute('data-lib-cat');
+      activeColId = null;
       catPills.forEach(b => b.classList.toggle('active', b === btn));
       render();
     });

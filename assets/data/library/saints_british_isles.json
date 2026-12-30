@@ -1,0 +1,491 @@
+{
+  "id": "saints_british_isles",
+  "title": "Saints of Ireland, Britain, Lindisfarne & Iona",
+  "subtitle": "Five regional monastic lineages spanning the Celtic, Anglo-Saxon, and Hebridean Isles.",
+  "collections": [
+    {
+      "id": "patrons-ireland",
+      "title": "Patrons of Ireland",
+      "description": "The three beloved patrons whose prayers shaped Irish Christianity.",
+      "entries": [
+        {
+          "id": "patrick",
+          "name": "St. Patrick",
+          "epithet": "Apostle of Ireland",
+          "feast": "March 17",
+          "feastMonth": 3,
+          "feastDay": 17,
+          "region": "Armagh & Down, Ireland",
+          "dates": "c. 385 – 461",
+          "bio": [
+            "Kidnapped from Roman Britain as a teenager and enslaved as a herdsman on the bleak slopes of Slemish, Patrick discovered a life of ceaseless prayer amid loneliness and cold. Years later he escaped home, trained for the priesthood, and heard in a dream 'the voice of the Irish' begging him to return and walk among them once more.",
+            "Returning as bishop, Patrick preached with fearless humility across the island, baptizing thousands, ordaining native clergy, and teaching kings and commoners alike to love Christ. His own Confessio reveals a man keenly aware of his weakness, yet utterly confident in the mercy of the Trinity who protected him at every turn."
+          ],
+          "prayer": "Christ be with us, Christ before us, Christ behind us, Christ in every heart that turns to You today. Amen."
+        },
+        {
+          "id": "brigid-of-kildare",
+          "name": "St. Brigid of Kildare",
+          "epithet": "Mary of the Gael",
+          "feast": "Feb 1",
+          "feastMonth": 2,
+          "feastDay": 1,
+          "region": "Kildare, Ireland",
+          "dates": "c. 451 – 525",
+          "bio": [
+            "Born near Dundalk and remembered from girlhood for reckless generosity toward the poor, Brigid founded the famous double monastery of Kildare—'Church of the Oak'—where women and men prayed under shared monastic hospitality. Her abbey became a famed school of illuminated manuscripts, metalcraft, and daily mercy.",
+            "Brigid's feast falls on Imbolc (Feb 1), marking the first lengthening of spring light. Tradition keeps her hearth-fire, woven rush crosses, and prayer that Christ Himself may preside at every table where strangers are welcomed."
+          ],
+          "prayer": "Gentle Brigid, friend of the poor and keeper of the hearth, pray that our homes may be lit with mercy and ready hospitality. Amen."
+        },
+        {
+          "id": "columba-of-iona-link",
+          "name": "St. Columba (Colmcille)",
+          "epithet": "Dove of the Church — Third Patron of Ireland",
+          "feast": "June 9",
+          "feastMonth": 6,
+          "feastDay": 9,
+          "region": "Derry, Durrow & Iona",
+          "dates": "521 – 597",
+          "crossRef": { "collection": "apostles_of_ireland", "id": "columba-of-iona", "label": "Open full folio in Twelve Apostles of Ireland" },
+          "bio": [
+            "Together with Patrick and Brigid, Colmcille stands as the third patron of Ireland and the vital bridge uniting Irish monasticism with Scotland and Northumbria. See his full biography in The Twelve Apostles of Ireland."
+          ],
+          "prayer": "Eternal God, make our hearts steadfast doves of peace in every shore to which You send us. Amen."
+        }
+      ]
+    },
+    {
+      "id": "england-wales",
+      "title": "Early Saints of England & Wales",
+      "description": "Martyrs, abbesses, scholars, and pastors of the early British and Anglo-Saxon Church.",
+      "entries": [
+        {
+          "id": "alban",
+          "name": "St. Alban",
+          "feast": "June 22",
+          "feastMonth": 6,
+          "feastDay": 22,
+          "region": "Verulamium (St Albans), England",
+          "dates": "c. 3rd–4th century",
+          "bio": [
+            "Britain's earliest recorded Christian martyr was a pagan citizen of Roman Verulamium who sheltered a fleeing priest during persecution. Deeply moved by his guest's quiet night-long prayers, Alban converted, exchanged cloaks with the priest so he might escape, and gave his own life calmly outside the town walls."
+          ],
+          "prayer": "Lord, grant us the quiet courage to shelter the vulnerable and stand faithfully for truth. Amen."
+        },
+        {
+          "id": "david-of-wales",
+          "name": "St. David of Wales",
+          "feast": "March 1",
+          "feastMonth": 3,
+          "feastDay": 1,
+          "region": "Menevia (St Davids), Wales",
+          "dates": "c. 500 – 589",
+          "bio": [
+            "Patron saint of Wales, David established a famously austere monastic community in the quiet western valley of Glyn Rhosyn, where monks plowed the soil without oxen, drank only water, and kept joyful silence. Before his death he left his beloved rule in one luminous sentence: 'Be joyful, keep the faith, and do the little things.'"
+          ],
+          "prayer": "Help us, Lord, to be joyful, to keep the faith, and to do the little things with steadfast love. Amen."
+        },
+        {
+          "id": "illtud",
+          "name": "St. Illtud",
+          "feast": "Nov 6",
+          "feastMonth": 11,
+          "feastDay": 6,
+          "region": "Llantwit Major, Wales",
+          "dates": "c. 475 – 535",
+          "bio": [
+            "Remembered as the father of Welsh monastic scholarship, Illtud founded Llanilltud Fawr—a vibrant coastal abbey that educated St. David, St. Samson of Dol, St. Gildas, and generations of Celtic missionaries."
+          ],
+          "prayer": "Teacher of wisdom, bless all places of humble study where faith and learning grow together. Amen."
+        },
+        {
+          "id": "gildas",
+          "name": "St. Gildas the Wise",
+          "feast": "Jan 29",
+          "feastMonth": 1,
+          "feastDay": 29,
+          "region": "Wales, Ireland & Brittany",
+          "dates": "c. 500 – 570",
+          "bio": [
+            "A sharp-eyed historian, monk, and reformer trained under St. Illtud, Gildas authored De Excidio et Conquestu Britanniae—our rarest contemporary glimpse into post-Roman Britain—and later guided monastic renewals in both Ireland and Brittany."
+          ],
+          "prayer": "God of truth, keep our conscience honest and our speech tempered with mercy. Amen."
+        },
+        {
+          "id": "augustine-canterbury",
+          "name": "St. Augustine of Canterbury",
+          "feast": "May 27",
+          "feastMonth": 5,
+          "feastDay": 27,
+          "region": "Canterbury, Kent, England",
+          "dates": "d. 604",
+          "bio": [
+            "Sent by Pope Gregory the Great in 597 with forty Benedictine monks, Augustine landed in Kent, entered Canterbury chanting litanies beneath a painted icon of Christ, and welcomed King Æthelberht into the faith—establishing England's oldest cathedral see."
+          ],
+          "prayer": "Lord of the harvest, send patient laborers who bear Your Gospel with gentleness and joy. Amen."
+        },
+        {
+          "id": "hilda-of-whitby",
+          "name": "St. Hilda of Whitby",
+          "feast": "Nov 17",
+          "feastMonth": 11,
+          "feastDay": 17,
+          "region": "Whitby, North Yorkshire, England",
+          "dates": "614 – 680",
+          "bio": [
+            "Noblewoman, counselor to kings, and beloved abbess of Whitby's cliffside double monastery, Hilda trained five future bishops and fostered the humble cowherd Cædmon, whose sacred hymns became the earliest surviving English Christian poetry. She hosted the pivotal Synod of Whitby in 664 with calm grace."
+          ],
+          "prayer": "Wise God, clothe us with Hilda's quiet strength so we may nurture hidden gifts in others. Amen."
+        },
+        {
+          "id": "bede",
+          "name": "St. Bede the Venerable",
+          "feast": "May 25",
+          "feastMonth": 5,
+          "feastDay": 25,
+          "region": "Monkwearmouth–Jarrow, Northumbria",
+          "dates": "673 – 735",
+          "bio": [
+            "Spending his entire life from age seven inside the twin Northumbrian abbeys of Wearmouth and Jarrow, Bede delighted 'always either to learn, to teach, or to write.' His Ecclesiastical History of the English People, biblical commentaries, and scientific works on the Computus earned him the title 'Father of English History.'"
+          ],
+          "prayer": "Lord, grant us Bede's quiet joy in learning, teaching, and writing for Your glory alone. Amen."
+        },
+        {
+          "id": "chad-of-mercia",
+          "name": "St. Chad of Mercia",
+          "feast": "March 2",
+          "feastMonth": 3,
+          "feastDay": 2,
+          "region": "Lastingham & Lichfield, England",
+          "dates": "d. 672",
+          "bio": [
+            "Trained on Lindisfarne by St. Aidan, Chad preferred walking barefoot across his diocese rather than riding a horse until Archbishop Theodore gently lifted him onto a mount for the sake of his health. He lived with radiant humility and prayed softly whenever thunder rolled, remembering the awesome mercy of God."
+          ],
+          "prayer": "Humble Savior, teach us to walk gently upon the earth in serene obedience to Your will. Amen."
+        },
+        {
+          "id": "winefride",
+          "name": "St. Winefride",
+          "feast": "Nov 3",
+          "feastMonth": 11,
+          "feastDay": 3,
+          "region": "Holywell, North Wales",
+          "dates": "7th century",
+          "bio": [
+            "A devout Welsh virgin martyred defending her vow of purity and miraculously restored to life in the tradition of St. Beuno, Winefride later served as abbess at Gwytherin. Her clear healing spring at Holywell has welcomed pilgrims continuously for over thirteen centuries."
+          ],
+          "prayer": "Lord of healing springs, keep our hearts pure and our bodies renewed by Your living water. Amen."
+        },
+        {
+          "id": "dunstan",
+          "name": "St. Dunstan",
+          "feast": "May 19",
+          "feastMonth": 5,
+          "feastDay": 19,
+          "region": "Glastonbury & Canterbury, England",
+          "dates": "909 – 988",
+          "bio": [
+            "A gifted goldsmith, calligrapher, musician, and builder who restored Glastonbury Abbey before becoming Archbishop of Canterbury, Dunstan united the beauty of sacred craft with tireless pastoral reform across tenth-century England."
+          ],
+          "prayer": "Creator of every beauty, consecrate our hands, music, and craft to Your quiet praise. Amen."
+        }
+      ]
+    },
+    {
+      "id": "scottish-saints",
+      "title": "Early Scottish Saints",
+      "description": "Missionaries, hermits, queens, and witnesses across the northern firths and islands.",
+      "entries": [
+        {
+          "id": "ninian",
+          "name": "St. Ninian of Whithorn",
+          "feast": "Sept 16",
+          "feastMonth": 9,
+          "feastDay": 16,
+          "region": "Whithorn, Galloway, Scotland",
+          "dates": "c. 360 – 432",
+          "bio": [
+            "More than a century before Columba sailed to Iona, the British bishop Ninian built his gleaming lime-washed stone church—Candida Casa, the 'White House'—along the Solway Firth, bringing the Gospel to the Southern Picts."
+          ],
+          "prayer": "God of dawn, let Your light shine out from humble stone houses across distant hills. Amen."
+        },
+        {
+          "id": "kentigern-mungo",
+          "name": "St. Kentigern (Mungo) of Glasgow",
+          "feast": "Jan 13",
+          "feastMonth": 1,
+          "feastDay": 13,
+          "region": "Culross & Glasgow, Scotland",
+          "dates": "c. 518 – 614",
+          "bio": [
+            "Beloved apostle of Strathclyde and founder of Glasgow's cathedral settlement, Kentigern was called Mungo—'dear one'—by his teacher St. Serf. His life blended Celtic simplicity with warm hospitality to travelers along the River Clyde."
+          ],
+          "prayer": "Dear Lord, keep us tender toward the weak and faithful in the city where You have placed us. Amen."
+        },
+        {
+          "id": "serf",
+          "name": "St. Serf",
+          "feast": "July 1",
+          "feastMonth": 7,
+          "feastDay": 1,
+          "region": "Culross, Fife, Scotland",
+          "dates": "6th century",
+          "bio": [
+            "Tutor of St. Kentigern and apostle of Fife and the Ochil hills, Serf kept a quiet monastic school at Culross where Scripture, humility, and affection for creation flourished together."
+          ],
+          "prayer": "Lord, bless every faithful elder who raises younger hearts in gentleness and truth. Amen."
+        },
+        {
+          "id": "fillan",
+          "name": "St. Fillan",
+          "feast": "Jan 9",
+          "feastMonth": 1,
+          "feastDay": 9,
+          "region": "Strathfillan & Pittenweem, Scotland",
+          "dates": "8th century",
+          "bio": [
+            "An Irish-born monk who crossed to Scotland to serve in remote Highland glens, Fillan was famously said to write Scripture in the dark by the soft glow radiating from his left hand—an image of the inward light of grace."
+          ],
+          "prayer": "Light of the world, illumine our quiet hours when the path ahead feels dark. Amen."
+        },
+        {
+          "id": "donnan",
+          "name": "St. Donnán of Eigg",
+          "feast": "April 17",
+          "feastMonth": 4,
+          "feastDay": 17,
+          "region": "Isle of Eigg, Inner Hebrides",
+          "dates": "d. 617",
+          "bio": [
+            "A friend of St. Columba who settled with fifty-two fellow monks on the small Hebridean island of Eigg, Donnán and his community died singing the Easter Liturgy in 617—leaving a luminous witness of peaceful courage."
+          ],
+          "prayer": "Risen Christ, keep us steadfast in Your peace in life and in the hour of our passing. Amen."
+        },
+        {
+          "id": "drostan",
+          "name": "St. Drostan",
+          "feast": "July 11",
+          "feastMonth": 7,
+          "feastDay": 11,
+          "region": "Deer Abbey, Aberdeenshire, Scotland",
+          "dates": "c. 6th–7th century",
+          "bio": [
+            "A companion of St. Columba remembered in the ancient Gaelic Book of Deer, Drostan served quietly in northeastern Scotland, where the abbey he founded preserved one of Scotland's oldest illuminated Gospel books."
+          ],
+          "prayer": "Lord, guard every humble community keeping the flame of prayer in quiet valleys. Amen."
+        },
+        {
+          "id": "margaret-scotland",
+          "name": "St. Margaret of Scotland",
+          "feast": "Nov 16",
+          "feastMonth": 11,
+          "feastDay": 16,
+          "region": "Dunfermline & Edinburgh, Scotland",
+          "dates": "c. 1045 – 1093",
+          "bio": [
+            "Queen of Scots, mother of eight, and patron of pilgrims crossing the Firth of Forth, Margaret washed the feet of the poor each morning before breakfast, loved illuminated Gospel books, and renewed monastic life at Dunfermline and Iona."
+          ],
+          "prayer": "Lord, teach us to serve Christ first in the hungry, the stranger, and our own household. Amen."
+        },
+        {
+          "id": "magnus-orkney",
+          "name": "St. Magnus of Orkney",
+          "feast": "April 16",
+          "feastMonth": 4,
+          "feastDay": 16,
+          "region": "Egilsay & Kirkwall, Orkney",
+          "dates": "c. 1080 – 1115",
+          "bio": [
+            "A gentle Norse earl who refused to fight against fellow Christians and embraced peacemaking even at the cost of his life on Egilsay, Magnus forgave his executioner before kneeling in prayer. The sandstone cathedral at Kirkwall still bears his name."
+          ],
+          "prayer": "Prince of Peace, make us instruments of forgiveness wherever rivalry threatens Your peace. Amen."
+        }
+      ]
+    },
+    {
+      "id": "lindisfarne-saints",
+      "title": "Lindisfarne Saints",
+      "description": "The tidal-island abbey of Holy Island that illuminated Northumbria and forged the Lindisfarne Gospels.",
+      "entries": [
+        {
+          "id": "aidan",
+          "name": "St. Aidan",
+          "feast": "Aug 31",
+          "feastMonth": 8,
+          "feastDay": 31,
+          "region": "Iona & Lindisfarne",
+          "dates": "d. 651",
+          "bio": [
+            "Sent from Iona in 635 at the invitation of King Oswald, Aidan founded the tidal monastery of Lindisfarne—choosing simplicity, walking on foot across the villages of Northumbria, redeeming captives, and winning hearts by gentleness rather than severity."
+          ],
+          "prayer": "Give us Aidan's gentle patience, Lord, that we may speak Your word first by kindness. Amen."
+        },
+        {
+          "id": "cuthbert",
+          "name": "St. Cuthbert",
+          "feast": "March 20",
+          "feastMonth": 3,
+          "feastDay": 20,
+          "region": "Melrose, Lindisfarne & Inner Farne",
+          "dates": "c. 634 – 687",
+          "bio": [
+            "Shepherd boy, tireless missionary pastor, prior and reluctant bishop of Lindisfarne, and hermit of windswept Inner Farne, Cuthbert became the most beloved saint of northern England. He cherished seabirds, otters, and poor villagers alike, leaving behind a radiant legacy of peace and prayer."
+          ],
+          "prayer": "God of sea and stone, teach us to love quiet solitude without losing warmth for Your people. Amen."
+        },
+        {
+          "id": "finan",
+          "name": "St. Finan",
+          "feast": "Feb 17",
+          "feastMonth": 2,
+          "feastDay": 17,
+          "region": "Lindisfarne",
+          "dates": "d. 661",
+          "bio": [
+            "Successor to St. Aidan as second bishop of Lindisfarne, Finan built the abbey's first timber church 'in the Irish manner' thatched with reeds from the shore, and baptized kings of Mercia and the East Saxons—extending the light of Holy Island deep into England."
+          ],
+          "prayer": "Lord, bless the humble timber walls of every community where Your name is faithfully praised. Amen."
+        },
+        {
+          "id": "colman-lindisfarne",
+          "name": "St. Colmán of Lindisfarne",
+          "feast": "Feb 18",
+          "feastMonth": 2,
+          "feastDay": 18,
+          "region": "Lindisfarne & Inishbofin",
+          "dates": "d. 676",
+          "bio": [
+            "Third bishop of Lindisfarne who faithfully defended Iona's Easter traditions at the Synod of Whitby (664) with such charity and integrity that even his opponents admired him. Accepting the decision gracefully, he withdrew with his monks to western Ireland to found Inishbofin and Mayo."
+          ],
+          "prayer": "God of unity, let disagreements never steal our charity toward those who also seek Your face. Amen."
+        },
+        {
+          "id": "eadfrith",
+          "name": "St. Eadfrith",
+          "feast": "June 4",
+          "feastMonth": 6,
+          "feastDay": 4,
+          "region": "Lindisfarne",
+          "dates": "d. 721",
+          "bio": [
+            "Bishop of Lindisfarne and master scribe-illuminator who personally penned and painted the incomparable Lindisfarne Gospels 'for God and St. Cuthbert'—blending Celtic spirals, Anglo-Saxon interlace, and glowing Mediterranean pigments into a lifelong act of worship."
+          ],
+          "prayer": "Master Illuminator, let our patient craft reflect the quiet beauty of Your living Word. Amen."
+        },
+        {
+          "id": "eata",
+          "name": "St. Eata",
+          "feast": "Oct 26",
+          "feastMonth": 10,
+          "feastDay": 26,
+          "region": "Melrose, Lindisfarne & Hexham",
+          "dates": "d. 686",
+          "bio": [
+            "One of the twelve English boys first trained by St. Aidan, Eata served as abbot of Melrose and later bishop of Lindisfarne and Hexham—a gentle peacemaker known to Bede as 'the meekest and simplest of men.'"
+          ],
+          "prayer": "Make us meek and steady shepherds, Lord, faithful through every changing tide. Amen."
+        },
+        {
+          "id": "boisil",
+          "name": "St. Boisil of Melrose",
+          "feast": "Feb 23",
+          "feastMonth": 2,
+          "feastDay": 23,
+          "region": "Old Melrose, Scottish Borders",
+          "dates": "d. 661",
+          "bio": [
+            "Prior of Melrose who warmly welcomed young Cuthbert at the abbey gate and became his cherished spiritual mentor. In his final week of life, Boisil spent seven quiet days reading St. John's Gospel aloud with Cuthbert so both might depart anchored in light."
+          ],
+          "prayer": "Lord, keep us rooted in Your Gospel so our last words may be peace and thanksgiving. Amen."
+        }
+      ]
+    },
+    {
+      "id": "iona-saints",
+      "title": "Iona Saints",
+      "description": "The Hebridean motherhouse where scribes, poets, and abbots kept watch along the Atlantic.",
+      "entries": [
+        {
+          "id": "columba-iona-crosslink",
+          "name": "St. Columba (Colmcille)",
+          "feast": "June 9",
+          "feastMonth": 6,
+          "feastDay": 9,
+          "region": "Iona Abbey, Inner Hebrides",
+          "dates": "521 – 597",
+          "crossRef": { "collection": "apostles_of_ireland", "id": "columba-of-iona", "label": "Open full folio in Twelve Apostles of Ireland" },
+          "bio": [
+            "Founder and first abbot of Iona (563 AD), poet, scribe, and peacemaker of the northern seas. Open his full biography inside The Twelve Apostles of Ireland."
+          ],
+          "prayer": "Eternal God, bless the island sanctuary You planted through Your servant Colmcille. Amen."
+        },
+        {
+          "id": "baithene",
+          "name": "St. Baíthéne",
+          "feast": "June 9",
+          "feastMonth": 6,
+          "feastDay": 9,
+          "region": "Iona & Tiree",
+          "dates": "c. 536 – 598",
+          "bio": [
+            "Columba's beloved cousin, steward, and chosen successor as second abbot of Iona. Famous for his cheerfulness and meticulous copying of manuscripts, he finished the very Psalter Columba laid down on the eve of his death."
+          ],
+          "prayer": "Lord, help us finish faithfully the gentle works left in our care by those who went before us. Amen."
+        },
+        {
+          "id": "adomnan",
+          "name": "St. Adomnán (Eunan)",
+          "feast": "Sept 23",
+          "feastMonth": 9,
+          "feastDay": 23,
+          "region": "Iona Abbey & Donegal",
+          "dates": "c. 628 – 704",
+          "bio": [
+            "Ninth abbot of Iona, scholar, and author of the treasured Life of St. Columba. Beyond the scriptorium, Adomnán championed the pioneering Cáin Adomnáin ('Law of the Innocents', 697)—one of Europe's earliest legal charters protecting women, children, and non-combatants in wartime."
+          ],
+          "prayer": "God of justice, strengthen our voices to defend the innocent and preserve peace. Amen."
+        },
+        {
+          "id": "odhran",
+          "name": "St. Odhrán (Oran)",
+          "feast": "Oct 27",
+          "feastMonth": 10,
+          "feastDay": 27,
+          "region": "Iona Abbey (Reilig Odhráin)",
+          "dates": "d. c. 563",
+          "bio": [
+            "One of Columba's earliest companions and the first monk buried on Iona. The oldest surviving chapel on the island, St. Oran's Chapel, stands beside the royal burial ground named in his honour—a quiet threshold of resurrection hope."
+          ],
+          "prayer": "Lord of the resurrection, let our resting places be seeds of quiet hope awaiting Your dawn. Amen."
+        },
+        {
+          "id": "fergna-brit",
+          "name": "St. Fergna Brit",
+          "feast": "March 2",
+          "feastMonth": 3,
+          "feastDay": 2,
+          "region": "Iona Abbey",
+          "dates": "d. 623",
+          "bio": [
+            "An English-born monk who crossed to Iona to become its fourth abbot, quietly living the unity of Celt and Saxon beneath the same monastic rule long before political borders settled."
+          ],
+          "prayer": "Bind our divided peoples together, Lord, as one household of prayer beneath Your mercy. Amen."
+        },
+        {
+          "id": "blathmac",
+          "name": "St. Blathmac",
+          "feast": "July 24",
+          "feastMonth": 7,
+          "feastDay": 24,
+          "region": "Iona Abbey",
+          "dates": "d. 825",
+          "bio": [
+            "An Irish abbot who sailed to Iona knowing Viking raiders had already struck the island twice. When Norse raiders burst into the chapel during Mass demanding St. Columba's jewelled shrine, Blathmac refused to betray the hiding place and gave his life quietly before the altar."
+          ],
+          "prayer": "Eternal Shepherd, grant us serene fidelity to keep what is sacred even in times of storm. Amen."
+        }
+      ]
+    }
+  ]
+}

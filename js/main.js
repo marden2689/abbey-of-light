@@ -15,6 +15,7 @@ import { initCell, initCellDesk } from './tabs/cell.js';
 import { initLibrary } from './tabs/library.js';
 import { initRosary } from './tabs/rosary.js';
 import { initLectioDivina } from './tabs/lectio-divina.js';
+import { initCoastalScenes } from './core/coastal-scenes.js';
 import { initVisualMode } from './core/visual-mode.js';
 
 function bootAbbey() {
@@ -160,6 +161,7 @@ function bootAbbey() {
  try { initLibrary(); } catch (err) { console.error('Library init error:', err); }
  try { initRosary(); } catch (err) { console.error('Rosary init error:', err); }
  try { initLectioDivina(); } catch (err) { console.error('Lectio Divina init error:', err); }
+ try { initCoastalScenes(); } catch (err) { console.error('Coastal Scenes init error:', err); }
  try { checkAllUnlocks(false); } catch (err) { console.error('Unlocks init error:', err); }
 
  const SEASON_META = {

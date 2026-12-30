@@ -360,6 +360,25 @@ export function initLibrary() {
     scriptureView.jumpTo(det.bookId, Number(det.chapter) || 1, Number(det.verse) || 1, readerEl);
   });
 
+  const shelfEl = document.getElementById('libraryBookshelf');
+  if (shelfEl) {
+    shelfEl.querySelectorAll('[data-shelf-book]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const bookId = btn.getAttribute('data-shelf-book');
+        window.dispatchEvent(new CustomEvent('abbey:open-scripture', {
+          detail: { bookId, chapter: bookId === 'psalms' ? 23 : 1, verse: 1 }
+        }));
+      });
+    });
+    shelfEl.querySelectorAll('[data-shelf-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.getAttribute('data-shelf-cat');
+        const target = panel.querySelector(`#libraryCatPills [data-lib-cat="${cat}"]`);
+        if (target) target.click();
+      });
+    });
+  }
+
   onEnter.library = () => {
     render();
   };

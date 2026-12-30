@@ -1,44 +1,56 @@
 export const ACTIVE_TAB_KEY = 'abbey_active_tab_v1';
 
+export const ICON_SPRITE = './assets/illuminated/icons/abbey-icons.svg';
+
+export function spriteIcon(symbolId, fallbackText = '') {
+  const classic = fallbackText ? `<span class="ico-classic" aria-hidden="true">${fallbackText}</span>` : '';
+  const illum = `<svg class="abbey-icon ico-illum" viewBox="0 0 24 24" aria-hidden="true"><use href="${ICON_SPRITE}#${symbolId}"></use></svg>`;
+  return `${classic}${illum}`;
+}
+
 export const WINGS = [
   {
     id: 'worship',
     label: 'Worship',
     icon: '✦',
+    svgIcon: 'icon-celtic-cross',
     rooms: [
-      { id: 'labyrinth', icon: '✦', label: 'Labyrinth', title: 'Chartres Prayer Labyrinth', desc: 'Walk the 11-circuit unicursal stone path inward and home.' },
-      { id: 'chapel', icon: '🕯', label: 'Chapel', title: 'The Chapel', desc: 'Kindle beeswax votive candles beneath the lit rose window.' },
-      { id: 'stations', icon: '✠', label: 'Stations', title: 'Stations of the Cross', desc: 'Fourteen quiet pauses along the Way of the Cross.' },
-      { id: 'rosary', icon: '📿', label: 'Rosary', title: 'The Rosary', desc: 'Pray the five-decade crown or single-decade Irish Penal Rosary.' }
+      { id: 'labyrinth', icon: '✦', svgIcon: 'icon-labyrinth', label: 'Labyrinth', title: 'Chartres Prayer Labyrinth', desc: 'Walk the 11-circuit unicursal stone path inward and home.' },
+      { id: 'chapel', icon: '🕯', svgIcon: 'icon-candle', label: 'Chapel', title: 'The Chapel', desc: 'Kindle beeswax votive candles beneath the lit rose window.' },
+      { id: 'stations', icon: '✠', svgIcon: 'icon-stations', label: 'Stations', title: 'Stations of the Cross', desc: 'Fourteen quiet pauses along the Way of the Cross.' },
+      { id: 'rosary', icon: '📿', svgIcon: 'icon-rosary', label: 'Rosary', title: 'The Rosary', desc: 'Pray the five-decade crown or single-decade Irish Penal Rosary.' }
     ]
   },
   {
     id: 'craft',
     label: 'Craft',
     icon: '✒',
+    svgIcon: 'icon-scriptorium',
     rooms: [
-      { id: 'scriptorium', icon: '✒', label: 'Scriptorium', title: 'The Scriptorium', desc: 'Illuminate 36 Insular plates with traditional mineral pigments.' },
-      { id: 'windows', icon: '❖', label: 'Windows', title: 'Stained-Glass Windows', desc: 'Restore 36 leaded cathedral panes by swapping and turning.' }
+      { id: 'scriptorium', icon: '✒', svgIcon: 'icon-scriptorium', label: 'Scriptorium', title: 'The Scriptorium', desc: 'Illuminate 36 Insular plates with traditional mineral pigments.' },
+      { id: 'windows', icon: '❖', svgIcon: 'icon-window', label: 'Windows', title: 'Stained-Glass Windows', desc: 'Restore 36 leaded cathedral panes by swapping and turning.' }
     ]
   },
   {
     id: 'grounds',
     label: 'Grounds',
     icon: '🌿',
+    svgIcon: 'icon-ivy',
     rooms: [
-      { id: 'cloister', icon: '🌿', label: 'Cloister', title: 'The Cloister', desc: 'Living courtyard rain, surf, well ripples, and coastal birds.' },
-      { id: 'belfry', icon: '🔔', label: 'Belfry', title: 'The Belfry', desc: 'Canonical Hours, bronze bells, chime games, and vigil timer.' },
-      { id: 'hearth', icon: '🔥', label: 'Hearth', title: 'The Hearth', desc: 'Warm stone fire, wind hush, and traditional Clàrsach airs.' },
-      { id: 'computus', icon: '☾', label: 'Computus', title: 'The Computus', desc: 'Lunar phases, Easter reckoning, and the eightfold Celtic wheel.' }
+      { id: 'cloister', icon: '🌿', svgIcon: 'icon-ivy', label: 'Cloister', title: 'The Cloister', desc: 'Living courtyard rain, surf, well ripples, and coastal birds.' },
+      { id: 'belfry', icon: '🔔', svgIcon: 'icon-bell', label: 'Belfry', title: 'The Belfry', desc: 'Canonical Hours, bronze bells, chime games, and vigil timer.' },
+      { id: 'hearth', icon: '🔥', svgIcon: 'icon-sunburst', label: 'Hearth', title: 'The Hearth', desc: 'Warm stone fire, wind hush, and traditional Clàrsach airs.' },
+      { id: 'computus', icon: '☾', svgIcon: 'icon-moon', label: 'Computus', title: 'The Computus', desc: 'Lunar phases, Easter reckoning, and the eightfold Celtic wheel.' }
     ]
   },
   {
     id: 'study',
     label: 'Study',
     icon: '📖',
+    svgIcon: 'icon-library',
     rooms: [
-      { id: 'library', icon: '📖', label: 'Library', title: 'The Library', desc: 'Monastic folios, craft references, prayers, and the Lorica.' },
-      { id: 'cell', icon: '📜', label: 'Cell', title: 'The Cell', desc: 'Vellum Writing Desk and unlockables ledger.' }
+      { id: 'library', icon: '📖', svgIcon: 'icon-library', label: 'Library', title: 'The Library', desc: 'Monastic folios, craft references, prayers, and the Lorica.' },
+      { id: 'cell', icon: '📜', svgIcon: 'icon-cell', label: 'Cell', title: 'The Cell', desc: 'Vellum Writing Desk and unlockables ledger.' }
     ]
   }
 ];
@@ -57,7 +69,7 @@ function renderSubNav(wingId, activeTab) {
   if (!strip) return;
   const wing = WINGS.find(w => w.id === wingId) || WINGS[0];
   strip.innerHTML = wing.rooms.map(r => (
-    `<button type="button" data-tab="${r.id}" class="tab-btn sub-pill-btn${r.id === activeTab ? ' active' : ''}">${r.icon} ${r.label}</button>`
+    `<button type="button" data-tab="${r.id}" class="tab-btn sub-pill-btn${r.id === activeTab ? ' active' : ''}">${spriteIcon(r.svgIcon, r.icon)} ${r.label}</button>`
   )).join('');
   strip.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -139,11 +151,11 @@ function renderDirectoryGrid() {
   if (!body) return;
   body.innerHTML = WINGS.map(w => `
     <div class="dir-wing-group">
-      <div class="dir-wing-head">${w.icon} ${w.label}</div>
+      <div class="dir-wing-head">${spriteIcon(w.svgIcon, w.icon)} ${w.label}</div>
       <div class="dir-room-grid">
         ${w.rooms.map(r => `
           <button type="button" class="dir-room-btn" data-dir-tab="${r.id}">
-            <span class="dir-room-icon" aria-hidden="true">${r.icon}</span>
+            <span class="dir-room-icon" aria-hidden="true">${spriteIcon(r.svgIcon, r.icon)}</span>
             <span class="dir-room-copy">
               <strong>${r.title}</strong>
               <small>${r.desc}</small>

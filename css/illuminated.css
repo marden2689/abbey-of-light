@@ -42,7 +42,7 @@
   background-image:
     radial-gradient(circle at 50% 42%, rgba(224, 152, 54, 0.14) 0%, rgba(20, 17, 16, 0.88) 54%, rgba(10, 8, 8, 0.98) 100%),
     linear-gradient(180deg, rgba(16, 13, 12, 0.72) 0%, rgba(20, 16, 14, 0.64) 55%, rgba(10, 8, 8, 0.86) 100%),
-    url("../assets/illuminated/stone-wall.webp");
+    url("../assets/illuminated/global/bg-stone-wall.webp");
   background-repeat: no-repeat, no-repeat, repeat;
   background-size: 100% 100%, 100% 100%, 360px 360px;
   isolation: isolate;
@@ -1178,6 +1178,196 @@
   border-color: rgba(230, 192, 104, 0.72);
   box-shadow: inset 0 0 10px rgba(224, 168, 38, 0.16), 0 0 10px rgba(224, 168, 38, 0.18);
 }
+
+/* ============================================================
+ * WAVE 4: GLOBAL SHELL ICONS, DROP CAPS, DOOR & BOOKSHELF
+ * All raster visuals strictly gated behind data-visual="illuminated".
+ * ============================================================ */
+
+/* 1. abbey-icons.svg sprite visibility & theming */
+.abbey-icon {
+  width: 1.08em;
+  height: 1.08em;
+  display: inline-block;
+  vertical-align: -0.18em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.ico-illum { display: none; }
+[data-visual="illuminated"] .ico-classic { display: none; }
+[data-visual="illuminated"] .ico-illum { display: inline-block; }
+
+[data-visual="illuminated"] .mute-corner-btn .abbey-icon {
+  width: 19px;
+  height: 19px;
+}
+
+[data-visual="illuminated"] .dir-room-icon .abbey-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--gold-light);
+}
+
+/* 2. Illuminated WebP Drop Caps (with serif fallback on missing asset) */
+.abbey-dropcap-img { display: none; }
+
+[data-visual="illuminated"] .abbey-dropcap-text {
+  display: none;
+}
+[data-visual="illuminated"] .abbey-dropcap-img {
+  display: inline-block;
+  float: left;
+  width: 3.1em;
+  height: 3.1em;
+  object-fit: contain;
+  margin: 0.08em 0.45em 0.06em 0;
+  border-radius: 6px;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.48));
+}
+[data-visual="illuminated"] .abbey-dropcap-p.has-dropcap-fallback .abbey-dropcap-text {
+  display: inline-block;
+}
+[data-visual="illuminated"] .abbey-dropcap-p.has-dropcap-fallback .abbey-dropcap-img {
+  display: none;
+}
+
+/* 3. Illuminated Door / Threshold WebP layers */
+.entry-illum-reveal-img,
+.entry-leaf-webp {
+  display: none;
+}
+
+[data-visual="illuminated"] .entry-illum-reveal-img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 1;
+}
+
+[data-visual="illuminated"] .entry-door-leaf {
+  overflow: hidden;
+}
+
+[data-visual="illuminated"] .entry-leaf-webp {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  pointer-events: none;
+}
+
+[data-visual="illuminated"] .entry-door-leaf .door-knocker-illum {
+  z-index: 2;
+}
+[data-visual="illuminated"] .entry-door-leaf .door-strap {
+  opacity: 0.22;
+  z-index: 1;
+}
+
+/* 4. Illuminated Library Bookshelf (3-shelf carved oak bookcase) */
+.lib-bookshelf-panel {
+  display: none;
+}
+
+[data-visual="illuminated"] .lib-bookshelf-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 14px;
+  border-radius: 14px;
+  background-color: #1a120d;
+  background-image:
+    linear-gradient(180deg, rgba(16, 10, 7, 0.78) 0%, rgba(18, 12, 8, 0.68) 50%, rgba(12, 8, 6, 0.86) 100%),
+    url("../assets/illuminated/library/library_bookcase.webp");
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(201, 160, 74, 0.42);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.72), 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+[data-visual="illuminated"] .lib-shelf-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+  gap: 8px;
+  padding: 20px 8px 10px;
+  border-bottom: 5px solid #2c1c12;
+  border-radius: 4px;
+  box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.52);
+}
+
+[data-visual="illuminated"] .lib-shelf-row::before {
+  content: attr(data-shelf-label);
+  position: absolute;
+  top: 2px;
+  left: 10px;
+  font-family: var(--font-title);
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(247, 214, 130, 0.82);
+}
+
+[data-visual="illuminated"] .lib-spine-btn {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 76px;
+  padding: 6px 4px;
+  border-radius: 5px 5px 2px 2px;
+  border: 1px solid rgba(201, 160, 74, 0.34);
+  background: #201510;
+  color: #fff3d6;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-visual="illuminated"] .lib-spine-btn:hover,
+[data-visual="illuminated"] .lib-spine-btn:focus-visible {
+  transform: translateY(-4px);
+  border-color: #f4d378;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), 0 0 12px rgba(224, 168, 38, 0.32);
+  outline: none;
+}
+
+[data-visual="illuminated"] .lib-spine-btn img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+[data-visual="illuminated"] .lib-spine-btn span {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
+  background: rgba(14, 9, 6, 0.55);
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
 
 
 

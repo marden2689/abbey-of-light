@@ -1,11 +1,11 @@
 /**
- * Reusable Drop-Cap Component Hook (Wave 4 Ready)
+ * Reusable Drop-Cap Component Hook (Wave 4 — Illuminated WebP Drop Caps)
  *
- * Extracts the first alphabetic letter A–Z (skipping leading punctuation or
- * quotation marks) and emits a styled typographic drop cap with
- * `data-dropcap-letter="X"` so Wave 4 can upgrade it to
- * `assets/illuminated/dropcaps/dropcap_${LETTER}.webp` in Illuminated Mode
- * from a single place. Screen-reader text remains intact.
+ * - Classic Mode: displays the crisp serif typographic drop cap (zero image layout).
+ * - Illuminated Mode: displays `assets/illuminated/dropcaps/dropcap_${LETTER}.webp`
+ *   floated inline, with automatic graceful fallback to the serif typographic letter
+ *   if any letter asset is missing or fails to load.
+ * - Screen-reader text remains intact via aria-hidden on decorative elements + .sr-only.
  */
 function esc(str) {
   return String(str || '')
@@ -40,10 +40,13 @@ export function renderDropCapParagraph(text, options = {}) {
     return `<${tag} class="abbey-dropcap-p${className}"${attrs}>${formatRest(raw)}</${tag}>`;
   }
 
-  // Decorative drop cap is aria-hidden while full reading order stays intact for assistive tech
+  const src = `./assets/illuminated/dropcaps/dropcap_${letter}.webp`;
+  const onErr = `this.style.display='none';if(this.parentNode)this.parentNode.classList.add('has-dropcap-fallback');`;
+
   return `<${tag} class="abbey-dropcap-p${className}" data-dropcap-host="true"${attrs}>` +
     (prefix ? `<span class="abbey-dropcap-prefix">${esc(prefix)}</span>` : '') +
-    `<span class="abbey-dropcap" data-dropcap-letter="${letter}" aria-hidden="true">${esc(displayLetter)}</span>` +
+    `<span class="abbey-dropcap abbey-dropcap-text" data-dropcap-letter="${letter}" aria-hidden="true">${esc(displayLetter)}</span>` +
+    `<img class="abbey-dropcap-img" src="${src}" data-dropcap-letter="${letter}" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="${onErr}" />` +
     `<span class="sr-only">${esc(displayLetter)}</span>` +
     `${formatRest(rest)}` +
     `</${tag}>`;

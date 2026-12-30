@@ -222,10 +222,12 @@
  <ellipse cx="171" cy="209" rx="1.1" ry="2.6" fill="#fff8e0" />
  </g>
  </svg>
+ <img class="entry-illum-reveal-img" src="./assets/illuminated/door/door-arch-chapel-reveal.webp" alt="" aria-hidden="true" decoding="async" />
  <div class="entry-chapel-glow"></div>
  </div>
  <div class="entry-doors-wrap">
  <div class="entry-door-leaf left">
+ <img class="entry-leaf-webp" src="./assets/illuminated/door/door-leaf-left-closed.webp" alt="" aria-hidden="true" decoding="async" />
  <div class="door-strap top"><span class="door-rivet r1"></span><span class="door-rivet r2"></span></div>
  <div class="door-strap bot"><span class="door-rivet r1"></span><span class="door-rivet r2"></span></div>
  <svg class="door-knocker" viewBox="0 0 28 34" aria-hidden="true">
@@ -267,6 +269,7 @@
  </svg>
  </div>
  <div class="entry-door-leaf right">
+ <img class="entry-leaf-webp" src="./assets/illuminated/door/door-leaf-right-closed.webp" alt="" aria-hidden="true" decoding="async" />
  <div class="door-strap top"><span class="door-rivet r1"></span><span class="door-rivet r2"></span></div>
  <div class="door-strap bot"><span class="door-rivet r1"></span><span class="door-rivet r2"></span></div>
  <svg class="door-knocker" viewBox="0 0 28 34" aria-hidden="true">
@@ -321,7 +324,8 @@
  <div class="light-shaft shaft-indigo"></div>
 
  <button id="soundToggle" type="button" class="calm-btn mute-corner-btn" title="Mute / Unmute Chimes" aria-label="Toggle chimes">
- <span id="soundIcon">🔔</span>
+ <span id="soundIcon" class="ico-classic">🔔</span>
+ <svg class="abbey-icon ico-illum" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/illuminated/icons/abbey-icons.svg#icon-bell"></use></svg>
  </button>
 
  <div class="app-shell">
@@ -395,13 +399,13 @@
  <div class="wing-nav-wrap">
  <nav class="nav-bar wing-bar" aria-label="Abbey Wings">
  <div class="wing-bar-center">
- <button type="button" data-wing="worship" class="wing-btn active" aria-selected="true">✦ Worship</button>
- <button type="button" data-wing="craft" class="wing-btn" aria-selected="false">✒ Craft</button>
- <button type="button" data-wing="grounds" class="wing-btn" aria-selected="false">🌿 Grounds</button>
- <button type="button" data-wing="study" class="wing-btn" aria-selected="false">📖 Study</button>
+ <button type="button" data-wing="worship" class="wing-btn active" aria-selected="true"><span class="ico-classic" aria-hidden="true">✦</span><svg class="abbey-icon ico-illum" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/illuminated/icons/abbey-icons.svg#icon-celtic-cross"></use></svg> Worship</button>
+ <button type="button" data-wing="craft" class="wing-btn" aria-selected="false"><span class="ico-classic" aria-hidden="true">✒</span><svg class="abbey-icon ico-illum" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/illuminated/icons/abbey-icons.svg#icon-scriptorium"></use></svg> Craft</button>
+ <button type="button" data-wing="grounds" class="wing-btn" aria-selected="false"><span class="ico-classic" aria-hidden="true">🌿</span><svg class="abbey-icon ico-illum" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/illuminated/icons/abbey-icons.svg#icon-ivy"></use></svg> Grounds</button>
+ <button type="button" data-wing="study" class="wing-btn" aria-selected="false"><span class="ico-classic" aria-hidden="true">📖</span><svg class="abbey-icon ico-illum" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/illuminated/icons/abbey-icons.svg#icon-library"></use></svg> Study</button>
  </div>
  <button id="abbeyMapBtn" type="button" class="wing-map-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="abbeyDirectoryModal" title="Open Abbey Directory (All 12 Rooms)" aria-label="Open Abbey Directory">
- <span aria-hidden="true">⊞</span><span class="wing-map-label">Rooms</span>
+ <span class="ico-classic" aria-hidden="true">⊞</span><svg class="abbey-icon ico-illum" viewBox="0 0 24 24" aria-hidden="true"><use href="./assets/illuminated/icons/abbey-icons.svg#icon-window"></use></svg><span class="wing-map-label">Rooms</span>
  </button>
  </nav>
  <nav id="wingSubNav" class="wing-sub-nav" aria-label="Active Wing Rooms"></nav>
@@ -1506,6 +1510,30 @@
  <button type="button" class="pill-btn" data-lib-cat="sayings">Sayings</button>
  <button type="button" class="pill-btn" data-lib-cat="craft">Craft &amp; Hours</button>
  <button type="button" class="pill-btn" data-lib-cat="prayers">Prayers</button>
+ </div>
+ <div id="libraryBookshelf" class="lib-bookshelf-panel" aria-label="Illuminated Library Bookshelf">
+ <div class="lib-shelf-row" data-shelf-label="Sacred Scripture (CPDV)">
+ <button type="button" class="lib-spine-btn" data-shelf-book="psalms" title="Psalms (1–150)"><img src="./assets/illuminated/library/spine_woad.webp" alt="" loading="lazy" /><span>Psalms</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="matthew" title="Gospel of Matthew"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Matthew</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="mark" title="Gospel of Mark"><img src="./assets/illuminated/library/spine_emerald.webp" alt="" loading="lazy" /><span>Mark</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="luke" title="Gospel of Luke"><img src="./assets/illuminated/library/spine_purple.webp" alt="" loading="lazy" /><span>Luke</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="john" title="Gospel of John"><img src="./assets/illuminated/library/spine_vellum.webp" alt="" loading="lazy" /><span>John</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="acts" title="Acts of the Apostles"><img src="./assets/illuminated/library/spine_walnut.webp" alt="" loading="lazy" /><span>Acts</span></button>
+ </div>
+ <div class="lib-shelf-row" data-shelf-label="Monastic Collections">
+ <button type="button" class="lib-spine-btn" data-shelf-cat="apostles" title="Twelve Apostles of Ireland"><img src="./assets/illuminated/library/spine_emerald.webp" alt="" loading="lazy" /><span>Apostles</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="saints" title="Saints of the Isles"><img src="./assets/illuminated/library/spine_woad.webp" alt="" loading="lazy" /><span>Saints</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="sacred-year" title="The Sacred Year"><img src="./assets/illuminated/library/spine_purple.webp" alt="" loading="lazy" /><span>Sacred Year</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="glossaries" title="Glossary &amp; Symbols"><img src="./assets/illuminated/library/spine_vellum.webp" alt="" loading="lazy" /><span>Glossary</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="legends" title="Legends of the Isles"><img src="./assets/illuminated/library/spine_walnut.webp" alt="" loading="lazy" /><span>Legends</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="sayings" title="Sayings of the Elders"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Sayings</span></button>
+ </div>
+ <div class="lib-shelf-row" data-shelf-label="Folios &amp; Prayers">
+ <button type="button" class="lib-spine-btn" data-shelf-cat="monasteries" title="Monasteries"><img src="./assets/illuminated/library/spine_walnut.webp" alt="" loading="lazy" /><span>Monasteries</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="craft" title="Craft &amp; Hours"><img src="./assets/illuminated/library/spine_vellum.webp" alt="" loading="lazy" /><span>Craft &amp; Hours</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="prayers" title="Traditional Prayers"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Prayers</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="all" title="All Folios"><img src="./assets/illuminated/library/spine_purple.webp" alt="" loading="lazy" /><span>All Folios</span></button>
+ </div>
  </div>
  <div id="librarySubPills" class="library-sub-pills hidden" role="tablist" aria-label="Prayer Sub-Categories">
  <button type="button" class="pill-btn active" data-lib-sub="all">All Prayers</button>

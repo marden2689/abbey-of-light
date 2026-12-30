@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+
+  <!-- ================= NAVIGATION & STATUS BAR ================= -->
+
+  <!-- Library (Open Codex) -->
+  <symbol id="icon-library" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 5.5C2 4.7 2.7 4 3.5 4H9c1.7 0 3 1.3 3 3v12.5c0-1.1-.9-2-2-2H3.5c-.8 0-1.5-.7-1.5-1.5V5.5Z"/>
+    <path d="M22 5.5c0-.8-.7-1.5-1.5-1.5H15c-1.7 0-3 1.3-3 3v12.5c0-1.1.9-2 2-2h6.5c.8 0 1.5-.7 1.5-1.5V5.5Z"/>
+    <path d="M5.5 8.5h3M5.5 11.5h3M15.5 8.5h3M15.5 11.5h3"/>
+  </symbol>
+
+  <!-- Cell (Vellum Scroll) -->
+  <symbol id="icon-cell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 20H5.5a2.5 2.5 0 0 1 0-5H8v5Z"/>
+    <path d="M8 15V5.5A2.5 2.5 0 0 1 10.5 3H19a2 2 0 0 1 2 2v1.5a2 2 0 0 1-2 2h-1.5V17a3 3 0 0 1-3 3H8"/>
+    <path d="M11 8h4M11 11.5h4M11 15h2.5"/>
+  </symbol>
+
+  <!-- Belfry / Canonical Hours / Angelus (Abbey Bell) -->
+  <symbol id="icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v1.5"/>
+    <path d="M6.5 15.5V11a5.5 5.5 0 0 1 11 0v4.5L19.5 18H4.5l2-2.5Z"/>
+    <path d="M9.8 18a2.2 2.2 0 0 0 4.4 0"/>
+  </symbol>
+
+  <!-- Labyrinth / Walks -->
+  <symbol id="icon-labyrinth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9.5"/>
+    <path d="M12 5.5a6.5 6.5 0 1 1-6.5 6.5"/>
+    <path d="M12 8.5a3.5 3.5 0 1 0 3.5 3.5"/>
+    <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <!-- Candle (Chapel & Act of Contrition) -->
+  <symbol id="icon-candle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2.5c1.5 1.8 2 3.1 2 4.2a2 2 0 1 1-4 0c0-1.1.5-2.4 2-4.2Z"/>
+    <rect x="9.5" y="10.5" width="5" height="9" rx="1"/>
+    <path d="M7 19.5h10M9 21.5h6"/>
+  </symbol>
+
+  <!-- Stained-Glass Window -->
+  <symbol id="icon-window" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 20V10a7 7 0 0 1 14 0v10H5Z"/>
+    <path d="M12 3v17M5 12h14"/>
+    <circle cx="12" cy="12" r="2.2"/>
+  </symbol>
+
+  <!-- Scriptorium (Quill & Illuminated Leaf) -->
+  <symbol id="icon-scriptorium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 4c-5.5 0-10.5 3.2-13 9l-2 7 7-2c5.8-2.5 8-7.5 8-14Z"/>
+    <path d="M5 20l9.5-9.5"/>
+    <path d="M11 14h4.5"/>
+  </symbol>
+
+  <!-- Stations of the Cross (Cross Pattée) -->
+  <symbol id="icon-stations" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.5 3h5l-1.5 7 7-1.5v5l-7-1.5 1.5 7h-5l1.5-7-7 1.5v-5l7 1.5L9.5 3Z"/>
+  </symbol>
+
+  <!-- ================= LIBRARY FOLIOS & PRAYERS ================= -->
+
+  <!-- Celtic High Cross (Iona Abbey / Carved Cross) -->
+  <symbol id="icon-celtic-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.5 3h3v5h5v3h-5v10h-3V11h-5V8h5V3Z"/>
+    <circle cx="12" cy="9.5" r="4.5"/>
+  </symbol>
+
+  <!-- Chi-Rho (Lindisfarne) -->
+  <symbol id="icon-chi-rho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v18"/>
+    <path d="M12 3.5h3a3 3 0 0 1 0 6h-3"/>
+    <path d="M6.5 11.5l11 8M17.5 11.5l-11 8"/>
+  </symbol>
+
+  <!-- Pigments & Heraldry -->
+  <symbol id="icon-pigments" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 13a8 8 0 0 0 16 0H4Z"/>
+    <path d="M8 21h8"/>
+    <path d="M14.5 13l4-8.5"/>
+  </symbol>
+
+  <!-- Computus / Lunar Chart (Crescent Moon) -->
+  <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18.5 14.8A7.5 7.5 0 0 1 9.2 5.5a7.5 7.5 0 1 0 9.3 9.3Z"/>
+    <path d="M16 5.5v2M15 6.5h2"/>
+  </symbol>
+
+  <!-- Four-Point Liturgical Star (Our Father / Glory Be) -->
+  <symbol id="icon-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/>
+  </symbol>
+
+  <!-- Marian Rosette (Hail Mary / Memorare) -->
+  <symbol id="icon-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="2.2"/>
+    <circle cx="12" cy="6.8" r="2.5"/>
+    <circle cx="17" cy="10.4" r="2.5"/>
+    <circle cx="15.1" cy="16.2" r="2.5"/>
+    <circle cx="8.9" cy="16.2" r="2.5"/>
+    <circle cx="7" cy="10.4" r="2.5"/>
+  </symbol>
+
+  <!-- Crown (Salve Regina) -->
+  <symbol id="icon-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 18h17l1-9.5-5 4-4.5-6-4.5 6-5-4 1 9.5Z"/>
+    <path d="M4.5 20.5h15"/>
+  </symbol>
+
+  <!-- Sunburst (Regina Caeli) -->
+  <symbol id="icon-sunburst" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>
+  </symbol>
+
+  <!-- Abbey Loaf (Grace Before & After Meals) -->
+  <symbol id="icon-bread" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 14.5C4 9.5 7.5 6.5 12 6.5s8 3 8 8v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17v-2.5Z"/>
+    <path d="M9 9.5l1.5 3M13.5 9.5l1.5 3"/>
+  </symbol>
+
+  <!-- Shamrock (St. Patrick's Breastplate) -->
+  <symbol id="icon-shamrock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="7.5" r="3.2"/>
+    <circle cx="7.8" cy="13.2" r="3.2"/>
+    <circle cx="16.2" cy="13.2" r="3.2"/>
+    <path d="M12 13.5c0 3.2-1 5.5-2.5 7.5"/>
+  </symbol>
+
+  <!-- Chalice (Anima Christi) -->
+  <symbol id="icon-chalice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 4h11v3.5a5.5 5.5 0 0 1-11 0V4Z"/>
+    <path d="M12 13v6.5M8 19.5h8"/>
+  </symbol>
+
+  <!-- Dove (Come, Holy Spirit) -->
+  <symbol id="icon-dove" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 7.5c-2.5 0-4.2 1.2-5.5 2.8-1.5-2.8-4.5-4.8-8.5-4.8 1 2.8 2.5 4.8 4.8 6-2.5.8-5.3 1-7.3.5 1.8 3.2 5.2 5 9.2 5 4.5 0 7.3-3.2 7.3-7.5 0-.7 0-1.4 0-2Z"/>
+  </symbol>
+
+  <!-- Crossed Swords (Prayer to St. Michael) -->
+  <symbol id="icon-swords" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 4l13 13M19 4L6 17"/>
+    <path d="M15.5 19.5l4-4M4.5 15.5l4 4"/>
+    <path d="M18 18l2 2M6 18l-2 2"/>
+  </symbol>
+
+  <!-- ================= CELL DESK DÉCOR PILLS ================= -->
+
+  <!-- Hanging Rosary -->
+  <symbol id="icon-rosary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="8.5" r="5" stroke-dasharray="1.8 2.2"/>
+    <path d="M12 13.5v7M9.8 16.5h4.4"/>
+  </symbol>
+
+  <!-- Floating Shelf -->
+  <symbol id="icon-shelf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 14h17"/>
+    <path d="M6.5 14v5M17.5 14v5"/>
+    <rect x="6" y="7" width="3.5" height="7" rx="0.5"/>
+    <rect x="9.5" y="8.5" width="3.5" height="5.5" rx="0.5"/>
+    <path d="M16 14v-3.5a1.5 1.5 0 0 1 3 0V14"/>
+  </symbol>
+
+  <!-- Hourglass -->
+  <symbol id="icon-hourglass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6.5 3.5h11M6.5 20.5h11"/>
+    <path d="M8 3.5v2.8c0 2.2 4 4.2 4 5.7s-4 3.5-4 5.7v2.8"/>
+    <path d="M16 3.5v2.8c0 2.2-4 4.2-4 5.7s4 3.5 4 5.7v2.8"/>
+  </symbol>
+
+  <!-- Dried Herbs -->
+  <symbol id="icon-herbs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 4v16"/>
+    <path d="M12 8.5c-2.8 0-4.5 1.5-4.5 3.5 2.5 0 4.5-1.2 4.5-3.5Z"/>
+    <path d="M12 11.5c2.8 0 4.5 1.5 4.5 3.5-2.5 0-4.5-1.2-4.5-3.5Z"/>
+    <path d="M9.5 6.5h5"/>
+  </symbol>
+
+  <!-- Stone Sill & Ivy -->
+  <symbol id="icon-ivy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 18.5h16"/>
+    <path d="M6 18.5V11a6 6 0 0 1 12 0v7.5"/>
+    <path d="M6 12c-1.5-.8-2-2.2-1.5-3.2 1.2 0 2.2.8 2.5 2M18 12c1.5-.8 2-2.2 1.5-3.2-1.2 0-2.2.8-2.5 2"/>
+  </symbol>
+
+  <!-- Linen Curtains -->
+  <symbol id="icon-curtains" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 5.5h18"/>
+    <path d="M5 5.5v14h4.5v-14M14.5 5.5v14H19v-14"/>
+    <path d="M7.2 5.5v14M16.8 5.5v14"/>
+  </symbol>
+
+  <!-- Illuminated Leaf (Framed) -->
+  <symbol id="icon-leaf-frame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="4" width="14" height="16" rx="1"/>
+    <rect x="8" y="7" width="3.5" height="3.5"/>
+    <path d="M13.5 8h2.5M13.5 10.5h2.5M8 13.5h8M8 16.5h6"/>
+  </symbol>
+
+</svg>

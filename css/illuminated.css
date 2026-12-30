@@ -563,19 +563,18 @@
   opacity: 0.14;
 }
 
-/* Opening Door: aged-oak planks, stone-wall surround, forged-metal straps */
+/* Opening Door: real stone-wall surround; door leaves use door-leaf-*-closed.webp */
 [data-visual="illuminated"] .entry-arch-frame {
   background-image:
     linear-gradient(180deg, rgba(16, 13, 18, 0.55) 0%, rgba(16, 13, 18, 0.35) 55%, rgba(12, 18, 12, 0.62) 100%),
-    url("../assets/illuminated/stone-wall.webp");
+    url("../assets/illuminated/global/bg-stone-wall.webp");
   background-size: 100% 100%, 300px 300px;
 }
 
 [data-visual="illuminated"] .entry-door-leaf {
   background-image:
-    linear-gradient(180deg, rgba(38, 22, 12, 0.42) 0%, rgba(28, 16, 8, 0.34) 60%, rgba(18, 10, 6, 0.56) 100%),
-    url("../assets/illuminated/aged-oak.webp");
-  background-size: 100% 100%, cover;
+    linear-gradient(180deg, rgba(38, 22, 12, 0.42) 0%, rgba(28, 16, 8, 0.34) 60%, rgba(18, 10, 6, 0.56) 100%);
+  background-size: 100% 100%;
   background-position: center;
 }
 
@@ -1236,10 +1235,15 @@
   display: none;
 }
 
-/* 3. Illuminated Door / Threshold WebP layers */
+/* 3. Illuminated Door / Threshold WebP layers (strict z-index stack) */
 .entry-illum-reveal-img,
 .entry-leaf-webp {
   display: none;
+}
+
+[data-visual="illuminated"] .entry-chapel-preview {
+  z-index: 0;
+  isolation: isolate;
 }
 
 [data-visual="illuminated"] .entry-illum-reveal-img {
@@ -1253,8 +1257,18 @@
   z-index: 1;
 }
 
+[data-visual="illuminated"] .entry-chapel-glow {
+  z-index: 2;
+}
+
+[data-visual="illuminated"] .entry-doors-wrap {
+  position: relative;
+  z-index: 2;
+}
+
 [data-visual="illuminated"] .entry-door-leaf {
   overflow: hidden;
+  z-index: 1;
 }
 
 [data-visual="illuminated"] .entry-leaf-webp {
@@ -1269,12 +1283,13 @@
   pointer-events: none;
 }
 
-[data-visual="illuminated"] .entry-door-leaf .door-knocker-illum {
-  z-index: 2;
-}
 [data-visual="illuminated"] .entry-door-leaf .door-strap {
   opacity: 0.22;
   z-index: 1;
+}
+
+[data-visual="illuminated"] .entry-door-leaf .door-knocker-illum {
+  z-index: 3;
 }
 
 /* 4. Illuminated Library Bookshelf (3-shelf carved oak bookcase) */

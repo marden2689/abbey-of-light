@@ -57,7 +57,7 @@ function sendVerseToCell(bookTitle, chapter, verseNum, text) {
     });
     saveJsonLS(CELL_KEY, arr);
     playChime(587.33, 0.55, 0.018);
-    showToast(`Sent “${ref}” to The Cell.`);
+    showToast(`Sent to The Cell desk — ${ref}.`);
     try { checkAllUnlocks(true); } catch (e) {}
   } catch (e) {
     showToast('Could not save to The Cell.');
@@ -304,10 +304,13 @@ export function createScriptureView() {
           </div>
         </div>
         <div class="scr-ch-head">
-          <button type="button" class="scr-ch-title-btn" id="scrChBookmarkBtn" title="Bookmark chapter">
-            <h3 class="font-title lib-reader-title">${esc(book.id === 'psalms' ? `Psalm ${activeChapter}` : `${book.title} ${activeChapter}`)}</h3>
-            <span class="scr-bm-star${chBookmarked ? ' is-saved' : ''}">${chBookmarked ? '★ Saved' : '☆ Bookmark chapter'}</span>
-          </button>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button type="button" class="scr-ch-title-btn" id="scrChBookmarkBtn" title="Bookmark chapter">
+              <h3 class="font-title lib-reader-title">${esc(book.id === 'psalms' ? `Psalm ${activeChapter}` : `${book.title} ${activeChapter}`)}</h3>
+              <span class="scr-bm-star${chBookmarked ? ' is-saved' : ''}">${chBookmarked ? '★ Saved' : '☆ Bookmark chapter'}</span>
+            </button>
+            <button id="scrPrayPassageBtn" type="button" class="pill-btn" style="border-color:rgba(224,168,38,0.55); color:var(--gold-light);">✠ Pray with this Passage</button>
+          </div>
           ${book.numbering ? `<span class="scr-numbering-note">${esc(book.numbering)}</span>` : ''}
         </div>
         <div class="scr-verses">
@@ -322,7 +325,7 @@ export function createScriptureView() {
               ${content}
               <span class="scr-v-actions">
                 <span class="scr-bm-dot" aria-hidden="true">${saved ? '★' : '☆'}</span>
-                <button type="button" class="scr-send-v" data-scr-send-v="${vNum}" title="Send verse to The Cell" aria-label="Send verse ${vNum} to The Cell">📜</button>
+                <button type="button" class="scr-send-v" data-scr-send-v="${vNum}" title="Send to Cell desk" aria-label="Send to Cell desk">📜</button>
               </span>
             </div>`;
           }).join('')}

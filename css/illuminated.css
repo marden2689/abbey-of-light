@@ -151,14 +151,15 @@
   animation: none;
 }
 
-/* Full-bleed masonry frame: edge-to-edge cover on portrait, seamlessly feathered into stone wall on wide landscape */
+/* Uniform aspect-ratio-locked masonry frame (zero horizontal squish on ANY viewport):
+ * - Narrow portrait (< 756/1344): lock height to 100dvh, derive width proportionally (crops outer side stone uniformly).
+ * - Medium portrait (756/1344 .. 5/6): lock width to 100vw, derive height proportionally.
+ * - Wide landscape (>= 5/6): lock height to 100dvh and feather seamlessly into full-bleed stone walling. */
 [data-visual="illuminated"] .entry-arch-frame {
   position: relative;
   flex: 0 0 auto;
-  width: 100vw;
-  min-height: 100dvh;
-  height: auto;
-  aspect-ratio: 756 / 1344;
+  height: 100dvh;
+  width: calc(100dvh * 756 / 1344);
   padding: 0;
   margin: 0;
   border: none;
@@ -172,11 +173,17 @@
   overflow: hidden;
 }
 
+@media (min-aspect-ratio: 756 / 1344) and (max-aspect-ratio: 5 / 6) {
+  [data-visual="illuminated"] .entry-arch-frame {
+    width: 100vw;
+    height: calc(100vw * 1344 / 756);
+  }
+}
+
 @media (min-aspect-ratio: 5 / 6) {
   [data-visual="illuminated"] .entry-arch-frame {
     width: calc(100dvh * 756 / 1344);
     height: 100dvh;
-    min-height: 100dvh;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
   }
@@ -1385,6 +1392,67 @@
 [data-visual="illuminated"] .entry-door-leaf .door-knocker,
 [data-visual="illuminated"] .entry-door-leaf .door-knocker-illum {
   display: none !important;
+}
+
+/* Photorealistic baked-knocker strike patch (same door-entrance.webp pixels, zero glow/vector seam).
+ * Knocker centers inside each 172x583 leaf: Left (79.1%, 61.4%), Right (20.9%, 61.4%). */
+[data-visual="illuminated"] .entry-door-leaf::before {
+  content: "";
+  position: absolute;
+  top: 56.5%;
+  width: 30%;
+  height: 9.8%;
+  border-radius: 50%;
+  background-image: url("../assets/illuminated/door/door-entrance.webp");
+  background-repeat: no-repeat;
+  background-size: 1465% 2352%;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: 50% 18%;
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}
+
+[data-visual="illuminated"] .entry-door-leaf.left::before {
+  left: 64.1%;
+  background-position: 45.2% 59.0%;
+}
+
+[data-visual="illuminated"] .entry-door-leaf.right::before {
+  left: 5.9%;
+  background-position: 54.8% 59.0%;
+}
+
+[data-visual="illuminated"] .entry-door-stage.knock-thud .entry-door-leaf::before {
+  animation: illumKnockerStrike 0.30s cubic-bezier(0.25, 0.72, 0.34, 1) forwards;
+}
+
+@keyframes illumKnockerStrike {
+  0% {
+    opacity: 0.96;
+    transform: translateY(0) scale(1) rotateX(0deg);
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(-10%) scale(1.10) rotateX(22deg);
+    filter: drop-shadow(0 9px 7px rgba(0, 0, 0, 0.78));
+  }
+  58% {
+    opacity: 1;
+    transform: translateY(3%) scale(0.95) rotateX(-5deg);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)) brightness(0.94);
+  }
+  80% {
+    opacity: 0.92;
+    transform: translateY(-1.5%) scale(1.02) rotateX(3deg);
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.52));
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1) rotateX(0deg);
+    filter: none;
+  }
 }
 
 /* 4. Illuminated Library Bookshelf (3-shelf carved oak bookcase) */

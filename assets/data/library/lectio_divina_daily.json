@@ -1,0 +1,410 @@
+{
+  "id": "lectio_divina_daily",
+  "title": "Abbey Curated Lectio Divina",
+  "subtitle": "A 31-day contemplative cycle drawn from the Gospels, Acts, and Psalms (CPDV).",
+  "entries": [
+    {
+      "day": 1,
+      "title": "The Lord Is My Shepherd",
+      "refLabel": "Psalm 23:1–6",
+      "theme": "Trust & Provision",
+      "passage": { "bookId": "psalms", "chapter": 23, "vStart": 1, "vEnd": 6 },
+      "prompts": {
+        "lectio": "Read slowly aloud. Which image of rest—pasture, still water, table, or dwelling—catches your eye today?",
+        "meditatio": "Where in your week do you feel hurried or lacking? Imagine being gently led beside quiet water.",
+        "oratio": "Turn that single image into a short, unhurried prayer of trust.",
+        "contemplatio": "Rest quietly in the assurance: 'Nothing will be lacking to me.'"
+      }
+    },
+    {
+      "day": 2,
+      "title": "The Light Shines in the Darkness",
+      "refLabel": "John 1:1–5",
+      "theme": "Incarnation",
+      "passage": { "bookId": "john", "chapter": 1, "vStart": 1, "vEnd": 5 },
+      "prompts": {
+        "lectio": "Listen to the rhythm of 'beginning', 'Word', 'life', and 'light'.",
+        "meditatio": "What shadow in your heart or world feels stubborn today? Hear that the darkness has not overcome the light.",
+        "oratio": "Ask the Living Word to speak gently into one unspoken place in your soul.",
+        "contemplatio": "Sit in silent warmth beneath that unextinguished light."
+      }
+    },
+    {
+      "day": 3,
+      "title": "Blessed Are the Poor in Spirit",
+      "refLabel": "Matthew 5:1–12",
+      "theme": "The Beatitudes",
+      "passage": { "bookId": "matthew", "chapter": 5, "vStart": 1, "vEnd": 12 },
+      "prompts": {
+        "lectio": "Read each Beatitude with a full breath between them. Notice which one lingers.",
+        "meditatio": "How does Christ's vision of blessing contrast with the hurry and noise around you?",
+        "oratio": "Pray for grace to embrace one humble attitude named here.",
+        "contemplatio": "Remain still on the hillside, listening as one of the crowd."
+      }
+    },
+    {
+      "day": 4,
+      "title": "Create in Me a Clean Heart",
+      "refLabel": "Psalm 51:1–14",
+      "theme": "Mercy & Renewal",
+      "passage": { "bookId": "psalms", "chapter": 51, "vStart": 1, "vEnd": 14 },
+      "prompts": {
+        "lectio": "Notice the tenderness of David's plea for compassion rather than mere perfection.",
+        "meditatio": "What burden or regret are you ready to lay honestly before God?",
+        "oratio": "Pray verse 10–12 softly in your own words.",
+        "contemplatio": "Wait in silence for the quiet joy of a steadfast spirit."
+      }
+    },
+    {
+      "day": 5,
+      "title": "Peace, Be Still",
+      "refLabel": "Mark 4:35–41",
+      "theme": "Courage in Storms",
+      "passage": { "bookId": "mark", "chapter": 4, "vStart": 35, "vEnd": 41 },
+      "prompts": {
+        "lectio": "Picture the boat crossing at evening, the wind rising, and Christ asleep on the cushion.",
+        "meditatio": "Where do you feel tempted to cry, 'Do you not care?'",
+        "oratio": "Hand one anxious wave directly to Jesus by name.",
+        "contemplatio": "Breathe slowly inside the great calm that follows His word."
+      }
+    },
+    {
+      "day": 6,
+      "title": "The Magnificat of Mary",
+      "refLabel": "Luke 1:46–55",
+      "theme": "Humility & Praise",
+      "passage": { "bookId": "luke", "chapter": 1, "vStart": 46, "vEnd": 55 },
+      "prompts": {
+        "lectio": "Read Mary's song slowly, noticing every verb showing what God has done.",
+        "meditatio": "What small, overlooked mercy in your own life deserves gratitude today?",
+        "oratio": "Join Mary in thanking God for His faithfulness from generation to generation.",
+        "contemplatio": "Rest in quiet wonder at God's regard for the lowly."
+      }
+    },
+    {
+      "day": 7,
+      "title": "Under the Shelter of the Most High",
+      "refLabel": "Psalm 91:1–16",
+      "theme": "Refuge & Protection",
+      "passage": { "bookId": "psalms", "chapter": 91, "vStart": 1, "vEnd": 16 },
+      "prompts": {
+        "lectio": "Hear the words of shelter: dwelling, wings, refuge, angels, peace.",
+        "meditatio": "What would it look like to abide quietly rather than only visit God in crisis?",
+        "oratio": "Entrust those you love—and your own coming night—into His keeping.",
+        "contemplatio": "Let your shoulders drop as one sheltered beneath calm wings."
+      }
+    },
+    {
+      "day": 8,
+      "title": "Come to Me, All Who Labor",
+      "refLabel": "Matthew 11:25–30",
+      "theme": "Rest for the Soul",
+      "passage": { "bookId": "matthew", "chapter": 11, "vStart": 25, "vEnd": 30 },
+      "prompts": {
+        "lectio": "Savor the words 'meek and humble of heart' and 'rest for your souls'.",
+        "meditatio": "Which heavy load were you never meant to carry alone?",
+        "oratio": "Speak honestly with Christ about your weariness and accept His light yoke.",
+        "contemplatio": "Sit simply in His company without trying to solve anything."
+      }
+    },
+    {
+      "day": 9,
+      "title": "I Lift Up My Eyes to the Mountains",
+      "refLabel": "Psalm 121:1–8",
+      "theme": "Pilgrimage",
+      "passage": { "bookId": "psalms", "chapter": 121, "vStart": 1, "vEnd": 8 },
+      "prompts": {
+        "lectio": "Repeat the word 'guards' (keeps) as you read these eight pilgrim verses.",
+        "meditatio": "Think of a departure or return ahead of you. Recall the Lord neither slumbers nor sleeps.",
+        "oratio": "Ask for steady footing on the road before you.",
+        "contemplatio": "Look inward toward the quiet hills where help comes."
+      }
+    },
+    {
+      "day": 10,
+      "title": "The Good Samaritan",
+      "refLabel": "Luke 10:25–37",
+      "theme": "Compassionate Mercy",
+      "passage": { "bookId": "luke", "chapter": 10, "vStart": 25, "vEnd": 37 },
+      "prompts": {
+        "lectio": "Follow each traveler along the Jericho road. Notice who stops.",
+        "meditatio": "Who is waiting quietly along your path today needing time rather than hurry?",
+        "oratio": "Pray for eyes that notice and a heart willing to be interrupted by mercy.",
+        "contemplatio": "Rest in the compassion of Christ, who binds up our own wounds."
+      }
+    },
+    {
+      "day": 11,
+      "title": "Out of the Depths",
+      "refLabel": "Psalm 130:1–8",
+      "theme": "Watchful Hope",
+      "passage": { "bookId": "psalms", "chapter": 130, "vStart": 1, "vEnd": 8 },
+      "prompts": {
+        "lectio": "Listen to the shift from deep cry to silent waiting for the morning watch.",
+        "meditatio": "Where are you learning to wait on God's dawn rather than forcing an answer?",
+        "oratio": "Pray simply: 'My soul waits for the Lord.'",
+        "contemplatio": "Keep quiet watch in the stillness before sunrise."
+      }
+    },
+    {
+      "day": 12,
+      "title": "I Am the True Vine",
+      "refLabel": "John 15:1–8",
+      "theme": "Abiding in Christ",
+      "passage": { "bookId": "john", "chapter": 15, "vStart": 1, "vEnd": 8 },
+      "prompts": {
+        "lectio": "Count how many times Jesus invites us to 'abide' (remain).",
+        "meditatio": "Where do you try to produce fruit by sheer willpower instead of staying attached to the Vine?",
+        "oratio": "Ask for grace to remain close to Christ in ordinary moments today.",
+        "contemplatio": "Be quietly present, like a branch drawing sap without noise."
+      }
+    },
+    {
+      "day": 13,
+      "title": "The Road to Emmaus",
+      "refLabel": "Luke 24:13–35",
+      "theme": "Recognition & Hospitality",
+      "passage": { "bookId": "luke", "chapter": 24, "vStart": 13, "vEnd": 35 },
+      "prompts": {
+        "lectio": "Walk beside the two disciples as evening gathers and the bread is broken.",
+        "meditatio": "When has your heart burned quietly with meaning only afterward?",
+        "oratio": "Pray the disciples' plea: 'Stay with us, for it is toward evening.'",
+        "contemplatio": "Rest at the table in silent recognition."
+      }
+    },
+    {
+      "day": 14,
+      "title": "The Breaking of Bread",
+      "refLabel": "Acts 2:42–47",
+      "theme": "Fellowship & Simplicity",
+      "passage": { "bookId": "acts", "chapter": 2, "vStart": 42, "vEnd": 47 },
+      "prompts": {
+        "lectio": "Notice the four pillars: teaching, fellowship, breaking of bread, and prayers.",
+        "meditatio": "What brings genuine simplicity and gladness to your household or community?",
+        "oratio": "Thank God for the people who share bread and faith with you.",
+        "contemplatio": "Hold the whole Church gently in quiet gratitude."
+      }
+    },
+    {
+      "day": 15,
+      "title": "The Birds of the Air",
+      "refLabel": "Matthew 6:25–34",
+      "theme": "Release from Anxiety",
+      "passage": { "bookId": "matthew", "chapter": 6, "vStart": 25, "vEnd": 34 },
+      "prompts": {
+        "lectio": "Read slowly as Jesus points to the sparrows and the lilies of the field.",
+        "meditatio": "What tomorrow-worry is crowding out today's quiet grace?",
+        "oratio": "Release one tomorrow into the Father's hands.",
+        "contemplatio": "Sit unhurried inside this single day, which is enough."
+      }
+    },
+    {
+      "day": 16,
+      "title": "As the Deer Longs",
+      "refLabel": "Psalm 42:1–11",
+      "theme": "Longing for God",
+      "passage": { "bookId": "psalms", "chapter": 42, "vStart": 1, "vEnd": 11 },
+      "prompts": {
+        "lectio": "Notice the honest thirst of the psalmist alongside the refrain of hope.",
+        "meditatio": "What is your heart genuinely thirsting for right now?",
+        "oratio": "Speak to God with the same unguarded honesty as the psalm.",
+        "contemplatio": "Let even your longing become a silent prayer."
+      }
+    },
+    {
+      "day": 17,
+      "title": "The Prodigal Father",
+      "refLabel": "Luke 15:11–32",
+      "theme": "Homecoming",
+      "passage": { "bookId": "luke", "chapter": 15, "vStart": 11, "vEnd": 32 },
+      "prompts": {
+        "lectio": "Observe the father running down the road while the son is still far off.",
+        "meditatio": "Do you recognize more of the younger son or the older son in yourself today?",
+        "oratio": "Receive the father's embrace without inventing speeches.",
+        "contemplatio": "Rest quietly in the welcome of home."
+      }
+    },
+    {
+      "day": 18,
+      "title": "The Healing of Blind Bartimaeus",
+      "refLabel": "Mark 10:46–52",
+      "theme": "Clear Sight",
+      "passage": { "bookId": "mark", "chapter": 10, "vStart": 46, "vEnd": 52 },
+      "prompts": {
+        "lectio": "Hear Jesus' simple question: 'What do you want me to do for you?'",
+        "meditatio": "If He asked you that right now, what single honest sentence would you answer?",
+        "oratio": "Offer that answer directly and plainly.",
+        "contemplatio": "Wait in stillness on the roadside, listening for Him to call you."
+      }
+    },
+    {
+      "day": 19,
+      "title": "The Lord Is My Light",
+      "refLabel": "Psalm 27:1–8",
+      "theme": "Fearless Trust",
+      "passage": { "bookId": "psalms", "chapter": 27, "vStart": 1, "vEnd": 8 },
+      "prompts": {
+        "lectio": "Dwell on the one thing the psalmist asks: to gaze on the delight of the Lord.",
+        "meditatio": "What fear softens when you remember: 'The Lord is the protector of my life'?",
+        "oratio": "Pray verse 8 from the heart: 'Your face, O Lord, I will seek.'",
+        "contemplatio": "Abide in quiet courage within God's house."
+      }
+    },
+    {
+      "day": 20,
+      "title": "Peace I Leave with You",
+      "refLabel": "John 14:25–29",
+      "theme": "Christ's Peace",
+      "passage": { "bookId": "john", "chapter": 14, "vStart": 25, "vEnd": 29 },
+      "prompts": {
+        "lectio": "Contrast the peace the world offers with the peace Jesus leaves.",
+        "meditatio": "What troubles your heart today that needs Christ's steadier peace?",
+        "oratio": "Ask the Advocate to remind you of every quiet truth you have forgotten.",
+        "contemplatio": "Let your breathing slow into Christ's parting gift of peace."
+      }
+    },
+    {
+      "day": 21,
+      "title": "The Transfiguration",
+      "refLabel": "Matthew 17:1–8",
+      "theme": "Listening",
+      "passage": { "bookId": "matthew", "chapter": 17, "vStart": 1, "vEnd": 8 },
+      "prompts": {
+        "lectio": "Notice the gentle command from the cloud: 'Listen to him.'",
+        "meditatio": "Remember Jesus touching the frightened disciples: 'Arise, and do not fear.'",
+        "oratio": "Ask for ears attuned to Christ above lesser voices.",
+        "contemplatio": "Look up and see 'no one else, except Jesus alone.'"
+      }
+    },
+    {
+      "day": 22,
+      "title": "You Search Me and Know Me",
+      "refLabel": "Psalm 139:1–18",
+      "theme": "Being Known",
+      "passage": { "bookId": "psalms", "chapter": 139, "vStart": 1, "vEnd": 18 },
+      "prompts": {
+        "lectio": "Hear the intimacy of being known in sitting, rising, waking, and sleeping.",
+        "meditatio": "How does it feel to be completely understood and still completely loved?",
+        "oratio": "Thank God for His hand resting gently upon you.",
+        "contemplatio": "Still yourself in the awareness that you cannot wander outside His presence."
+      }
+    },
+    {
+      "day": 23,
+      "title": "Pentecost: A Mighty Wind",
+      "refLabel": "Acts 2:1–11",
+      "theme": "The Holy Spirit",
+      "passage": { "bookId": "acts", "chapter": 2, "vStart": 1, "vEnd": 11 },
+      "prompts": {
+        "lectio": "Listen for the sound of wind, the sight of flame, and every tongue hearing grace.",
+        "meditatio": "Where does your heart feel dry and in need of fresh breath?",
+        "oratio": "Pray simply: 'Come, Holy Spirit, kindle in me the fire of Your love.'",
+        "contemplatio": "Breathe deeply, receiving the quiet wind of God."
+      }
+    },
+    {
+      "day": 24,
+      "title": "The Woman at the Well",
+      "refLabel": "John 4:5–15",
+      "theme": "Living Water",
+      "passage": { "bookId": "john", "chapter": 4, "vStart": 5, "vEnd": 15 },
+      "prompts": {
+        "lectio": "Picture the noon sun, the stone well, and Jesus simply asking for a drink.",
+        "meditatio": "What smaller wells leave you thirsty again?",
+        "oratio": "Ask: 'Lord, give me this water.'",
+        "contemplatio": "Sit beside the quiet well without rushing back to town."
+      }
+    },
+    {
+      "day": 25,
+      "title": "Martha and Mary",
+      "refLabel": "Luke 10:38–42",
+      "theme": "The Better Part",
+      "passage": { "bookId": "luke", "chapter": 10, "vStart": 38, "vEnd": 42 },
+      "prompts": {
+        "lectio": "Hear the gentleness in Jesus speaking Martha's name twice.",
+        "meditatio": "Which good tasks are making you anxious and scattered today?",
+        "oratio": "Offer your duties to Christ, and ask to keep Mary's attentiveness within them.",
+        "contemplatio": "Take a few silent minutes seated at His feet."
+      }
+    },
+    {
+      "day": 26,
+      "title": "Taste and See",
+      "refLabel": "Psalm 34:1–10",
+      "theme": "Gratitude",
+      "passage": { "bookId": "psalms", "chapter": 34, "vStart": 1, "vEnd": 10 },
+      "prompts": {
+        "lectio": "Remember St. Columba copying this very psalm on his final evening on Iona.",
+        "meditatio": "Recall one quiet way you have tasted the Lord's goodness this week.",
+        "oratio": "Bless the Lord aloud or silently for that concrete gift.",
+        "contemplatio": "Rest in the promise: 'Those who seek the Lord shall not be deprived of any good.'"
+      }
+    },
+    {
+      "day": 27,
+      "title": "The Stillness of Gethsemane",
+      "refLabel": "Mark 14:32–42",
+      "theme": "Surrender",
+      "passage": { "bookId": "mark", "chapter": 14, "vStart": 32, "vEnd": 42 },
+      "prompts": {
+        "lectio": "Stay close under the olive trees as Christ prays, 'Not what I will, but what You will.'",
+        "meditatio": "What surrender feels difficult right now?",
+        "oratio": "Speak honestly about your desire, then gently add: 'Yet Your will be done.'",
+        "contemplatio": "Keep watch silently with Christ for one peaceful hour—or five quiet minutes."
+      }
+    },
+    {
+      "day": 28,
+      "title": "The Canticle of Simeon",
+      "refLabel": "Luke 2:25–35",
+      "theme": "Watchful Peace",
+      "passage": { "bookId": "luke", "chapter": 2, "vStart": 25, "vEnd": 35 },
+      "prompts": {
+        "lectio": "Hear the quiet joy of Simeon holding the Child and praying the Nunc Dimittis.",
+        "meditatio": "What promises have ripened slowly in your life?",
+        "oratio": "Pray: 'Now let Your servant depart in peace.'",
+        "contemplatio": "Let your day settle into evening stillness."
+      }
+    },
+    {
+      "day": 29,
+      "title": "The Lord's Prayer",
+      "refLabel": "Matthew 6:5–15",
+      "theme": "Hidden Prayer",
+      "passage": { "bookId": "matthew", "chapter": 6, "vStart": 5, "vEnd": 15 },
+      "prompts": {
+        "lectio": "Read the instruction to enter your inner room and close the door before praying.",
+        "meditatio": "Which single phrase of the Our Father speaks most tenderly to you today?",
+        "oratio": "Pray the Our Father slowly, pausing after each line.",
+        "contemplatio": "Abide in silence with the Father who sees in secret."
+      }
+    },
+    {
+      "day": 30,
+      "title": "In Him We Live and Move",
+      "refLabel": "Acts 17:22–28",
+      "theme": "God's Nearness",
+      "passage": { "bookId": "acts", "chapter": 17, "vStart": 22, "vEnd": 28 },
+      "prompts": {
+        "lectio": "Dwell on Paul's tender line: 'He is not far from each one of us.'",
+        "meditatio": "When do you feel tempted to imagine God as distant or hard to reach?",
+        "oratio": "Thank God for being nearer to you than your own breath.",
+        "contemplatio": "Rest in the quiet awareness of living, moving, and existing in Him."
+      }
+    },
+    {
+      "day": 31,
+      "title": "Praise the Lord in His Sanctuary",
+      "refLabel": "Psalm 150:1–6",
+      "theme": "Joyful Praise",
+      "passage": { "bookId": "psalms", "chapter": 150, "vStart": 1, "vEnd": 6 },
+      "prompts": {
+        "lectio": "Hear the closing symphony of the entire Psalter—harp, timbrel, strings, and breath.",
+        "meditatio": "How does your daily life become an instrument of quiet praise?",
+        "oratio": "Join 'everything that breathes' in a simple word of thanks.",
+        "contemplatio": "Sit in open, unhurried gratitude as the cycle begins again."
+      }
+    }
+  ]
+}

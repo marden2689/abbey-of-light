@@ -362,6 +362,15 @@ ${activeLandmarkNote}`,
  } catch (e) {}
  });
 
+ const compPrayReadingsBtn = document.getElementById('compPrayReadingsBtn');
+ if (compPrayReadingsBtn) {
+ compPrayReadingsBtn.addEventListener('click', () => {
+ window.dispatchEvent(new CustomEvent('abbey:open-lectio', {
+ detail: { date: new Date(selectedDate.getTime()), source: 'lectionary' }
+ }));
+ });
+ }
+
  function updateOverlayButtons() {
  document.querySelectorAll('[data-comp-overlay]').forEach(btn => { btn.classList.toggle('active', btn.getAttribute('data-comp-overlay') === appState.computusOverlay); });
  document.getElementById('computusClickToggle').checked = appState.computusClick;

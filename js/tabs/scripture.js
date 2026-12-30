@@ -468,7 +468,26 @@ export function createScriptureView() {
         sendVerseToCell(info ? info.title : activeBookId, activeChapter, vNum, text);
       });
     });
+    const prayPassageBtn = container.querySelector('#scrPrayPassageBtn');
+    if (prayPassageBtn) {
+      prayPassageBtn.addEventListener('click', () => {
+        const b = bookCache.get(activeBookId);
+        const info = meta.find(x => x.id === activeBookId);
+        const label = info ? (info.id === 'psalms' ? `Psalm ${activeChapter}` : `${info.title} ${activeChapter}`) : `${activeBookId} ${activeChapter}`;
+        window.dispatchEvent(new CustomEvent('abbey:open-lectio', {
+          detail: {
+            passage: {
+              bookId: activeBookId,
+              chapter: activeChapter,
+              vStart: 1,
+              vEnd: (b && b.chapters[activeChapter - 1] && b.chapters[activeChapter - 1].length) || 20,
+              title: label
+            }
+          }
+        }));
+      });
+    }
   }
 
-  return { render };
+  return { render, jumpTo };
 }

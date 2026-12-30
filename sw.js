@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abbey-of-light-v28';
+const CACHE_NAME = 'abbey-of-light-v29';
 const ASSETS = [
   './',
   './index.html',
@@ -30,6 +30,8 @@ const ASSETS = [
   './assets/data/library/glossaries.json',
   './assets/data/library/legends_of_the_isles.json',
   './assets/data/library/sayings_of_the_elders.json',
+  './assets/data/library/lectionary_index.json',
+  './assets/data/library/lectio_divina_daily.json',
   './css/tokens.css',
   './css/layout.css',
   './css/sanctuary.css',
@@ -62,6 +64,7 @@ const ASSETS = [
   './js/tabs/library.js',
   './js/tabs/library-collections.js',
   './js/tabs/scripture.js',
+  './js/tabs/lectio-divina.js',
   './js/tabs/rosary.js'
 ];
 

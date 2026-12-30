@@ -176,3 +176,174 @@ export function getComputusAstronomy(dateObj = new Date()) {
     seasonName: lit.season, seasonHex: lit.color
   };
 }
+
+/**
+ * Deterministic Roman Rite liturgical day identity for any local calendar date.
+ * Follows General Roman Calendar / romcal conventions.
+ */
+export function getLiturgicalDayKey(dateInput = new Date()) {
+  const y = dateInput.getFullYear();
+  const m = dateInput.getMonth() + 1;
+  const day = dateInput.getDate();
+  const d = new Date(y, m - 1, day);
+  const dow = d.getDay(); // 0 = Sun .. 6 = Sat
+  const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const WD_LABELS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const pad = (n) => String(n).padStart(2, '0');
+  const dateKey = `${y}-${pad(m)}-${pad(day)}`;
+  const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const diffDays = (a, b) => Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 86400000);
+
+  const easter = getEaster(y);
+  const ashWed = addDays(easter, -46);
+  const palmSun = addDays(easter, -7);
+  const holyThu = addDays(easter, -3);
+  const goodFri = addDays(easter, -2);
+  const holySat = addDays(easter, -1);
+  const divineMercy = addDays(easter, 7);
+  const ascension = addDays(easter, 39);
+  const pentecost = addDays(easter, 49);
+  const trinity = addDays(easter, 56);
+  const corpusChristi = addDays(easter, 60);
+  const advent1 = getAdventSunday(y);
+  const christKing = addDays(advent1, -7);
+  const xmas = new Date(y, 11, 25);
+  const epiphany = new Date(y, 0, 6);
+  // Baptism of the Lord: Sunday after Jan 6 (or Monday Jan 7/8 if Epiphany falls on Jan 7/8)
+  const baptism = addDays(epiphany, epiphany.getDay() === 0 ? 7 : (7 - epiphany.getDay()));
+
+  // Sunday cycle (A/B/C) begins on the First Sunday of Advent
+  const litYear = d >= advent1 ? y + 1 : y;
+  const sundayCycle = ['C', 'A', 'B'][litYear % 3];
+  // Weekday cycle (I/II) follows the civil year (odd = I, even = II)
+  const weekdayCycle = (y % 2 === 1) ? 'I' : 'II';
+
+  // Season, weekNumber, and base liturgical color
+  let season = 'ordinary';
+  let seasonLabel = 'Ordinary Time';
+  let color = 'green';
+  let weekNumber = 1;
+
+  if (d >= xmas || d <= baptism) {
+    season = 'christmas';
+    seasonLabel = 'Christmas';
+    color = 'white';
+    weekNumber = d >= xmas ? (Math.floor(diffDays(d, xmas) / 7) + 1) : (Math.floor(diffDays(d, new Date(y, 0, 1)) / 7) + 1);
+  } else if (d >= ashWed && d < holyThu) {
+    season = 'lent';
+    seasonLabel = 'Lent';
+    color = 'purple';
+    const lenStart = addDays(ashWed, 4); // First Sunday of Lent
+    weekNumber = d < lenStart ? 0 : Math.floor(diffDays(d, lenStart) / 7) + 1;
+  } else if (d >= holyThu && d < easter) {
+    season = 'triduum';
+    seasonLabel = 'Sacred Paschal Triduum';
+    color = sameDay(d, goodFri) ? 'red' : 'white';
+    weekNumber = 1;
+  } else if (d >= easter && d <= pentecost) {
+    season = 'easter';
+    seasonLabel = 'Easter';
+    color = sameDay(d, pentecost) ? 'red' : 'white';
+    weekNumber = Math.floor(diffDays(d, easter) / 7) + 1;
+  } else if (d >= advent1 && d < xmas) {
+    season = 'advent';
+    seasonLabel = 'Advent';
+    color = 'purple';
+    weekNumber = Math.floor(diffDays(d, advent1) / 7) + 1;
+  } else {
+    season = 'ordinary';
+    seasonLabel = 'Ordinary Time';
+    color = 'green';
+    if (d < ashWed) {
+      weekNumber = Math.max(1, Math.floor(diffDays(d, baptism) / 7) + 1);
+    } else {
+      const weeksLeft = Math.floor(diffDays(christKing, d) / 7);
+      weekNumber = Math.max(1, Math.min(34, 34 - weeksLeft));
+    }
+  }
+
+  // High-precedence movable and fixed Solemnities / Feasts
+  let rank = dow === 0 ? 'sunday' : 'feria';
+  let solemnityKey = null;
+  let title = '';
+
+  const movable = [
+    [palmSun, 'palm-sunday', 'Palm Sunday of the Passion of the Lord', 'solemnity', 'red'],
+    [holyThu, 'holy-thursday', 'Holy Thursday — Mass of the Lord’s Supper', 'solemnity', 'white'],
+    [goodFri, 'good-friday', 'Good Friday of the Passion of the Lord', 'solemnity', 'red'],
+    [holySat, 'holy-saturday', 'Holy Saturday — Easter Vigil', 'solemnity', 'white'],
+    [easter, 'easter-sunday', 'Easter Sunday of the Resurrection of the Lord', 'solemnity', 'white'],
+    [divineMercy, 'divine-mercy', 'Second Sunday of Easter (Divine Mercy)', 'solemnity', 'white'],
+    [ascension, 'ascension', 'The Ascension of the Lord', 'solemnity', 'white'],
+    [pentecost, 'pentecost', 'Pentecost Sunday', 'solemnity', 'red'],
+    [trinity, 'trinity', 'The Most Holy Trinity', 'solemnity', 'white'],
+    [corpusChristi, 'corpus-christi', 'The Most Holy Body and Blood of Christ', 'solemnity', 'white'],
+    [christKing, 'christ-king', 'Our Lord Jesus Christ, King of the Universe', 'solemnity', 'white'],
+    [baptism, 'baptism-of-the-lord', 'The Baptism of the Lord', 'feast', 'white']
+  ];
+
+  for (const [dt, key, label, r, col] of movable) {
+    if (sameDay(d, dt)) {
+      solemnityKey = key;
+      title = label;
+      rank = r;
+      color = col;
+      break;
+    }
+  }
+
+  const fixed = {
+    '1-1': ['mary-mother-of-god', 'Solemnity of Mary, Mother of God', 'solemnity', 'white'],
+    '1-6': ['epiphany', 'The Epiphany of the Lord', 'solemnity', 'white'],
+    '2-1': ['st-brigid', 'Feast of St. Brigid of Kildare, Abbess', 'feast', 'white'],
+    '2-2': ['presentation', 'The Presentation of the Lord (Candlemas)', 'feast', 'white'],
+    '3-17': ['st-patrick', 'Feast of St. Patrick, Bishop', 'feast', 'white'],
+    '3-19': ['st-joseph', 'Solemnity of St. Joseph', 'solemnity', 'white'],
+    '3-25': ['annunciation', 'The Annunciation of the Lord', 'solemnity', 'white'],
+    '6-9': ['st-columba', 'Memorial of St. Columba (Colmcille), Abbot', 'feast', 'white'],
+    '6-24': ['nativity-john-baptist', 'The Nativity of St. John the Baptist', 'solemnity', 'white'],
+    '6-29': ['peter-paul', 'Solemnity of Sts. Peter and Paul, Apostles', 'solemnity', 'red'],
+    '8-6': ['transfiguration', 'Feast of the Transfiguration of the Lord', 'feast', 'white'],
+    '8-15': ['assumption', 'The Assumption of the Blessed Virgin Mary', 'solemnity', 'white'],
+    '9-14': ['exaltation-cross', 'Feast of the Exaltation of the Holy Cross', 'feast', 'red'],
+    '11-1': ['all-saints', 'Solemnity of All Saints', 'solemnity', 'white'],
+    '11-2': ['all-souls', 'All Souls’ Day', 'feast', 'purple'],
+    '12-8': ['immaculate-conception', 'The Immaculate Conception of Mary', 'solemnity', 'white'],
+    '12-25': ['christmas', 'The Nativity of the Lord (Christmas)', 'solemnity', 'white']
+  };
+
+  const mdKey = `${m}-${day}`;
+  if (!solemnityKey && fixed[mdKey] && season !== 'triduum') {
+    const [key, label, r, col] = fixed[mdKey];
+    solemnityKey = key;
+    title = label;
+    rank = r;
+    color = col;
+  }
+
+  if (!title) {
+    if (dow === 0) {
+      title = `Sunday ${weekNumber} of ${seasonLabel}`;
+    } else if (season === 'lent' && weekNumber === 0) {
+      title = `${WD_LABELS[dow]} after Ash Wednesday`;
+    } else {
+      title = `${WD_LABELS[dow]}, Week ${weekNumber} of ${seasonLabel}`;
+    }
+  }
+
+  return {
+    dateKey,
+    season,
+    seasonLabel,
+    sundayCycle,
+    weekdayCycle,
+    weekNumber,
+    dayOfWeek: dow,
+    weekdayKey: WEEKDAYS[dow],
+    color,
+    rank,
+    solemnityKey,
+    title,
+    lookupKey: solemnityKey || `${season}-${dow === 0 ? 'sun' : 'wk'}-${weekNumber}`
+  };
+}

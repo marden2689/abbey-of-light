@@ -347,6 +347,19 @@ export function initLibrary() {
     });
   }
 
+  window.addEventListener('abbey:open-scripture', (e) => {
+    const det = (e && e.detail) || {};
+    if (!det.bookId) return;
+    activeCat = 'scripture';
+    catPills.forEach(b => b.classList.toggle('active', b.getAttribute('data-lib-cat') === 'scripture'));
+    if (subPillsWrap) subPillsWrap.classList.add('hidden');
+    if (searchWrap) searchWrap.classList.add('hidden');
+    if (layoutEl) layoutEl.classList.add('library-layout--full');
+    if (countBadge) countBadge.textContent = '6 Books · CPDV';
+    if (indexEl) indexEl.innerHTML = '';
+    scriptureView.jumpTo(det.bookId, Number(det.chapter) || 1, Number(det.verse) || 1, readerEl);
+  });
+
   onEnter.library = () => {
     render();
   };

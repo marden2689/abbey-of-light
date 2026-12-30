@@ -1,4 +1,4 @@
-const CACHE_NAME = 'abbey-of-light-v26';
+const CACHE_NAME = 'abbey-of-light-v28';
 const ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,19 @@ const ASSETS = [
   './assets/illuminated/props/celtic-cross.webp',
   './assets/illuminated/props/taper-candle.webp',
   './assets/illuminated/props/quill-inkwell.webp',
+  './assets/data/scripture/books.json',
+  './assets/data/scripture/psalms.json',
+  './assets/data/scripture/matthew.json',
+  './assets/data/scripture/mark.json',
+  './assets/data/scripture/luke.json',
+  './assets/data/scripture/john.json',
+  './assets/data/scripture/acts.json',
+  './assets/data/library/apostles_of_ireland.json',
+  './assets/data/library/saints_british_isles.json',
+  './assets/data/library/liturgical_and_gaelic_year.json',
+  './assets/data/library/glossaries.json',
+  './assets/data/library/legends_of_the_isles.json',
+  './assets/data/library/sayings_of_the_elders.json',
   './css/tokens.css',
   './css/layout.css',
   './css/sanctuary.css',
@@ -30,6 +43,7 @@ const ASSETS = [
   './js/core/visual-mode.js',
   './js/core/textures.js',
   './js/core/stained-glass.js',
+  './js/core/dropcap.js',
   './js/data/windows-data.js',
   './js/data/plates-data.js',
   './js/data/airs-data.js',
@@ -46,6 +60,8 @@ const ASSETS = [
   './js/tabs/computus.js',
   './js/tabs/cell.js',
   './js/tabs/library.js',
+  './js/tabs/library-collections.js',
+  './js/tabs/scripture.js',
   './js/tabs/rosary.js'
 ];
 
@@ -74,10 +90,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isStaticData = /\/assets\/data\/.*\.json$/i.test(url.pathname);
   const isCodeOrDoc =
-    req.mode === 'navigate' ||
-    /\.(?:html|js|mjs|css|json)$/i.test(url.pathname) ||
-    url.pathname.endsWith('/');
+    !isStaticData && (
+      req.mode === 'navigate' ||
+      /\.(?:html|js|mjs|css|json)$/i.test(url.pathname) ||
+      url.pathname.endsWith('/')
+    );
 
   if (isCodeOrDoc) {
     // Network-First for navigation (index.html), JS/CSS modules, and manifest.json

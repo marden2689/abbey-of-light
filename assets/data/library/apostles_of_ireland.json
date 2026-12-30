@@ -1,0 +1,224 @@
+{
+  "id": "apostles_of_ireland",
+  "title": "The Twelve Apostles of Ireland",
+  "gaelicTitle": "Dhá Aspal Déag na hÉireann",
+  "subtitle": "Founders of the great sixth-century monastic schools of Ireland.",
+  "intro": {
+    "id": "finnian-of-clonard",
+    "name": "Saint Finnian of Clonard",
+    "gaelicName": "Finnén Chluain Iraird",
+    "epithet": "Tutor of the Saints of Ireland",
+    "feast": "Dec 12",
+    "feastMonth": 12,
+    "feastDay": 12,
+    "abbey": "Clonard Abbey, County Meath",
+    "dates": "c. 470 – 549",
+    "note": "Older manuscripts such as the Martyrology of Óengus list Finnian himself among the Twelve in place of St. Ciarán of Saighir. At Clonard on the River Boyne, tradition remembers him teaching three thousand monks, shaping the spiritual lineage from which the Twelve carried the Gospel across Ireland and the northern seas."
+  },
+  "entries": [
+    {
+      "id": "ciaran-of-saighir",
+      "name": "St. Ciarán of Saighir",
+      "gaelicName": "Ciarán Saighre",
+      "abbey": "Saighir (Seir Kieran), County Offaly",
+      "dates": "c. 5th–6th century",
+      "feast": "March 5",
+      "feastMonth": 3,
+      "feastDay": 5,
+      "patronage": "Ossory, penitents, and those seeking solitude in the woods",
+      "bio": [
+        "Ciarán of Saighir is honoured as the earliest-born of the Irish saints, traditionally remembered among the pre-Patrician witnesses who kindled the faith in the Kingdom of Ossory before the great monastic wave of the sixth century. Seeking silence at the foot of the Slieve Bloom mountains, he settled beside a clear spring beneath the forest canopy and built a humble cell of wattles and thatch.",
+        "According to the early Lives, the first companions of his hermitage were the wild creatures of the wood: a boar who felled branches for his hut, a fox, a badger, a wolf, and a stag who carried his open Psalter between its antlers. Gradually, disciples gathered around his gentle rule, turning the woodland clearing into the monastery of Saighir, which remained a quiet lamp of learning for centuries.",
+        "At Saighir, hospitality and penance went hand in hand. Ciarán kept a perpetual fire that the monks tended night and day as a sign of Christ’s unfailing watchfulness—a hearth image echoing through later Irish monastic life. Remembered for humility toward both human pilgrims and the creatures of God’s earth, he died in old age surrounded by his brethren."
+      ],
+      "prayer": "O God, who led Your servant Ciarán into the quiet of the forest to seek Your face, grant us the gentleness to live in peace with all creation and a steadfast heart to keep the lamp of faith burning in our own cell. Amen."
+    },
+    {
+      "id": "ciaran-of-clonmacnoise",
+      "name": "St. Ciarán of Clonmacnoise",
+      "gaelicName": "Ciarán Cluain Mhic Nóis",
+      "abbey": "Clonmacnoise, County Offaly",
+      "dates": "c. 516 – 549",
+      "feast": "Sept 9",
+      "feastMonth": 9,
+      "feastDay": 9,
+      "patronage": "Clonmacnoise, craftsmen, and young scholars",
+      "bio": [
+        "Born the son of a chariot-maker in Connacht, Ciarán grew up learning to shape timber with patience and precision before travelling to Clonard to study under St. Finnian. His classmates remembered his cheerful willingness to grind grain and serve the poorest brothers, carrying a Psalter as dear to him as daily bread.",
+        "In 544, guided by a vision of a great tree whose branches sheltered all of Ireland, Ciarán crossed the midland eskers to a green bend along the River Shannon. There he raised a small wooden oratory at Clonmacnoise—'Meadow of the Sons of Nós'—at the crossroads of the island's ancient highways. Within months, scholars and pilgrims were arriving by boat and footpath.",
+        "Ciarán lived only seven months after laying the foundation, dying of fever at thirty-three. Yet from that modest timber chapel rose one of Europe's greatest medieval centers of illumination, stone high crosses, and annals, a witness that a short life offered wholly to God bears fruit across generations."
+      ],
+      "prayer": "Lord, Master Carpenter and Teacher of the humble, bless the work of our hands and make even our briefest offerings a shelter for those who pass our way. Amen."
+    },
+    {
+      "id": "brendan-of-birr",
+      "name": "St. Brendan of Birr",
+      "gaelicName": "Bréanainn Biorra",
+      "abbey": "Birr, County Offaly",
+      "dates": "c. 490 – 573",
+      "feast": "Nov 29",
+      "feastMonth": 11,
+      "feastDay": 29,
+      "patronage": "Birr, discerning counselors, and peacemakers",
+      "bio": [
+        "Trained beside his more famous namesake at Clonard, Brendan of Birr was revered across sixth-century Ireland as a prophet, peacemaker, and trusted spiritual elder. His abbey at Birr stood near the geographic heart of the island, making it a natural meeting place for synods and monastic counsel.",
+        "Ancient chronicles tell how the two Brendans shared deep friendship, and how St. Columba of Iona once saw Brendan of Birr’s soul borne heavenward by angels on the night of his death, immediately ordering the brothers on Iona to chant the Mass of the dead in his honour. He was known less for dramatic sea voyages than for the quiet steadiness of his judgment.",
+        "Monks remembered Brendan of Birr as a man who never spoke in haste and whose counsel healed bitter quarrels between kings and abbots alike. In the noisy currents of public life, his monastery offered a harbor of clear Scripture reading and unhurried prayer."
+      ],
+      "prayer": "God of wisdom and peace, give us discerning ears to hear Your quiet voice, and make us slow to anger and ready to reconcile where hearts are divided. Amen."
+    },
+    {
+      "id": "brendan-of-clonfert",
+      "name": "St. Brendan of Clonfert",
+      "gaelicName": "Bréanainn Cluain Fearta",
+      "abbey": "Clonfert, County Galway",
+      "dates": "c. 484 – 577",
+      "feast": "May 16",
+      "feastMonth": 5,
+      "feastDay": 16,
+      "patronage": "Mariners, sailors, travelers, and whales",
+      "bio": [
+        "Born near Tralee in County Kerry and fostered under St. Íte, Brendan the Navigator grew up listening to the Atlantic break against the western headlands. After studying under St. Finnian of Clonard and founding monasteries at Ardfert and Clonfert, he became the emblem of Irish peregrinatio—setting out upon the open ocean in trust of Divine Providence.",
+        "The beloved medieval Latin tale, Navigatio Sancti Brendani, recounts how Brendan and his monks sailed in an ox-hide currach in search of the Land of Promise of the Saints. Along the way they encountered crystal pillars of ice, singing islands of birds, and the great whale Jasconius, upon whose back they celebrated the Easter Vigil.",
+        "Beyond legend, historical sources confirm Brendan was a tireless founder of communities across western Ireland and a visitor to the Hebrides and Wales. He died at Annaghdown around the age of ninety-three and was buried at Clonfert, whose Romanesque doorway still greets pilgrims with carved stone faces."
+      ],
+      "prayer": "Christ, Star of the Sea and Pilot of every fragile vessel, steady our hearts when the waters rise and bring us safely at last to the shore of Your promise. Amen."
+    },
+    {
+      "id": "columba-of-terryglass",
+      "name": "St. Columba of Terryglass",
+      "gaelicName": "Colm Tír Dhá Ghlas",
+      "abbey": "Terryglass, County Tipperary",
+      "dates": "c. 500 – 549",
+      "feast": "Dec 13",
+      "feastMonth": 12,
+      "feastDay": 13,
+      "patronage": "Terryglass, scribes, and gentle discipline",
+      "bio": [
+        "Not to be confused with his cousin Colmcille of Iona, Columba of Terryglass was a disciple of St. Finnian of Clonard praised for his meekness and mastery of Sacred Scripture. Tradition records that he travelled as far as Tours in Gaul to reverence the tomb of St. Martin before returning to Munster to plant a house of learning.",
+        "Along the fertile shore of Lough Derg, he founded Terryglass—'The Land of Two Streams'—where monks divided their days between psalmody, manual labor, and copying manuscripts. So luminous was his reputation for patience that brothers from rival provinces willingly submitted to his gentle abbot's rule.",
+        "Columba died during the great plague of 549, the same year as his teacher Finnian and fellow student Ciarán of Clonmacnoise. Terryglass survived as a vibrant school for half a millennium, treasuring his memory as a quiet stream of grace."
+      ],
+      "prayer": "Lord of the living waters, wash away impatience from our spirits and make our daily work a clear stream of mercy for those around us. Amen."
+    },
+    {
+      "id": "columba-of-iona",
+      "name": "St. Columba of Iona (Colmcille)",
+      "gaelicName": "Colm Cille",
+      "abbey": "Iona Abbey, Inner Hebrides, Scotland (formerly Derry & Durrow)",
+      "dates": "521 – 597",
+      "feast": "June 9",
+      "feastMonth": 6,
+      "feastDay": 9,
+      "patronage": "Ireland, Scotland, poets, bookbinders, and scribes",
+      "bio": [
+        "Born of royal lineage in Donegal, Colmcille—'Dove of the Church'—studied under Finnian of Clonard and founded beloved monasteries at Derry, Durrow, and Kells. Passionate for poetry, song, and beautifully copied Psalters, he possessed a fiery temperament that matured through penance into deep fatherly tenderness.",
+        "In 563, after the sorrow of the Battle of Cúl Dreimhne, Columba sailed north with twelve companions in a currach and landed on the small island of Iona off Mull. There he founded the abbey that became the spiritual heart of Gaelic Scotland and the motherhouse of Lindisfarne, sending monks into Pictland and Northumbria while remaining a tireless peacemaker and poet.",
+        "His biographer Adomnán describes how, on the evening before his death in June 597, Columba stopped while copying Psalm 34 at the line 'those who seek the Lord shall lack no good thing,' saying he would leave the next verse to his cousin Baíthéne. After resting his head upon the stone pillow of his cell, he rose for Matins and breathed his last before the altar."
+      ],
+      "prayer": "Eternal God, who turned the exile of Colmcille into a lantern for the northern isles, grant that we too may lack no good thing as we seek You with undivided hearts. Amen."
+    },
+    {
+      "id": "mobhi-of-glasnevin",
+      "name": "St. Mobhí of Glasnevin",
+      "gaelicName": "Mobhí Clárainech",
+      "abbey": "Glasnevin, County Dublin",
+      "dates": "c. 500 – 544",
+      "feast": "Oct 12",
+      "feastMonth": 10,
+      "feastDay": 12,
+      "patronage": "Glasnevin, students, and early monastic teachers",
+      "bio": [
+        "Mobhí—affectionately nicknamed Clárainech, 'Flat-faced'—was one of the earliest students of Clonard to establish a school of his own beside the River Tolka at Glasnevin, north of modern Dublin. His settlement was deliberately austere: small huts along one bank of the river, a simple church on the other, so that monks crossed the water each hour to chant the Office.",
+        "Among the young disciples gathered at Mobhí's feet were future giants of the Irish Church: Colmcille, Ciarán of Clonmacnoise, Canice, and Comgall of Bangor. Before dispersing them when the yellow plague struck Leinster in 544, Mobhí blessed each student and counseled them to remain steadfast in charity wherever the Lord planted them.",
+        "Though Mobhí himself succumbed to the plague before seeing the full flowering of his pupils' work, his modest wooden school at Glasnevin helped carry the torch of Clonard eastward across the Irish Sea."
+      ],
+      "prayer": "Lord, bless those who teach quietly without seeing the full harvest, and make us faithful stewards of every seed entrusted to our care. Amen."
+    },
+    {
+      "id": "ruadhan-of-lorrha",
+      "name": "St. Ruadhán of Lorrha",
+      "gaelicName": "Ruadhán Lothra",
+      "abbey": "Lorrha, County Tipperary",
+      "dates": "c. 515 – 584",
+      "feast": "April 15",
+      "feastMonth": 4,
+      "feastDay": 15,
+      "patronage": "Lorrha, sanctuary rights, and defenders of the vulnerable",
+      "bio": [
+        "A noble-born disciple of St. Finnian, Ruadhán founded the monastery of Lorrha in northern Tipperary, where a community of over a hundred monks lived by a rule of fasting, Scripture study, and hospitality. Early texts praise the unfailing generosity of his refectory, which fed pilgrims and the poor even in lean winters.",
+        "Ruadhán is most famously remembered for championing the ancient Christian right of sanctuary at the High King's fortress of Tara. When King Diarmait mac Cerbaill violated monastery sanctuary to seize a fugitive, Ruadhán stood at the royal gates ringing his bronze handbell and keeping solemn vigil until the sanctity of God's house was honoured.",
+        "Whether remembered in stern legend or quiet abbey chronicle, Ruadhán embodied the courage of early Celtic abbots who placed mercy and the dignity of the vulnerable above royal convenience."
+      ],
+      "prayer": "God of justice and refuge, give us courage to defend the vulnerable and to keep our homes and hearts true sanctuaries of Your mercy. Amen."
+    },
+    {
+      "id": "senan-of-inis-cathaigh",
+      "name": "St. Senán of Inis Cathaigh",
+      "gaelicName": "Seanán Inis Cathaigh",
+      "abbey": "Inis Cathaigh (Scattery Island), County Clare",
+      "dates": "c. 488 – 544",
+      "feast": "March 8",
+      "feastMonth": 3,
+      "feastDay": 8,
+      "patronage": "West Clare, sailors of the Shannon Estuary, and travelers",
+      "bio": [
+        "Born near Kilrush on the windswept estuary of the River Shannon, Senán spent his youth herding cattle before answering the call to monastic life. He trained under several masters across southern Ireland and, according to tradition, made a pilgrimage to Rome and Tours before returning home to found island communities.",
+        "His principal foundation stood on Inis Cathaigh—Scattery Island—where a slender round tower still rises above the tidal flats. Tradition says Senán banished a fierce sea-monster from the island with a calm word of prayer, turning a place of dread into an anchorage of peace where sailors could shelter from Atlantic storms.",
+        "Near the end of his life, Senán became known for welcoming passing abbots and humble layfolk alike with unhurried kindness, reminding them that 'God is nearer to the quiet island than to the proud court.'"
+      ],
+      "prayer": "Lord of wind and tide, calm the restless waters of our fears and make our souls a safe harbor where weary travelers may find rest in You. Amen."
+    },
+    {
+      "id": "ninnidh-of-lough-erne",
+      "name": "St. Ninnidh of Lough Erne",
+      "gaelicName": "Ninnidh Saebruisc",
+      "abbey": "Inishmacsaint, Lough Erne, County Fermanagh",
+      "dates": "6th century",
+      "feast": "Jan 18",
+      "feastMonth": 1,
+      "feastDay": 18,
+      "patronage": "Lough Erne, quiet devotion, and faithful friendship",
+      "bio": [
+        "Ninnidh—known in Gaelic as Saebruisc, 'of the clear or oblique eye,' from an intense contemplative gaze—settled on the island of Inishmacsaint in the tranquil waters of Lough Erne. Of all the Twelve Apostles of Ireland, his life is recorded with the fewest dramatic legends, reflecting a hidden vocation steeped in prayer.",
+        "He is deeply treasured in Irish memory for his spiritual friendship with St. Brigid of Kildare. Tradition holds that as a young monk he visited Kildare and vowed never to let his right hand touch anything unclean so that he might one day offer Brigid the final Viaticum; years later, at the hour of her passing, he returned in humble obedience to administer the last sacraments.",
+        "In a world drawn to spectacle, Ninnidh's island cell among the reeds of Lough Erne reminds pilgrims that steadfast fidelity in small vows is itself a luminous miracle."
+      ],
+      "prayer": "Faithful God, help us to keep the quiet promises of love and reverence we make before You, so that our hands and hearts may always be ready to serve. Amen."
+    },
+    {
+      "id": "laisren-of-devenish",
+      "name": "St. Laisrén (Molaise) of Devenish",
+      "gaelicName": "Laisrén / Molaise Daimhinis",
+      "abbey": "Devenish Island, Lough Erne, County Fermanagh",
+      "dates": "c. 500 – 564",
+      "feast": "Sept 12",
+      "feastMonth": 9,
+      "feastDay": 12,
+      "patronage": "Devenish, scribes, and those seeking reconciliation",
+      "bio": [
+        "Known affectionately by the diminutive Molaise ('My Laisrén'), this student of Clonard founded the famed island abbey of Devenish on Lower Lough Erne. Over the following centuries, Devenish blossomed into a renowned center of manuscript illumination, sacred metalwork, and round-tower architecture.",
+        "Molaise was remembered for a deep, compassionate firmness as a spiritual father (anam cara). Irish tradition recalls him as the confessor to whom St. Columba turned in remorse after the battle of Cúl Dreimhne; Molaise counseled his cousin to embrace lifelong pilgrimage across the sea, transforming grief into one of Christianity's most fruitful missions.",
+        "Beneath the shelter of his lakeside island, generations of monks learned that penance is not despair, but the doorway by which God turns regret into renewed life."
+      ],
+      "prayer": "Merciful Father, send us wise and compassionate guides when we stumble, and turn every sincere repentance into a fresh beginning of grace. Amen."
+    },
+    {
+      "id": "canice-of-aghaboe",
+      "name": "St. Canice of Aghaboe",
+      "gaelicName": "Cainneach Achadh Bhó",
+      "abbey": "Aghaboe, County Laois (and Kilkenny)",
+      "dates": "c. 515 – 600",
+      "feast": "Oct 11",
+      "feastMonth": 10,
+      "feastDay": 11,
+      "patronage": "Kilkenny, scholars, and the harmony of study and prayer",
+      "bio": [
+        "Born in Derry and educated at Clonard, Canice—also known in Scotland as Kenneth—was a close lifelong friend of St. Columba. He accompanied Columba on his early missions to the Picts and founded churches in the Hebrides, yet his heart always returned to the midland abbey he established at Aghaboe ('Field of the Ox').",
+        "Canice was famed for copying the Four Gospels with extraordinary care and for preaching with clarity that stirred both scholars and laborers. The city of Kilkenny ('Cill Chainnigh'—Church of Canice) bears his name to this day, preserving the memory of a pastor who bridged Ireland and Scotland through shared prayer.",
+        "In his old age, Canice retired to quiet contemplation at Aghaboe, teaching his monks that no book is rightly read unless it moves the reader to deeper love of God and neighbor."
+      ],
+      "prayer": "God of truth and light, let our reading of Sacred Scripture never remain merely on the page, but blossom into humble love and faithful service. Amen."
+    }
+  ]
+}

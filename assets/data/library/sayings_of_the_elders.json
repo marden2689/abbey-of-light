@@ -1,0 +1,201 @@
+{
+  "id": "sayings_of_the_elders",
+  "title": "Sayings of the Elders",
+  "subtitle": "Desert wisdom from the Apophthegmata Patrum paired with Insular monastic proverbs and Irish triads.",
+  "desert": [
+    {
+      "id": "desert-01",
+      "group": "desert",
+      "theme": "Stillness",
+      "attribution": "Abba Moses of Scetis",
+      "text": "Go, sit in your cell, and your cell will teach you everything.",
+      "reflection": "Silence is not an empty room; it is the place where distraction settles so the heart can finally hear God's steady voice."
+    },
+    {
+      "id": "desert-02",
+      "group": "desert",
+      "theme": "Humility",
+      "attribution": "Abba Anthony the Great",
+      "text": "I saw the snares that the enemy spreads out over the world and I said groaning, 'What can get through such snares?' Then I heard a voice saying to me, 'Humility.'",
+      "reflection": "What stands low cannot easily be knocked down; humility slips beneath pride's reach and rests securely in grace."
+    },
+    {
+      "id": "desert-03",
+      "group": "desert",
+      "theme": "Charity",
+      "attribution": "Abba Anthony the Great",
+      "text": "Our life and our death is with our neighbor. If we gain our brother, we have gained God; but if we scandalize our brother, we have sinned against Christ.",
+      "reflection": "Contemplation never pulls us away from love of neighbor; every quiet hour in prayer should widen our patience toward those beside us."
+    },
+    {
+      "id": "desert-04",
+      "group": "desert",
+      "theme": "Perseverance",
+      "attribution": "Amma Syncletica",
+      "text": "In the beginning there are a great many battles and a good deal of suffering for those who are advancing toward God, and afterwards, ineffable joy. It is like those who wish to light a fire; at first they are choked by the smoke and cry, and by this means obtain what they seek.",
+      "reflection": "Restlessness at the start of prayer is only the smoke before the warmth; stay gently by the hearth until the flame catches."
+    },
+    {
+      "id": "desert-05",
+      "group": "desert",
+      "theme": "Speech",
+      "attribution": "Abba Arsenius",
+      "text": "Many times I have regretted having spoken, but never having remained silent.",
+      "reflection": "A restrained tongue protects peace in the cell and spares others wounds we cannot easily unmake."
+    },
+    {
+      "id": "desert-06",
+      "group": "desert",
+      "theme": "Mercy",
+      "attribution": "Abba Poemen",
+      "text": "If a man has sinned and denies it, saying 'I have not sinned,' do not reprimand him; for that will discourage him. But say to him, 'Do not lose heart, brother, but be on guard in future,' and you will stir his soul to repentance.",
+      "reflection": "Gentle honesty invites healing where harshness only builds walls."
+    },
+    {
+      "id": "desert-07",
+      "group": "desert",
+      "theme": "Watchfulness",
+      "attribution": "Abba Pastor (Poemen)",
+      "text": "Just as smoke drives bees out and takes away their sweetness, so bodily comfort drives the fear of God from the soul and dissipates all its good.",
+      "reflection": "A simple measure of discipline keeps the heart awake and grateful for small mercies."
+    },
+    {
+      "id": "desert-08",
+      "group": "desert",
+      "theme": "Hospitality",
+      "attribution": "Abba Abraham",
+      "text": "A brother came to visit an elder and said, 'Father, when you see a guest, you break your fast.' The elder replied, 'Fasting is always with me, but I cannot keep you with me always. Love is greater than fasting.'",
+      "reflection": "Every rule of prayer bends before kindness shown to a weary guest at the door."
+    },
+    {
+      "id": "desert-09",
+      "group": "desert",
+      "theme": "Humility",
+      "attribution": "Abba Sisoes",
+      "text": "A brother asked Abba Sisoes, 'What shall I do, because I have fallen?' The elder answered, 'Get up again.' The brother said, 'I have gotten up again and fallen again.' The elder said, 'Get up again and again.'",
+      "reflection": "Holiness in this life is rarely an unbroken climb; it is the quiet courage to rise once more with trust in mercy."
+    },
+    {
+      "id": "desert-10",
+      "group": "desert",
+      "theme": "Presence",
+      "attribution": "Amma Theodora",
+      "text": "Neither asceticism, nor vigils, nor any kind of suffering is able to save; only true humility can do that.",
+      "reflection": "Effort becomes a gift only when it leaves us softer, kinder, and more aware of our need for God."
+    },
+    {
+      "id": "desert-11",
+      "group": "desert",
+      "theme": "Inner Peace",
+      "attribution": "Abba Joseph of Panephysis",
+      "text": "Abba Lot went to see Abba Joseph and said, 'I keep my little rule, my fast, my prayer and meditation—what more should I do?' The old man stretched his hands toward heaven, and his fingers became like ten lamps of fire: 'If you will, you can become all flame.'",
+      "reflection": "Our small daily practices are simply kindling laid ready for the fire of God's own love."
+    },
+    {
+      "id": "desert-12",
+      "group": "desert",
+      "theme": "Forgiveness",
+      "attribution": "Abba Macarius the Great",
+      "text": "If we remember the wrongs men have done us, we destroy the power of remembering God. But if we remember the evils of our enemies' enemies—our own faults—we keep peace with all.",
+      "reflection": "Releasing a grudge clears space inside the soul for the light to return."
+    }
+  ],
+  "insular": [
+    {
+      "id": "insular-01",
+      "group": "insular",
+      "theme": "Hospitality",
+      "attribution": "Old Irish Monastic Rune",
+      "text": "Often, often, often goes the Christ in the stranger's guise.",
+      "reflection": "The stranger knocking at the abbey gate is never an interruption; he may be the very Lord we were praying to meet."
+    },
+    {
+      "id": "insular-02",
+      "group": "insular",
+      "theme": "Wisdom",
+      "attribution": "The Triads of Ireland",
+      "text": "Three candles that illumine every darkness: truth, nature, and knowledge.",
+      "reflection": "Integrity of heart, attentive wonder before creation, and humble learning chase away cynicism."
+    },
+    {
+      "id": "insular-03",
+      "group": "insular",
+      "theme": "Discernment",
+      "attribution": "The Triads of Ireland",
+      "text": "Three things that are best in a house: a warm hearth, a kind word, and a clean table.",
+      "reflection": "Sanctuary begins in ordinary gestures of warmth, courtesy, and shared bread."
+    },
+    {
+      "id": "insular-04",
+      "group": "insular",
+      "theme": "Devotion",
+      "attribution": "St. Columbanus",
+      "text": "Let us be Christ's, not our own; for we are not our own, but bought with a great price.",
+      "reflection": "Belonging to Christ frees us from the exhausting burden of defending our own status."
+    },
+    {
+      "id": "insular-05",
+      "group": "insular",
+      "theme": "Creation",
+      "attribution": "St. Columbanus",
+      "text": "If you wish to know the Creator, understand His creation.",
+      "reflection": "Every tidal pool, seabird, and granite ridge carries a faint signature of the Maker's patience."
+    },
+    {
+      "id": "insular-06",
+      "group": "insular",
+      "theme": "Perseverance",
+      "attribution": "St. Columbanus",
+      "text": "We must run, not stand still, for we are pilgrims and not yet home.",
+      "reflection": "Keep your heart light on the journey; this present shore is the road, not the final harbor."
+    },
+    {
+      "id": "insular-07",
+      "group": "insular",
+      "theme": "Humility",
+      "attribution": "The Triads of Ireland",
+      "text": "Three things that do not last: a shadow in sunshine, a loud boast, and a careless promise.",
+      "reflection": "Choose the quiet, enduring fidelity of small daily acts over dramatic promises."
+    },
+    {
+      "id": "insular-08",
+      "group": "insular",
+      "theme": "Charity",
+      "attribution": "Old Gaelic Proverb",
+      "text": "A good word never broke a tooth.",
+      "reflection": "Gentleness costs almost nothing, yet it softens rooms hardened by worry."
+    },
+    {
+      "id": "insular-09",
+      "group": "insular",
+      "theme": "Patience",
+      "attribution": "Old Gaelic Proverb",
+      "text": "Do not cut down the tree that gives you shade.",
+      "reflection": "Cherish the friendships, quiet habits, and elders whose steadiness shelters your life."
+    },
+    {
+      "id": "insular-10",
+      "group": "insular",
+      "theme": "Watchfulness",
+      "attribution": "The Triads of Ireland",
+      "text": "Three keys that unlock thoughts: drink, trust, and sorrow.",
+      "reflection": "Speak carefully when hearts are open or wounded; tenderness is the proper guardian of truth."
+    },
+    {
+      "id": "insular-11",
+      "group": "insular",
+      "theme": "Prayer",
+      "attribution": "Attributed to St. Brigid's Tradition",
+      "text": "Where there is kindness, there is peace; where there is peace, there is God.",
+      "reflection": "Every simple mercy clears a path for the Prince of Peace to dwell among us."
+    },
+    {
+      "id": "insular-12",
+      "group": "insular",
+      "theme": "Stillness",
+      "attribution": "Attributed to the Céilí Dé (Culdees)",
+      "text": "Keep a little cell of quiet inside the noise of the world, and let God find the door unlocked.",
+      "reflection": "Even amid busy hours, a single breath offered in trust turns the heart back into an abbey."
+    }
+  ]
+}

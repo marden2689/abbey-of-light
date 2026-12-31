@@ -17,12 +17,12 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const EMPTY = '#efe1c1';
  const MASK_SIZE = 448;
  const INK_LUMA_THRESHOLD = 185;
- const MIN_REGION_AREA = 220;
+ const MIN_REGION_AREA = Math.round(MASK_SIZE * MASK_SIZE * 0.0012); // ~241px (~0.12% of plate)
  const PACE_MS = { slow: 380, contemplative: 165, brisk: 65 };
- const SUG_ORDER = ['woad', 'malachite', 'vermilion', 'orpiment', 'tyrian', 'ochre'];
+ const INSULAR_PALETTE = ['woad', 'vermilion', 'orpiment', 'malachite', 'tyrian', 'ochre'];
 
- const maskCache = {};    // plateId -> { width, height, labels, regions, edgeMask, gildedReady }
- const maskPromises = {}; // plateId -> Promise
+ const maskCache = {};    // plateId -> mask object
+ const maskPromises = {}; // reqKey -> Promise
  const imgCache = {};     // src -> HTMLImageElement
 
  function ensureScriptoriumSettings() {
@@ -118,6 +118,73 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  return `./assets/illuminated/scriptorium/illuminated/${s.asset}`;
  }
 
+ /* Cluster regions into Spatial Symmetry Groups via union-find across
+  * vertical, horizontal, 180°, and 90°/270° mirror/rotational symmetries. */
+ function assignSymmetryGroups(regions, W, H) {
+ const n = regions.length;
+ if (n === 0) return;
+ const parent = Array.from({ length: n }, (_, i) => i);
+ const find = (x) => {
+ while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; }
+ return x;
+ };
+ const union = (a, b) => {
+ const ra = find(a), rb = find(b);
+ if (ra !== rb) parent[rb] = ra;
+ };
+
+ const TOL = 0.05;      // 5% normalized centroid tolerance
+ const AREA_MIN = 0.65; // ~35% area tolerance
+
+ for (let i = 0; i < n; i++) {
+ const ri = regions[i];
+ const cxi = ri.cx, cyi = ri.cy, ai = ri.count;
+ const targets = [
+ [1 - cxi, cyi],      // vertical mirror
+ [cxi, 1 - cyi],      // horizontal mirror
+ [1 - cxi, 1 - cyi],  // 180° rotational
+ [1 - cyi, cxi],      // 90° rotational
+ [cyi, 1 - cxi]       // 270° rotational
+ ];
+ for (let j = i + 1; j < n; j++) {
+ const rj = regions[j];
+ if (ri.isPreGilded !== rj.isPreGilded) continue;
+ const aj = rj.count;
+ const ratio = Math.min(ai, aj) / Math.max(ai, aj);
+ if (ratio < AREA_MIN) continue;
+ let matched = false;
+ for (let t = 0; t < targets.length; t++) {
+ const d = Math.hypot(rj.cx - targets[t][0], rj.cy - targets[t][1]);
+ if (d <= TOL) { matched = true; break; }
+ }
+ if (matched) union(i, j);
+ }
+ }
+
+ const groupMap = new Map();
+ regions.forEach((r, i) => {
+ const root = find(i);
+ if (!groupMap.has(root)) groupMap.set(root, []);
+ groupMap.get(root).push(r);
+ });
+
+ // Sort groups from center outward so neighboring concentric rings contrast in Insular colors
+ const groups = Array.from(groupMap.values()).map(members => {
+ const avgDist = members.reduce((acc, m) => acc + m.dist, 0) / members.length;
+ const avgArea = members.reduce((acc, m) => acc + m.count, 0) / members.length;
+ return { members, avgDist, avgArea };
+ }).sort((a, b) => (a.avgDist - b.avgDist) || (b.avgArea - a.avgArea));
+
+ groups.forEach((grp, gIdx) => {
+ // Rich authentic Insular color cycling across concentric rings/symmetry families
+ const sug = INSULAR_PALETTE[gIdx % INSULAR_PALETTE.length];
+ grp.members.forEach(m => {
+ m.symGroup = gIdx;
+ m.sug = sug;
+ });
+ });
+ }
+
  function buildRegionMask(classicImg, illumImg) {
  const W = MASK_SIZE, H = MASK_SIZE;
  const offC = document.createElement('canvas');
@@ -143,13 +210,13 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  if (lum < INK_LUMA_THRESHOLD) isWall[i] = 1;
  }
 
- // Connected-component labeling (iterative stack — safe on mobile, zero recursion)
  const rawLabels = new Int32Array(total);
  rawLabels.fill(-1);
  const regions = [];
  const stack = [];
- let rawId = 0;
  const keyToRegion = {};
+ const tinyPixels = []; // absorb tiny noise slivers into adjacent valid regions
+ let rawId = 0;
 
  for (let sy = 0; sy < H; sy++) {
  const rowOff = sy * W;
@@ -161,7 +228,9 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  stack.push(startIdx);
  rawLabels[startIdx] = rawId;
 
+ const compPx = [];
  let count = 0, touchesEdge = false;
+ let sumX = 0, sumY = 0;
  let sumR = 0, sumG = 0, sumB = 0, sumS = 0, sumV = 0;
  let minX = sx, maxX = sx, minY = sy, maxY = sy;
 
@@ -170,11 +239,14 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  count++;
  const cx = cur % W;
  const cy = (cur / W) | 0;
+ sumX += cx; sumY += cy;
  if (cx === 0 || cy === 0 || cx === W - 1 || cy === H - 1) touchesEdge = true;
  if (cx < minX) minX = cx;
  if (cx > maxX) maxX = cx;
  if (cy < minY) minY = cy;
  if (cy > maxY) maxY = cy;
+
+ if (count <= MIN_REGION_AREA) compPx.push(cur);
 
  if (iData) {
  const ip = cur * 4;
@@ -198,19 +270,27 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const avgV = iData ? sumV / count : 1;
  const isPreGilded = Boolean(iData && ((avgS >= 0.22 && (avgR - avgB) >= 18) || avgV < 0.72));
  const regIndex = regions.length;
- const key = `m_${regIndex}`;
- const dist = Math.hypot((minX + maxX) / 2 - W / 2, (minY + maxY) / 2 - H / 2);
- const band = Math.min(SUG_ORDER.length - 1, Math.floor((dist / (W * 0.48)) * SUG_ORDER.length));
- const sug = SUG_ORDER[(band + regIndex % 2) % SUG_ORDER.length];
- const rec = { rawId, id: regIndex, key, count, isPreGilded, sug, minX, maxX, minY, maxY };
- regions.push(rec);
+ const normCx = (sumX / count) / W;
+ const normCy = (sumY / count) / H;
+ const dist = Math.hypot(normCx - 0.5, normCy - 0.5);
+ regions.push({
+ rawId, id: regIndex, key: `m_${regIndex}`, count,
+ isPreGilded, cx: normCx, cy: normCy, dist,
+ symGroup: regIndex, sug: INSULAR_PALETTE[regIndex % INSULAR_PALETTE.length],
+ minX, maxX, minY, maxY
+ });
  keyToRegion[rawId] = regIndex;
+ } else if (!touchesEdge && count > 0) {
+ for (let k = 0; k < compPx.length; k++) tinyPixels.push(compPx[k]);
  }
  rawId++;
  }
  }
 
- // Remap labels to compact region IDs (-1 for wall / ignored / margin)
+ // Compute cohesive Spatial Symmetry Groups across all valid regions
+ assignSymmetryGroups(regions, W, H);
+
+ // Remap labels to compact region IDs (-1 for wall / margin / noise)
  const labels = new Int32Array(total);
  labels.fill(-1);
  for (let i = 0; i < total; i++) {
@@ -220,18 +300,58 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
  }
 
- // Precompute 1px dilated region lookup so multiply pigment tucks cleanly under ink/gold lines
- const bleedLabels = new Int32Array(labels);
+ // Absorb tiny noise slivers into nearest valid neighbor region (2px radius check)
+ for (let k = 0; k < tinyPixels.length; k++) {
+ const idx = tinyPixels[k];
+ const tx = idx % W, ty = (idx / W) | 0;
+ let found = -1;
+ for (let dy = -2; dy <= 2 && found === -1; dy++) {
+ const ny = ty + dy;
+ if (ny < 0 || ny >= H) continue;
+ for (let dx = -2; dx <= 2; dx++) {
+ const nx = tx + dx;
+ if (nx < 0 || nx >= W) continue;
+ const nr = labels[ny * W + nx];
+ if (nr !== -1) { found = nr; break; }
+ }
+ }
+ if (found !== -1) labels[idx] = found;
+ }
+
+ // 2-pass outward dilation (2px) so multiply pigments tuck cleanly under ink & gold dividers
+ let src = new Int32Array(labels);
+ let dst = new Int32Array(labels);
+ for (let pass = 0; pass < 2; pass++) {
+ dst.set(src);
  for (let y = 1; y < H - 1; y++) {
  const row = y * W;
  for (let x = 1; x < W - 1; x++) {
  const i = row + x;
- if (labels[i] !== -1) continue;
- const n = labels[i - 1] !== -1 ? labels[i - 1]
- : labels[i + 1] !== -1 ? labels[i + 1]
- : labels[i - W] !== -1 ? labels[i - W]
- : labels[i + W] !== -1 ? labels[i + W] : -1;
- if (n !== -1) bleedLabels[i] = n;
+ if (src[i] !== -1) continue;
+ const n = src[i - 1] !== -1 ? src[i - 1]
+ : src[i + 1] !== -1 ? src[i + 1]
+ : src[i - W] !== -1 ? src[i - W]
+ : src[i + W] !== -1 ? src[i + W] : -1;
+ if (n !== -1) dst[i] = n;
+ }
+ }
+ const tmp = src; src = dst; dst = tmp;
+ }
+ const bleedLabels = src;
+
+ // Precompute subtle border proximity (1–3px from compartment edge) for tempera edge-darkening
+ const borderShade = new Uint8Array(total);
+ for (let y = 2; y < H - 2; y++) {
+ const row = y * W;
+ for (let x = 2; x < W - 2; x++) {
+ const i = row + x;
+ const rid = labels[i];
+ if (rid === -1) continue;
+ if (labels[i - 1] !== rid || labels[i + 1] !== rid || labels[i - W] !== rid || labels[i + W] !== rid) {
+ borderShade[i] = 2;
+ } else if (labels[i - 2] !== rid || labels[i + 2] !== rid || labels[i - W * 2] !== rid || labels[i + W * 2] !== rid) {
+ borderShade[i] = 1;
+ }
  }
  }
 
@@ -240,6 +360,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  height: H,
  labels,
  bleedLabels,
+ borderShade,
  regions,
  gildedReady: Boolean(iData)
  };
@@ -268,7 +389,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  return p;
  }
 
- /* Legacy SVG generator retained strictly as offline/error fallback and Chapel preview helper */
+ /* Legacy SVG fallback retained for offline error recovery & Chapel preview helper */
  function plateSvg(s, idx) {
  const ink = '#3a2617';
  const rot = (idx * 90) % 360;
@@ -278,37 +399,6 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  sh += `<circle class="ms-region" data-r="ring" data-s="malachite" cx="250" cy="250" r="142" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
  sh += `<path class="ms-region" data-r="arm" data-s="orpiment" d="M220 82 L280 82 L272 220 L418 212 L418 288 L272 280 L280 418 L220 418 L228 280 L82 288 L82 212 L228 220 Z" fill="${EMPTY}" stroke="${ink}" stroke-width="3.2" />`;
  sh += `<circle class="ms-region" data-r="boss" data-s="vermilion" cx="250" cy="250" r="34" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- } else if (s.layout === 'chirho') {
- sh += `<circle class="ms-region" data-r="halo" data-s="tyrian" cx="250" cy="250" r="150" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- sh += `<polygon class="ms-region" data-r="x1" data-s="orpiment" points="122,118 164,118 378,382 336,382" fill="${EMPTY}" stroke="${ink}" stroke-width="2.8" />`;
- sh += `<polygon class="ms-region" data-r="x2" data-s="ochre" points="336,118 378,118 164,382 122,382" fill="${EMPTY}" stroke="${ink}" stroke-width="2.8" />`;
- sh += `<circle class="ms-region" data-r="boss" data-s="vermilion" cx="250" cy="250" r="32" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- } else if (s.layout === 'tri') {
- sh += `<circle class="ms-region" data-r="t1" data-s="orpiment" cx="250" cy="186" r="74" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- sh += `<circle class="ms-region" data-r="t2" data-s="malachite" cx="196" cy="284" r="74" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- sh += `<circle class="ms-region" data-r="t3" data-s="vermilion" cx="304" cy="284" r="74" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- sh += `<circle class="ms-region" data-r="tc" data-s="tyrian" cx="250" cy="250" r="28" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- } else if (s.layout === 'carpet') {
- sh += `<rect class="ms-region" data-r="q1" data-s="malachite" x="86" y="86" width="152" height="152" rx="6" fill="${EMPTY}" stroke="${ink}" stroke-width="2.6" />`;
- sh += `<rect class="ms-region" data-r="q2" data-s="vermilion" x="262" y="86" width="152" height="152" rx="6" fill="${EMPTY}" stroke="${ink}" stroke-width="2.6" />`;
- sh += `<rect class="ms-region" data-r="q3" data-s="tyrian" x="86" y="262" width="152" height="152" rx="6" fill="${EMPTY}" stroke="${ink}" stroke-width="2.6" />`;
- sh += `<rect class="ms-region" data-r="q4" data-s="ochre" x="262" y="262" width="152" height="152" rx="6" fill="${EMPTY}" stroke="${ink}" stroke-width="2.6" />`;
- sh += `<polygon class="ms-region" data-r="mid" data-s="orpiment" points="250,158 342,250 250,342 158,250" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- } else if (s.layout === 'pillar') {
- sh += `<rect class="ms-region" data-r="l1" data-s="malachite" x="98" y="98" width="84" height="304" rx="14" fill="${EMPTY}" stroke="${ink}" stroke-width="2.8" />`;
- sh += `<rect class="ms-region" data-r="r1" data-s="ochre" x="318" y="98" width="84" height="304" rx="14" fill="${EMPTY}" stroke="${ink}" stroke-width="2.8" />`;
- sh += `<rect class="ms-region" data-r="stem" data-s="orpiment" x="200" y="84" width="100" height="332" rx="10" fill="${EMPTY}" stroke="${ink}" stroke-width="3.2" />`;
- sh += `<circle class="ms-region" data-r="boss" data-s="vermilion" cx="250" cy="250" r="32" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- } else if (s.layout === 'diamond') {
- sh += `<circle class="ms-region" data-r="outer" data-s="malachite" cx="250" cy="250" r="154" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- sh += `<polygon class="ms-region" data-r="d1" data-s="orpiment" points="250,104 396,250 250,396 104,250" fill="${EMPTY}" stroke="${ink}" stroke-width="2.8" />`;
- sh += `<circle class="ms-region" data-r="d2" data-s="vermilion" cx="250" cy="250" r="58" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- sh += `<circle class="ms-region" data-r="d3" data-s="ochre" cx="250" cy="250" r="22" fill="${EMPTY}" stroke="${ink}" stroke-width="2.5" />`;
- } else if (s.layout === 'chalice') {
- sh += `<circle class="ms-region" data-r="host" data-s="orpiment" cx="250" cy="148" r="46" fill="${EMPTY}" stroke="${ink}" stroke-width="2.8" />`;
- sh += `<path class="ms-region" data-r="cup" data-s="ochre" d="M170 216 L330 216 Q324 306 250 314 Q176 306 170 216 Z" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
- sh += `<rect class="ms-region" data-r="stem" data-s="orpiment" x="235" y="314" width="30" height="66" fill="${EMPTY}" stroke="${ink}" stroke-width="2.8" />`;
- sh += `<path class="ms-region" data-r="base" data-s="vermilion" d="M168 410 L332 410 L284 380 L216 380 Z" fill="${EMPTY}" stroke="${ink}" stroke-width="2.8" />`;
  } else {
  sh += `<circle class="ms-region" data-r="m1" data-s="malachite" cx="250" cy="250" r="154" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
  sh += `<circle class="ms-region" data-r="m2" data-s="tyrian" cx="250" cy="250" r="110" fill="${EMPTY}" stroke="${ink}" stroke-width="3" />`;
@@ -321,20 +411,25 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
 
  let activePlate = PLATES[0].id, activeMsChapter = 1, activePigment = 'orpiment', msGuide = false, autoMsTimer = null;
- let filterMode = 'all'; // 'all' | 'todo' | 'done'
+ let fillMatchMode = false;
+ let filterMode = 'all';
  let sweeping = false;
  let lastSweepKey = null;
  let renderToken = 0;
+
+ // 1x / 2x Zoom + single-finger pan state
+ let msZoom = 1, msPanX = 0, msPanY = 0;
+ let dragActive = false, dragMoved = false, dragStartX = 0, dragStartY = 0, panStartX = 0, panStartY = 0;
+
  const undoStack = {}, redoStack = {};
+ function getUndo(id) { if (!undoStack[id]) undoStack[id] = []; return undoStack[id]; }
+ function getRedo(id) { if (!redoStack[id]) redoStack[id] = []; return redoStack[id]; }
 
  function isMsChUnlocked(ch) {
  if (ch === 1) return true;
  if (ch === 2) return PLATES.slice(0, 12).every(p => appState.platesIlluminated.includes(p.id));
  return PLATES.slice(12, 24).every(p => appState.platesIlluminated.includes(p.id));
  }
-
- function getUndo(id) { if (!undoStack[id]) undoStack[id] = []; return undoStack[id]; }
- function getRedo(id) { if (!redoStack[id]) redoStack[id] = []; return redoStack[id]; }
 
  function getActiveRegions(mask, illum) {
  if (!mask) return [];
@@ -343,6 +438,28 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
  function isRegionLocked(region, illum) {
  return Boolean(illum && region && region.isPreGilded);
+ }
+
+ function applyZoomTransform() {
+ const inner = document.getElementById('msZoomInner');
+ const card = document.getElementById('msVellumCard');
+ if (!inner || !card) return;
+ if (msZoom <= 1) {
+ msPanX = 0; msPanY = 0;
+ inner.style.transform = 'translate(0px, 0px) scale(1)';
+ } else {
+ const rect = card.getBoundingClientRect();
+ const maxX = Math.max(0, (rect.width * (msZoom - 1)) / 2);
+ const maxY = Math.max(0, (rect.height * (msZoom - 1)) / 2);
+ msPanX = Math.max(-maxX, Math.min(maxX, msPanX));
+ msPanY = Math.max(-maxY, Math.min(maxY, msPanY));
+ inner.style.transform = `translate(${msPanX.toFixed(1)}px, ${msPanY.toFixed(1)}px) scale(${msZoom})`;
+ }
+ const zb = document.getElementById('msZoomBtn');
+ if (zb) {
+ zb.classList.toggle('active', msZoom > 1);
+ zb.textContent = msZoom > 1 ? 'Zoom: 2×' : 'Zoom: 1×';
+ }
  }
 
  function renderPigments() {
@@ -377,6 +494,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  activeMsChapter = ch;
  const first = PLATES.find(p => (p.ch || 1) === ch);
  if (first) activePlate = first.id;
+ msZoom = 1; applyZoomTransform();
  renderMsSelector(); renderMs(); playChime(587.33, 0.4, 0.02);
  });
  chBar.appendChild(btn);
@@ -395,28 +513,46 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  b.textContent = `${s.name}${count && !isDone ? ` (${count})` : ''}`;
  b.addEventListener('click', () => {
  if (autoMsTimer) { clearInterval(autoMsTimer); autoMsTimer = null; }
- activePlate = s.id; renderMsSelector(); renderMs(); playChime(493.88, 0.4, 0.02);
+ activePlate = s.id; msZoom = 1; applyZoomTransform();
+ renderMsSelector(); renderMs(); playChime(493.88, 0.4, 0.02);
  });
  sel.appendChild(b);
  });
  }
 
- function applyRegionPaint(s, ridKey, recordHistory = true) {
+ function applyRegionBatch(s, regs, recordHistory = true) {
+ if (!regs || regs.length === 0) return;
  const ss = ensureScriptoriumSettings();
  if (!appState.plateFills[s.id]) appState.plateFills[s.id] = {};
- const prev = appState.plateFills[s.id][ridKey];
  const next = activePigment === 'erase' ? undefined : PHEX[activePigment];
+ const changes = [];
+ regs.forEach(reg => {
+ const prev = appState.plateFills[s.id][reg.key];
  if (prev === next) return;
+ changes.push({ rid: reg.key, prev: prev || null, next: next || null });
+ if (next === undefined) delete appState.plateFills[s.id][reg.key];
+ else appState.plateFills[s.id][reg.key] = next;
+ });
+ if (changes.length === 0) return;
  if (recordHistory) {
- getUndo(s.id).push({ rid: ridKey, prev: prev || null, next: next || null });
+ getUndo(s.id).push(changes);
  redoStack[s.id] = [];
  }
- if (next === undefined) delete appState.plateFills[s.id][ridKey];
- else appState.plateFills[s.id][ridKey] = next;
- ss.strokes = (Number(ss.strokes) || 0) + 1;
+ ss.strokes = (Number(ss.strokes) || 0) + changes.length;
  playQuillStroke(activePigment === 'erase');
  saveState();
  renderMs();
+ }
+
+ function applyTapToRegion(s, reg) {
+ const mask = maskCache[s.id];
+ if (fillMatchMode && mask) {
+ const illum = isIlluminated();
+ const peers = getActiveRegions(mask, illum).filter(r => r.symGroup === reg.symGroup);
+ applyRegionBatch(s, peers.length ? peers : [reg], true);
+ } else {
+ applyRegionBatch(s, [reg], true);
+ }
  }
 
  function paintRasterLayers(s, mask, illum) {
@@ -457,9 +593,9 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
  });
 
- const totalPx = W * H;
  const bleed = mask.bleedLabels;
  const labels = mask.labels;
+ const bShade = mask.borderShade;
  const useGesso = Boolean(ss.gesso);
  const useGold = Boolean(ss.shellGold);
 
@@ -473,20 +609,26 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  if (bid !== -1) {
  const rgb = regRgb[bid];
  if (rgb) {
- fd[p] = rgb[0]; fd[p + 1] = rgb[1]; fd[p + 2] = rgb[2]; fd[p + 3] = 242;
+ // Hand-painted medieval tempera modulation: soft edge darkening + gentle parchment grain
+ const n = (((x * 37 + y * 17) ^ (x * 13 - y * 29)) & 15) - 7; // -7..+8
+ const edge = bShade[i]; // 0 interior, 1 near edge, 2 right at border
+ const shade = edge === 2 ? -14 : (edge === 1 ? -6 : 0);
+ const r = Math.max(0, Math.min(255, rgb[0] + n + shade));
+ const g = Math.max(0, Math.min(255, rgb[1] + n + shade));
+ const b = Math.max(0, Math.min(255, rgb[2] + (n >> 1) + shade));
+ const alpha = 224 + (n & 15); // ~0.88 - 0.94 alpha so vellum fiber shows through
+ fd[p] = r; fd[p + 1] = g; fd[p + 2] = b; fd[p + 3] = Math.min(240, alpha);
  }
  }
 
  const rid = labels[i];
  if (rid === -1) continue;
 
- // Layer 3: Show Guide wash on unpainted active regions
  const guide = regGuideRgb[rid];
  if (guide) {
  od[p] = guide[0]; od[p + 1] = guide[1]; od[p + 2] = guide[2]; od[p + 3] = 84;
  }
 
- // Layer 3: Shell Gold specular shimmer & Gesso raised bevel on painted regions
  if (regRgb[rid]) {
  if (useGold && regGold[rid]) {
  const diag = (x + y * 0.72) % 44;
@@ -551,9 +693,15 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  document.getElementById('msGessoBtn').textContent = ss.gesso ? 'Gesso: On' : 'Gesso: Off';
  document.getElementById('msGoldLeafBtn').classList.toggle('active', Boolean(ss.shellGold));
  document.getElementById('msGoldLeafBtn').textContent = ss.shellGold ? 'Shell Gold: On' : 'Shell Gold: Off';
+ const fmBtn = document.getElementById('msFillMatchBtn');
+ if (fmBtn) {
+ fmBtn.classList.toggle('active', fillMatchMode);
+ fmBtn.textContent = fillMatchMode ? 'Fill Matching: On' : 'Fill Matching: Off';
+ }
  document.querySelectorAll('[data-ms-pace]').forEach(b => b.classList.toggle('active', b.getAttribute('data-ms-pace') === (ss.pace || 'contemplative')));
  document.getElementById('msStatFolios').textContent = String(appState.platesIlluminated.length);
  document.getElementById('msStatStrokes').textContent = String(Number(ss.strokes) || 0);
+ applyZoomTransform();
  }
 
  function renderSvgFallback(s, idx) {
@@ -574,7 +722,10 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const hex = appState.plateFills[s.id][rid];
  if (hex && hex !== EMPTY) { el.setAttribute('fill', hex); painted++; }
  else if (msGuide) { el.setAttribute('fill', PHEX[sug] || EMPTY); el.setAttribute('fill-opacity', '0.32'); }
- el.addEventListener('pointerdown', e => { e.preventDefault(); applyRegionPaint(s, rid, true); });
+ el.addEventListener('pointerdown', e => {
+ e.preventDefault();
+ applyRegionBatch(s, [{ key: rid }], true);
+ });
  });
  updateMetaUI(s, painted, regs.length);
  }
@@ -613,7 +764,6 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  return;
  }
 
- // Clear stale fill while new plate mask builds
  const fctx = fillCanvas.getContext('2d');
  const octx = overlayCanvas.getContext('2d');
  fctx.clearRect(0, 0, fillCanvas.width, fillCanvas.height);
@@ -633,45 +783,103 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  });
  }
 
+ /* Forgiving mobile hit-test: exact pixel first, then concentric rings up to 20 CSS px
+  * prioritizing UNFILLED paintable compartments over already-filled ones. */
  function hitTestMask(e) {
  const fillCanvas = document.getElementById('msFillCanvas');
  const mask = maskCache[activePlate];
  if (!fillCanvas || !mask) return null;
  const rect = fillCanvas.getBoundingClientRect();
  if (!rect.width || !rect.height) return null;
- const x = Math.floor(((e.clientX - rect.left) / rect.width) * mask.width);
- const y = Math.floor(((e.clientY - rect.top) / rect.height) * mask.height);
+ const x0 = Math.floor(((e.clientX - rect.left) / rect.width) * mask.width);
+ const y0 = Math.floor(((e.clientY - rect.top) / rect.height) * mask.height);
+ const illum = isIlluminated();
+ const fills = appState.plateFills[activePlate] || {};
+
+ const checkPixel = (x, y) => {
  if (x < 0 || y < 0 || x >= mask.width || y >= mask.height) return null;
  const rid = mask.labels[y * mask.width + x];
  if (rid === -1) return null;
  const reg = mask.regions[rid];
- if (!reg || isRegionLocked(reg, isIlluminated())) return null;
+ if (!reg || isRegionLocked(reg, illum)) return null;
  return reg;
+ };
+
+ const exact = checkPixel(x0, y0);
+ if (exact) return exact;
+
+ const maxR = Math.min(36, Math.max(4, Math.round((20 / rect.width) * mask.width)));
+ let bestFilled = null;
+ for (let r = 1; r <= maxR; r++) {
+ const steps = Math.max(8, Math.round(r * 6));
+ for (let k = 0; k < steps; k++) {
+ const ang = (k / steps) * Math.PI * 2;
+ const reg = checkPixel(Math.round(x0 + Math.cos(ang) * r), Math.round(y0 + Math.sin(ang) * r));
+ if (!reg) continue;
+ if (!fills[reg.key]) return reg; // prioritize unfilled nearby region!
+ if (!bestFilled) bestFilled = reg;
+ }
+ if (bestFilled && r >= 6) return bestFilled;
+ }
+ return bestFilled;
  }
 
  const fillCanvasEl = document.getElementById('msFillCanvas');
  if (fillCanvasEl) {
  fillCanvasEl.addEventListener('pointerdown', e => {
+ e.preventDefault();
+ if (msZoom > 1) {
+ dragActive = true;
+ dragMoved = false;
+ dragStartX = e.clientX;
+ dragStartY = e.clientY;
+ panStartX = msPanX;
+ panStartY = msPanY;
+ return;
+ }
  const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
  const reg = hitTestMask(e);
  if (!reg) return;
- e.preventDefault();
  sweeping = true;
  lastSweepKey = reg.key;
- applyRegionPaint(s, reg.key, true);
+ applyTapToRegion(s, reg);
  });
  fillCanvasEl.addEventListener('pointermove', e => {
+ if (dragActive && msZoom > 1) {
+ const dx = e.clientX - dragStartX;
+ const dy = e.clientY - dragStartY;
+ if (Math.hypot(dx, dy) > 7) dragMoved = true;
+ if (dragMoved) {
+ msPanX = panStartX + dx;
+ msPanY = panStartY + dy;
+ applyZoomTransform();
+ }
+ return;
+ }
  if (!sweeping) return;
  const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
  const reg = hitTestMask(e);
  if (!reg || reg.key === lastSweepKey) return;
  lastSweepKey = reg.key;
- applyRegionPaint(s, reg.key, true);
+ applyTapToRegion(s, reg);
+ });
+ fillCanvasEl.addEventListener('pointerup', e => {
+ if (dragActive && msZoom > 1) {
+ const wasTap = !dragMoved;
+ dragActive = false;
+ if (wasTap) {
+ const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
+ const reg = hitTestMask(e);
+ if (reg) applyTapToRegion(s, reg);
+ }
+ }
+ sweeping = false;
+ lastSweepKey = null;
  });
  }
 
- window.addEventListener('pointerup', () => { sweeping = false; lastSweepKey = null; });
- window.addEventListener('pointercancel', () => { sweeping = false; lastSweepKey = null; });
+ window.addEventListener('pointerup', () => { sweeping = false; dragActive = false; lastSweepKey = null; });
+ window.addEventListener('pointercancel', () => { sweeping = false; dragActive = false; lastSweepKey = null; });
 
  document.getElementById('msFilterBtn').addEventListener('click', e => {
  filterMode = filterMode === 'all' ? 'todo' : (filterMode === 'todo' ? 'done' : 'all');
@@ -685,8 +893,11 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  if (!step) return;
  getRedo(activePlate).push(step);
  if (!appState.plateFills[activePlate]) appState.plateFills[activePlate] = {};
- if (step.prev) appState.plateFills[activePlate][step.rid] = step.prev;
- else delete appState.plateFills[activePlate][step.rid];
+ const items = Array.isArray(step) ? step : [step];
+ items.forEach(it => {
+ if (it.prev) appState.plateFills[activePlate][it.rid] = it.prev;
+ else delete appState.plateFills[activePlate][it.rid];
+ });
  playQuillStroke(true); saveState(); renderMs();
  });
 
@@ -696,8 +907,11 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  if (!step) return;
  getUndo(activePlate).push(step);
  if (!appState.plateFills[activePlate]) appState.plateFills[activePlate] = {};
- if (step.next) appState.plateFills[activePlate][step.rid] = step.next;
- else delete appState.plateFills[activePlate][step.rid];
+ const items = Array.isArray(step) ? step : [step];
+ items.forEach(it => {
+ if (it.next) appState.plateFills[activePlate][it.rid] = it.next;
+ else delete appState.plateFills[activePlate][it.rid];
+ });
  playQuillStroke(false); saveState(); renderMs();
  });
 
@@ -707,28 +921,24 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  });
 
  document.getElementById('msFillMatchBtn').addEventListener('click', () => {
- if (activePigment === 'erase') { showToast('Pick a pigment first to fill matching regions.'); return; }
- const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
- const mask = maskCache[s.id];
- if (!mask) return;
- if (!appState.plateFills[s.id]) appState.plateFills[s.id] = {};
- const activeRegs = getActiveRegions(mask, isIlluminated());
- let filled = 0;
- activeRegs.forEach(reg => {
- if (reg.sug === activePigment && !appState.plateFills[s.id][reg.key]) {
- appState.plateFills[s.id][reg.key] = PHEX[activePigment];
- filled++;
- }
+ fillMatchMode = !fillMatchMode;
+ updateMetaUI(
+ PLATES.find(x => x.id === activePlate) || PLATES[0],
+ Object.keys(appState.plateFills[activePlate] || {}).filter(k => k.startsWith('m_')).length,
+ maskCache[activePlate] ? getActiveRegions(maskCache[activePlate], isIlluminated()).length : 0
+ );
+ showToast(fillMatchMode ? 'Fill Matching On: tap fills symmetrical counterparts.' : 'Fill Matching Off: tap paints a single region.');
+ renderMs();
  });
- if (filled > 0) {
- ensureScriptoriumSettings().strokes = (Number(ensureScriptoriumSettings().strokes) || 0) + filled;
- playQuillStroke(false);
- saveState(); renderMs();
- showToast(`Filled ${filled} matching region${filled === 1 ? '' : 's'}.`);
- } else {
- showToast('No unpainted matching regions for this pigment.');
- }
+
+ const zoomBtn = document.getElementById('msZoomBtn');
+ if (zoomBtn) {
+ zoomBtn.addEventListener('click', () => {
+ msZoom = msZoom > 1 ? 1 : 2;
+ if (msZoom === 1) { msPanX = 0; msPanY = 0; }
+ applyZoomTransform();
  });
+ }
 
  document.getElementById('msGoldLeafBtn').addEventListener('click', () => {
  const ss = ensureScriptoriumSettings();
@@ -762,6 +972,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  e.target.textContent = msGuide ? 'Hide Guide' : 'Show Guide'; renderMs();
  });
 
+ /* Symmetrical Auto-Illuminate: paints one cohesive Insular pigment per Symmetry Group */
  document.getElementById('msAutoBtn').addEventListener('click', () => {
  if (autoMsTimer) { clearInterval(autoMsTimer); autoMsTimer = null; }
  const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
@@ -769,19 +980,32 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  if (!mask) return;
  if (!appState.plateFills[s.id]) appState.plateFills[s.id] = {};
  const ss = ensureScriptoriumSettings();
- const todo = getActiveRegions(mask, isIlluminated()).filter(reg => !appState.plateFills[s.id][reg.key]);
- const delay = PACE_MS[ss.pace] || PACE_MS.slow;
+ const active = getActiveRegions(mask, isIlluminated()).filter(reg => !appState.plateFills[s.id][reg.key]);
+ // Group remaining unpainted regions by Symmetry Group so each ring/quadrant paints cohesively
+ const byGroup = new Map();
+ active.forEach(reg => {
+ if (!byGroup.has(reg.symGroup)) byGroup.set(reg.symGroup, []);
+ byGroup.get(reg.symGroup).push(reg);
+ });
+ const groupQueue = Array.from(byGroup.values());
+ const delay = Math.max(120, PACE_MS[ss.pace] || PACE_MS.slow);
  let i = 0;
  autoMsTimer = setInterval(() => {
- if (i >= todo.length || activePlate !== s.id) { clearInterval(autoMsTimer); autoMsTimer = null; return; }
- const reg = todo[i++];
- const hex = PHEX[reg.sug] || '#e0a826';
+ if (i >= groupQueue.length || activePlate !== s.id) { clearInterval(autoMsTimer); autoMsTimer = null; return; }
+ const grp = groupQueue[i++];
+ const hex = PHEX[grp[0].sug] || '#e0a826';
+ const changes = [];
+ grp.forEach(reg => {
  const prev = appState.plateFills[s.id][reg.key] || null;
  if (prev !== hex) {
- getUndo(s.id).push({ rid: reg.key, prev, next: hex });
- redoStack[s.id] = [];
+ changes.push({ rid: reg.key, prev, next: hex });
  appState.plateFills[s.id][reg.key] = hex;
- ss.strokes = (Number(ss.strokes) || 0) + 1;
+ }
+ });
+ if (changes.length > 0) {
+ getUndo(s.id).push(changes);
+ redoStack[s.id] = [];
+ ss.strokes = (Number(ss.strokes) || 0) + changes.length;
  playQuillStroke(false);
  saveState(); renderMs();
  }

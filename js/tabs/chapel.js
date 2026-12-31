@@ -814,8 +814,38 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const winCanvas = (!isBuiltin && !isPlate && window.AbbeyShared && window.AbbeyShared.getWindowCanvasById)
  ? window.AbbeyShared.getWindowCanvasById(mountedId) : null;
 
+ const BUILTIN_WINDOW_ASSETS = {
+ rose: 'window-gothic-rose.webp',
+ wheel: 'window-celtic-wheel-cross.webp',
+ oculus: 'window-starry-oculus.webp',
+ chalice: 'window-chalice-wheat.webp',
+ chirho: 'window-chi-rho-rose.webp'
+ };
+
+ function resolveBuiltinWindowWebp(key, astro) {
+ if (BUILTIN_WINDOW_ASSETS[key]) {
+ return `./assets/illuminated/windows/${BUILTIN_WINDOW_ASSETS[key]}`;
+ }
+ if (key === 'liturgical') {
+ const sName = String((astro && astro.seasonName) || '').toLowerCase();
+ const sHex = String((astro && astro.seasonHex) || '').toLowerCase();
+ if (sName.includes('pentecost') || sName.includes('martyr') || sHex === '#c43e22') {
+ return './assets/illuminated/windows/window-liturgical-red.webp';
+ }
+ if (sName.includes('advent') || sName.includes('lent') || sHex === '#6a2e63' || sHex === '#5b2b6b') {
+ return './assets/illuminated/windows/window-liturgical-purple.webp';
+ }
+ if (sName.includes('christmas') || sName.includes('easter') || sName.includes('epiphany') || sHex === '#e0a826' || sHex === '#f4ead5') {
+ return './assets/illuminated/windows/window-liturgical-white-gold.webp';
+ }
+ return './assets/illuminated/windows/window-liturgical-green.webp';
+ }
+ return null;
+ }
+
  const mountedWrap = document.getElementById('chapelMountedWrap');
  const plateWrap = document.getElementById('chapelPlateWrap');
+ const builtinImg = document.getElementById('chapelBuiltinImg');
  const glintEl = document.getElementById('chapelGlassGlint');
  const palette = (!isBuiltin && !isPlate && window.AbbeyShared && window.AbbeyShared.getWindowPaletteById)
  ? window.AbbeyShared.getWindowPaletteById(mountedId) : null;
@@ -826,47 +856,38 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const pSvg = window.AbbeyShared.getScriptoriumPlateSvg(mountedId.slice(6));
  if (pSvg) {
  roseSvg.classList.add('hidden');
+ if (builtinImg) builtinImg.classList.add('hidden');
  if (mountedWrap) mountedWrap.classList.add('hidden');
  plateWrap.innerHTML = pSvg;
  plateWrap.classList.remove('hidden');
  } else {
  plateWrap.classList.add('hidden');
  if (mountedWrap) mountedWrap.classList.add('hidden');
+ if (builtinImg) builtinImg.classList.add('hidden');
  roseSvg.classList.remove('hidden');
  renderRoseSvg(ratio, astro, 'rose');
  }
  } else if (winCanvas && mountedCanvas && mountedWrap) {
  roseSvg.classList.add('hidden');
+ if (builtinImg) builtinImg.classList.add('hidden');
  if (plateWrap) plateWrap.classList.add('hidden');
  mountedWrap.classList.remove('hidden');
  const mctx = mountedCanvas.getContext('2d');
  mctx.clearRect(0, 0, 220, 220);
  mctx.drawImage(winCanvas, 0, 0, 220, 220);
 
- // Subtle hand-blown glass grain & backlit radial sheen synced to candles + time of day
+ if (!isIlluminated()) {
+ // Classic Mode: subtle hand-blown glass grain & backlit radial sheen
  const hNow = new Date().getHours();
  const warmHour = (hNow >= 5 && hNow <= 9) || (hNow >= 16 && hNow <= 20);
  const glowColor = warmHour ? 'rgba(255, 214, 122, 0.24)' : 'rgba(155, 195, 255, 0.18)';
  const rad = mctx.createRadialGradient(110, 110, 14, 110, 110, 112);
  rad.addColorStop(0, glowColor);
  rad.addColorStop(0.65, `${tintHex}22`);
- rad.addColorStop(1, isIlluminated() ? 'rgba(6, 4, 10, 0.62)' : 'rgba(10, 8, 16, 0.42)');
+ rad.addColorStop(1, 'rgba(10, 8, 16, 0.42)');
  mctx.fillStyle = rad;
  mctx.fillRect(0, 0, 220, 220);
 
- if (isIlluminated()) {
- applyAntiqueGlassPass(mctx, 220, 220, {
- tintHex,
- tintSec,
- warm: warmHour,
- circular: true,
- seed: mountedId.length * 13 + 7,
- saddleBars: true,
- outerLead: true,
- glowStrength: 0.22 + ratio * 0.14
- });
- } else {
- // Seeded subtle glass stipple
  mctx.fillStyle = 'rgba(255, 248, 228, 0.045)';
  for (let g = 0; g < 90; g++) {
  const gx = ((g * 73) % 210) + 5;
@@ -874,7 +895,6 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  mctx.fillRect(gx, gy, 2, 1.2);
  }
 
- // Lead-came cusp notches around outer stone fillet
  mctx.save();
  mctx.strokeStyle = 'rgba(20, 16, 26, 0.72)';
  mctx.lineWidth = 2;
@@ -888,16 +908,27 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  }
  mctx.restore();
  }
+ // Illuminated Mode: crisp, unobstructed artwork — zero milky haze wash & zero horizontal saddle bars
  } else {
- roseSvg.classList.remove('hidden');
+ const builtinKey = isBuiltin ? mountedId : 'rose';
+ const webpSrc = (isIlluminated() && builtinImg) ? resolveBuiltinWindowWebp(builtinKey, astro) : null;
  if (mountedWrap) mountedWrap.classList.add('hidden');
  if (plateWrap) plateWrap.classList.add('hidden');
- renderRoseSvg(ratio, astro, isBuiltin ? mountedId : 'rose');
+ if (webpSrc && builtinImg) {
+ roseSvg.classList.add('hidden');
+ if (builtinImg.getAttribute('src') !== webpSrc) builtinImg.setAttribute('src', webpSrc);
+ builtinImg.alt = `${builtinKey === 'liturgical' ? ((astro && astro.seasonName) || 'Liturgical') : builtinKey} stained-glass window`;
+ builtinImg.classList.remove('hidden');
+ } else {
+ if (builtinImg) builtinImg.classList.add('hidden');
+ roseSvg.classList.remove('hidden');
+ renderRoseSvg(ratio, astro, builtinKey);
+ }
  }
  renderLancetSvgs(ratio, tintHex, tintSec);
 
  if (roseWrap) {
- roseWrap.style.filter = `drop-shadow(0 0 ${Math.round(10 + ratio * 32)}px ${tintHex}aa)`;
+ roseWrap.style.filter = isIlluminated() ? 'none' : `drop-shadow(0 0 ${Math.round(10 + ratio * 32)}px ${tintHex}aa)`;
  }
  const stageEl = document.getElementById('chapelArchStage');
  if (stageEl) {

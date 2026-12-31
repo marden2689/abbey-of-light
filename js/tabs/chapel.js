@@ -369,8 +369,7 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  <g clip-path="url(#chapelGlassClip)" filter="url(#chapelAntiqueGlass)">${inner}</g>
  ${buildChapelSeedOverlay()}
  <circle cx="110" cy="110" r="93" fill="url(#chapelBacklitGlow)" pointer-events="none" />
- <circle cx="110" cy="110" r="93" fill="url(#chapelPaneRim)" pointer-events="none" />
- ${buildChapelStoneEmbrasure()}`;
+ <circle cx="110" cy="110" r="93" fill="url(#chapelPaneRim)" pointer-events="none" />`;
  } else {
  const classicDefs = (winKey === 'livesky')
  ? `<defs><linearGradient id="chapelLiveSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}" /><stop offset="55%" stop-color="${skyMid}" /><stop offset="100%" stop-color="${skyBot}" /></linearGradient><clipPath id="chapelLiveClip"><circle cx="110" cy="110" r="93" /></clipPath></defs>`

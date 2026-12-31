@@ -290,19 +290,31 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const sunOp = astro ? astro.sunOp : 0;
  const moonOp = astro ? astro.moonOp : 0.8;
  const ph = astro ? astro.phase : 0.35;
+ const hourNow = new Date().getHours();
+ const skyKey = (hourNow >= 4 && hourNow < 9) ? 'dawn'
+   : (hourNow >= 9 && hourNow < 17) ? 'day'
+   : (hourNow >= 17 && hourNow < 20) ? 'dusk'
+   : 'night';
+ const skyBackdropEl = illum
+   ? `<image href="./assets/illuminated/sky/sky_${skyKey}.webp" x="0" y="0" width="220" height="220" preserveAspectRatio="xMidYMid slice" />`
+   : `<rect x="14" y="14" width="192" height="192" fill="url(#chapelLiveSkyG)" />`;
+ const sunEl = illum
+   ? `<image href="./assets/illuminated/sky/sky_sun.webp" x="${(142 - 56).toFixed(1)}" y="${(76 - 56).toFixed(1)}" width="112" height="112" preserveAspectRatio="xMidYMid meet" opacity="${sunOp}" />`
+   : `<circle cx="146" cy="74" r="18" fill="#ffe7a3" opacity="${sunOp}" />`;
  inner = `
  <g clip-path="url(#chapelLiveClip)">
- <rect x="14" y="14" width="192" height="192" fill="url(#chapelLiveSkyG)" />
+ ${skyBackdropEl}
  <g fill="#fff8de" opacity="${stOp}">
  <circle cx="62" cy="58" r="1.5" /><circle cx="148" cy="48" r="1.3" /><circle cx="88" cy="42" r="1.1" />
  <circle cx="168" cy="96" r="1.4" /><circle cx="48" cy="126" r="1.2" /><circle cx="136" cy="152" r="1.5" />
  </g>
- <circle cx="146" cy="74" r="18" fill="#ffe7a3" opacity="${sunOp}" />
+ ${sunEl}
  <g opacity="${moonOp}">${(() => {
    if (!illum) {
      return `<circle cx="88" cy="78" r="22" fill="#13192b" stroke="rgba(247,224,158,0.45)" stroke-width="1" />${buildChapelMoonPath(ph, 88, 78, 22)}`;
    }
-   const cx = 96, cy = 86, r = 34;
+   // Sized so moon disc (r=22) matches sun's core disc (~r=22.5 inside 112px sky_sun.webp)
+   const cx = 92, cy = 82, r = 22;
    const p = ((ph % 1) + 1) % 1;
    const k = Math.cos(p * Math.PI * 2);
    const rx = Math.abs(k) * r;
@@ -317,10 +329,10 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
        ? `M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${k > 0 ? 1 : 0} ${cx} ${cy - r} Z`
        : `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${k > 0 ? 0 : 1} ${cx} ${cy - r} Z`;
    }
-   return `<defs><clipPath id="chapelMoonClip"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath><filter id="chapelMoonSoft"><feGaussianBlur stdDeviation="1.6" /></filter></defs>`
+   return `<defs><clipPath id="chapelMoonClip"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath><filter id="chapelMoonSoft"><feGaussianBlur stdDeviation="1.4" /></filter></defs>`
      + `<image href="./assets/illuminated/sky/sky_moon.webp" x="${(cx - imgSize / 2).toFixed(1)}" y="${(cy - imgSize / 2).toFixed(1)}" width="${imgSize.toFixed(1)}" height="${imgSize.toFixed(1)}" clip-path="url(#chapelMoonClip)" preserveAspectRatio="xMidYMid meet" />`
      + (shadowD ? `<path d="${shadowD}" fill="rgba(10,12,24,0.82)" clip-path="url(#chapelMoonClip)" filter="url(#chapelMoonSoft)" />` : '')
-     + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(247,224,158,0.42)" stroke-width="0.9" />`;
+     + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(247,224,158,0.36)" stroke-width="0.8" />`;
  })()}</g>
  </g>
  <g stroke="${illum ? '#1a191b' : '#1c1624'}" stroke-width="${illum ? '4.2' : '3.2'}" fill="none">
@@ -704,19 +716,12 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const waxFile = waxTier === 'unlit' ? 'chapel-candle-unlit.webp' : `chapel-candle-wax-${waxTier}.webp`;
  // Exact vertical flame offset anchoring flame base (y=0.676) onto each wax tier's measured wick top
  const flameOffsetMap = {
- full: '-41%',
- '75': '-33%',
- '50': '-24%',
- '25': '-24%',
- stub: '-4%',
- unlit: '-41%'
- };
- const ribbonOffsetMap = {
- full: '0%',
- '75': '0%',
- '50': '7%',
- '25': '7%',
- stub: '0%'
+ full: '-43%',
+ '75': '-34.8%',
+ '50': '-25.8%',
+ '25': '-26.6%',
+ stub: '-5.5%',
+ unlit: '-43%'
  };
  const ribbonMap = {
  gold: 'chapel-ribbon-gold.webp',
@@ -735,9 +740,8 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const cDelay = (-(idx * 0.31) % 2.2).toFixed(2);
  slot.style.setProperty('--c-dur', `${cDur}s`);
  slot.style.setProperty('--c-delay', `${cDelay}s`);
- slot.style.setProperty('--flame-y', flameOffsetMap[waxTier] || '-41%');
- slot.style.setProperty('--ribbon-y', ribbonOffsetMap[waxTier] || '0%');
- const ribbonSpriteHtml = (c.lit && ribbonFile && waxTier !== 'stub')
+ slot.style.setProperty('--flame-y', flameOffsetMap[waxTier] || '-43%');
+ const ribbonSpriteHtml = (c.lit && ribbonFile)
  ? `<img class="chapel-sprite-layer chapel-sprite-ribbon" src="./assets/illuminated/chapel/${ribbonFile}" alt="" decoding="async" loading="lazy" />`
  : '';
  slot.innerHTML = `

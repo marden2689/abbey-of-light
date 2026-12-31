@@ -2227,20 +2227,35 @@
   border-radius: 50%;
   overflow: hidden;
 }
-[data-visual="illuminated"] .chapel-sanctuary-lamp {
-  top: 12%;
+/* Photorealistic red sanctuary lamp ONLY — hide CSS T-bar, dotted chain, and CSS vessel chrome */
+[data-visual="illuminated"] #chapelArchStage .chapel-sanctuary-lamp {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 3;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
 }
-[data-visual="illuminated"] .chapel-sanctuary-lamp .lamp-vessel {
-  background-color: transparent !important;
+[data-visual="illuminated"] #chapelArchStage .chapel-sanctuary-lamp .lamp-chain {
+  display: none !important;
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-sanctuary-lamp .lamp-vessel {
+  width: 78px !important;
+  height: 104px !important;
   border: 0 !important;
-  box-shadow: 0 0 18px rgba(255, 132, 64, 0.42) !important;
-  width: 30px !important;
-  height: 40px !important;
-  background-image: url("../assets/illuminated/chapel/chapel-sanctuary-lamp.webp");
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  background-image: url("../assets/illuminated/chapel/chapel-sanctuary-lamp.webp") !important;
+  background-size: contain !important;
+  background-repeat: no-repeat !important;
+  background-position: center top !important;
+  animation: none !important;
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-sanctuary-lamp .lamp-vessel::before,
+[data-visual="illuminated"] #chapelArchStage .chapel-sanctuary-lamp .lamp-vessel::after {
+  display: none !important;
+  content: none !important;
 }
 /* Hide separate CSS iron shelves in Illuminated Mode so candles rest on real stone shelves */
 [data-visual="illuminated"] #tab-chapel .iron-bar {
@@ -2317,19 +2332,73 @@
   z-index: 2;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
-/* Plain woven horizontal ribbon band wrapped edge-to-edge across the beeswax cylinder (x=29.7%..70.3%) */
+/* Plain woven band shrunk slightly & anchored near the candle base just above the drip dish */
 [data-visual="illuminated"] .chapel-sprite-ribbon {
   position: absolute;
-  top: 56%;
-  bottom: auto;
-  left: 29.7%;
+  top: auto;
+  bottom: 20.5%;
+  left: 31.75%;
   right: auto;
-  width: 40.6%;
+  width: 36.5%;
   height: auto;
   z-index: 3;
   object-fit: contain;
-  transform: translateY(var(--ribbon-y, 0%));
+  transform: none;
   filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55));
+}
+
+/* Shared coastal sky sun & phase-shaded moon (Hearth window & Cloister arch) */
+[data-visual="illuminated"] .illum-sun-img {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: clamp(46px, 11%, 92px);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.9s ease, left 1.2s ease, top 1.2s ease;
+  pointer-events: none;
+}
+[data-visual="illuminated"] .illum-hearth-stack .illum-sun-img {
+  width: clamp(32px, 7.2%, 58px);
+}
+[data-visual="illuminated"] .illum-moon-wrap {
+  position: absolute;
+  top: 14%;
+  right: 22%;
+  width: clamp(36px, 8.2%, 68px);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+[data-visual="illuminated"] .illum-hearth-stack .illum-moon-wrap {
+  right: auto;
+  width: clamp(22px, 5.2%, 44px);
+}
+[data-visual="illuminated"] .illum-moon-wrap .illum-moon-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  right: 0;
+  transform: scale(2.74);
+  transform-origin: center;
+  object-fit: contain;
+  opacity: 1;
+}
+[data-visual="illuminated"] .illum-moon-phase-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(10, 12, 22, 0.84);
+  filter: blur(2.5px);
+  pointer-events: none;
+  transition: transform 0.9s ease, opacity 0.9s ease;
 }
 /* High-specificity override so Classic .flame-wrap (22x32 / scale(1)) never shifts flames up-left */
 [data-visual="illuminated"] .candle-slot .chapel-sprite-flame-wrap,

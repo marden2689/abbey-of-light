@@ -14,12 +14,12 @@
 
 ---
 
-## 1. Shared Sky & Moon (`sky/` — 5 files)
-Shared across **The Cell**, **The Cloister**, **The Hearth**, **The Courtyard**, **The Garden**, **The Apiary**, and **The Computus** moon indicator. All four coastal backdrops share an identical eye-level horizon line (~55% down from top) for seamless crossfades by Canonical Hour.
+## 1. Shared Sky & Moon (`sky/` — 6 files)
+Shared across **The Cell**, **The Cloister**, **The Hearth**, **The Courtyard**, **The Garden**, **The Apiary**, **The Chapel** Live Sky window, and **The Computus** moon indicator. All four coastal backdrops share an identical eye-level horizon line (~55% down from top) for seamless crossfades by Canonical Hour.
 
 **Layering Order (behind transparent window/sky openings):**
 1. Active Canonical Hour backdrop (`sky_dawn.webp` / `sky_day.webp` / `sky_dusk.webp` / `sky_night.webp`)
-2. Live HTML5 Canvas effects layer (twinkling stars, drifting clouds, rain streaks, moonlight water shimmer) + `sky_moon.webp` positioned and phase-masked dynamically via Computus data
+2. Live HTML5 Canvas effects layer (twinkling stars, drifting clouds, rain streaks, moonlight water shimmer) + `sky_sun.webp` / `sky_moon.webp` positioned and phase-masked dynamically via Computus data
 3. Foreground transparent scene layer (`cell_base.webp`, `cloister_base.webp`, `hearth_base.webp`, `courtyard_base.webp`, `apiary_base.webp`, `garden_base.webp`)
 
 | File | Usage | Format |
@@ -28,7 +28,8 @@ Shared across **The Cell**, **The Cloister**, **The Hearth**, **The Courtyard**,
 | `sky_day.webp` | Midday / Sext coastal sky & sea | 16:9 JPG |
 | `sky_dusk.webp` | Evening / Vespers coastal sky & sea | 16:9 JPG |
 | `sky_night.webp` | Night / Compline moonless sky & sea | 16:9 JPG |
-| `sky_moon.webp` | Dynamic Computus full moon (apply phase mask in code) | 1:1 transparent PNG |
+| `sky_moon.webp` | Dynamic Computus full moon (apply phase mask in code) | 1:1 transparent WebP |
+| `sky_sun.webp` | Dynamic Computus sun with soft radial glow halo | 1:1 transparent WebP |
 
 ---
 

@@ -50,18 +50,61 @@ function buildSkyMarkup(clsPrefix) {
       <img class="illum-sky-img" data-sky="day" src="${SKY_FILES.day}" alt="" decoding="async" loading="lazy" />
       <img class="illum-sky-img" data-sky="dusk" src="${SKY_FILES.dusk}" alt="" decoding="async" loading="lazy" />
       <img class="illum-sky-img" data-sky="night" src="${SKY_FILES.night}" alt="" decoding="async" loading="lazy" />
-      <img class="illum-moon-img" src="./assets/illuminated/sky/sky_moon.webp" alt="" decoding="async" loading="lazy" />
+      <img class="illum-sun-img" src="./assets/illuminated/sky/sky_sun.webp" alt="" decoding="async" loading="lazy" />
+      <div class="illum-moon-wrap">
+        <img class="illum-moon-img" src="./assets/illuminated/sky/sky_moon.webp" alt="" decoding="async" loading="lazy" />
+        <div class="illum-moon-phase-shade"></div>
+      </div>
     </div>
   `;
 }
 
-function syncSkyContainers(phase, moonOpacity) {
+function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5, now = new Date()) {
+  // Compute natural solar/lunar horizontal arc position by hour
+  const h = now.getHours() + now.getMinutes() / 60;
+  const dayT = Math.max(0, Math.min(1, (h - 6) / 12));
+  const sunElevPct = 42 - Math.sin(dayT * Math.PI) * 28; // 42% near horizon -> 14% at noon
+  const sunLeftPct = 24 + dayT * 46;
+
+  // Phase terminator shadow offset: phase=0 (new, full dark), 0.5 (full, clear), <0.5 waxing (shadow left), >0.5 waning (shadow right)
+  const p = ((lunarPhase % 1) + 1) % 1;
+  const shadowPct = Math.abs(Math.cos(p * Math.PI)) * 100;
+  const waxing = p < 0.5;
+  const shadeShift = p < 0.02 || p > 0.98
+    ? 'translateX(0%)'
+    : (waxing ? `translateX(-${(100 - shadowPct).toFixed(1)}%)` : `translateX(${(100 - shadowPct).toFixed(1)}%)`);
+  const shadeOpacity = (Math.abs(p - 0.5) < 0.03) ? '0' : '0.82';
+
   document.querySelectorAll('.illum-sky-layer').forEach(layer => {
     layer.querySelectorAll('.illum-sky-img').forEach(img => {
       img.classList.toggle('is-active', img.getAttribute('data-sky') === phase);
     });
+    const sun = layer.querySelector('.illum-sun-img');
+    if (sun) {
+      sun.style.opacity = String(sunOpacity);
+      if (layer.classList.contains('hearth-sky')) {
+        sun.style.left = '13.5%';
+        sun.style.top = '23%';
+      } else {
+        sun.style.left = `${sunLeftPct.toFixed(1)}%`;
+        sun.style.top = `${sunElevPct.toFixed(1)}%`;
+      }
+    }
+    const moonWrap = layer.querySelector('.illum-moon-wrap');
+    if (moonWrap) {
+      moonWrap.style.opacity = String(moonOpacity);
+      if (layer.classList.contains('hearth-sky')) {
+        moonWrap.style.left = '13.5%';
+        moonWrap.style.top = '25%';
+      }
+    }
     const moon = layer.querySelector('.illum-moon-img');
-    if (moon) moon.style.opacity = String(moonOpacity);
+    if (moon) moon.style.opacity = '1';
+    const shade = layer.querySelector('.illum-moon-phase-shade');
+    if (shade) {
+      shade.style.opacity = shadeOpacity;
+      shade.style.transform = shadeShift;
+    }
   });
 }
 
@@ -356,13 +399,18 @@ export function syncAllCoastalScenes() {
   const now = new Date();
   const phase = getSkyPhase(now);
   let moonOpacity = 0;
+  let sunOpacity = 0;
+  let lunarPhase = 0.5;
   try {
     const astro = getComputusAstronomy(now);
     moonOpacity = phase === 'night' ? (astro.moonOp || 0.92) : (phase === 'dusk' ? 0.42 : (phase === 'dawn' ? 0.22 : 0));
+    sunOpacity = (phase === 'day') ? (astro.sunOp || 0.92) : ((phase === 'dawn' || phase === 'dusk') ? 0.55 : 0);
+    lunarPhase = typeof astro.phase === 'number' ? astro.phase : 0.5;
   } catch (e) {
     moonOpacity = phase === 'night' ? 0.92 : (phase === 'dusk' ? 0.4 : 0);
+    sunOpacity = phase === 'day' ? 0.9 : (phase === 'dawn' || phase === 'dusk' ? 0.5 : 0);
   }
-  syncSkyContainers(phase, moonOpacity);
+  syncSkyContainers(phase, moonOpacity, sunOpacity, lunarPhase, now);
   syncCellStack();
   syncCloisterStack(phase);
   syncHearthStack();

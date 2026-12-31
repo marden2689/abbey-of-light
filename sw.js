@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v47';
-const MEDIA_CACHE = 'abbey-of-light-media-v3';
+const CODE_CACHE = 'abbey-of-light-code-v48';
+const MEDIA_CACHE = 'abbey-of-light-media-v4';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -281,6 +281,7 @@ const MEDIA_ASSETS = [
   './assets/illuminated/sky/sky_dusk.webp',
   './assets/illuminated/sky/sky_moon.webp',
   './assets/illuminated/sky/sky_night.webp',
+  './assets/illuminated/sky/sky_sun.webp',
   './assets/illuminated/windows/ch1_01_rose_of_iona.webp',
   './assets/illuminated/windows/ch1_02_celtic_cross.webp',
   './assets/illuminated/windows/ch1_03_trinity_knot.webp',

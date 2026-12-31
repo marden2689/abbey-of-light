@@ -133,6 +133,8 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
 
  const canvasCache = {};
  const illumCanvasCache = {};
+ const illumWebpCache = {};
+ const illumWebpStatus = {}; // id -> 'loading' | 'ready' | 'error'
  const targetSnapCache = {};
 
  function getWindowCanvas(s) {
@@ -144,9 +146,42 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  return canvasCache[s.id];
  }
 
+ function ensureWindowWebp(s, onReady) {
+ if (!s || !s.asset) return null;
+ if (illumWebpCache[s.id]) return illumWebpCache[s.id];
+ if (illumWebpStatus[s.id] === 'loading' || illumWebpStatus[s.id] === 'error') return null;
+ illumWebpStatus[s.id] = 'loading';
+ const img = new Image();
+ img.decoding = 'async';
+ img.onload = () => {
+ const c = document.createElement('canvas');
+ c.width = 400; c.height = 400;
+ const ctx = c.getContext('2d');
+ // Uniform aspect-ratio-locked cover draw (all 36 panes are 1:1 800x800)
+ const iw = img.naturalWidth || 400;
+ const ih = img.naturalHeight || 400;
+ const side = Math.min(iw, ih);
+ const sx = (iw - side) / 2;
+ const sy = (ih - side) / 2;
+ ctx.drawImage(img, sx, sy, side, side, 0, 0, 400, 400);
+ illumWebpCache[s.id] = c;
+ illumWebpStatus[s.id] = 'ready';
+ if (typeof onReady === 'function') onReady(s.id);
+ };
+ img.onerror = () => {
+ illumWebpStatus[s.id] = 'error';
+ };
+ img.src = `./assets/illuminated/windows/${s.asset}`;
+ return null;
+ }
+
  function getDisplayWindowCanvas(s) {
  const base = getWindowCanvas(s);
  if (!isIlluminated()) return base;
+ const webpCanvas = ensureWindowWebp(s, (loadedId) => {
+ if (activeWin === loadedId && isIlluminated()) renderWin();
+ });
+ if (webpCanvas) return webpCanvas;
  if (!illumCanvasCache[s.id]) {
  const c = document.createElement('canvas');
  c.width = 400; c.height = 400;
@@ -283,8 +318,19 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  b.type = 'button';
  const isMaster = appState.windowsMasterwork.includes(w.id);
  const isRestored = appState.windowsRestored.includes(w.id);
- b.className = `pill-btn${w.id === activeWin ? ' active' : isRestored ? ' done' : ''}`;
- b.textContent = isMaster ? `✦ ${w.name}` : w.name;
+ b.className = `pill-btn win-gallery-pill${w.id === activeWin ? ' active' : isRestored ? ' done' : ''}`;
+ if (isIlluminated() && w.asset) {
+ const thumb = document.createElement('img');
+ thumb.className = 'win-pill-thumb';
+ thumb.src = `./assets/illuminated/windows/${w.asset}`;
+ thumb.alt = '';
+ thumb.loading = 'lazy';
+ thumb.decoding = 'async';
+ b.appendChild(thumb);
+ }
+ const label = document.createElement('span');
+ label.textContent = isMaster ? `✦ ${w.name}` : w.name;
+ b.appendChild(label);
  b.addEventListener('click', () => { activeWin = w.id; renderWinSelector(); renderWin(); playChime(523.25, 0.4, 0.024); });
  sel.appendChild(b);
  });
@@ -401,6 +447,15 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  const rotBtn = document.getElementById('winRotateSelBtn');
  rotBtn.disabled = st.selected === null || st.solved;
  rotBtn.style.opacity = rotBtn.disabled ? '0.5' : '1';
+ const mountBtn = document.getElementById('winMountChapelBtn');
+ if (mountBtn) {
+ const isRestored = appState.windowsRestored.includes(s.id);
+ const isMounted = Boolean(appState.chapelSettings && appState.chapelSettings.mountedWindow === s.id);
+ mountBtn.disabled = !isRestored;
+ mountBtn.style.opacity = isRestored ? '1' : '0.45';
+ mountBtn.classList.toggle('active', isMounted && isRestored);
+ mountBtn.textContent = isMounted && isRestored ? '✦ Mounted in Chapel' : 'Set as Chapel Window';
+ }
  }
 
  document.getElementById('winRotateSelBtn').addEventListener('click', () => {
@@ -469,12 +524,37 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  ensureWinState(s, true);
  renderWin();
  });
+ const mountChapelBtn = document.getElementById('winMountChapelBtn');
+ if (mountChapelBtn) {
+ mountChapelBtn.addEventListener('click', () => {
+ const s = WINS.find(x => x.id === activeWin) || WINS[0];
+ if (!appState.windowsRestored.includes(s.id)) {
+ showToast('Restore this window first to mount it in The Chapel.');
+ return;
+ }
+ if (!appState.chapelSettings) appState.chapelSettings = { mountedWindow: 'rose', burnDown: true, roomTone: false, showLancets: false, totalKindled: 0 };
+ appState.chapelSettings.mountedWindow = s.id;
+ saveState();
+ renderWin();
+ showToast(`${s.name} mounted in The Chapel oculus.`);
+ playChime(659.25, 0.45, 0.024);
+ });
+ }
 
  if (window.AbbeyShared) {
  window.AbbeyShared.getWindowList = () => WINS.map(w => ({ id: w.id, name: w.name }));
  window.AbbeyShared.getWindowCanvasById = (id) => {
  const found = WINS.find(w => w.id === id);
- return found ? getWindowCanvas(found) : null;
+ if (!found) return null;
+ if (isIlluminated()) {
+ const webp = ensureWindowWebp(found, () => {
+ if (typeof onEnter.chapel === 'function' && document.getElementById('tab-chapel')?.classList.contains('active')) {
+ onEnter.chapel();
+ }
+ });
+ if (webp) return webp;
+ }
+ return getWindowCanvas(found);
  };
  window.AbbeyShared.getWindowPaletteById = (id) => {
  const found = WINS.find(w => w.id === id);
@@ -482,7 +562,7 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  };
  }
  onEnter.windows = () => { updateModeUI(); renderWinSelector(); renderWin(); };
- onVisualModeChange(() => renderWin());
+ onVisualModeChange(() => { renderWinSelector(); renderWin(); });
  updateModeUI();
  renderWinSelector();
  renderWin();

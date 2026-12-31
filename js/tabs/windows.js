@@ -456,6 +456,24 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  mountBtn.classList.toggle('active', isMounted && isRestored);
  mountBtn.textContent = isMounted && isRestored ? '✦ Mounted in Chapel' : 'Set as Chapel Window';
  }
+ const fsTitle = document.getElementById('winFsTitle');
+ if (fsTitle) fsTitle.textContent = s.name.toUpperCase();
+ const fsBadge = document.getElementById('winFsBadge');
+ if (fsBadge) fsBadge.textContent = st.solved ? '✦ Restored' : `${shownCount} / 16`;
+ const fsHint = document.getElementById('winFsHintBtn');
+ if (fsHint) {
+ fsHint.classList.toggle('active', winGuide);
+ fsHint.textContent = winGuide ? 'Hide Hint' : 'Hint';
+ }
+ const fsMount = document.getElementById('winFsMountBtn');
+ if (fsMount) {
+ const isRestored = appState.windowsRestored.includes(s.id);
+ const isMounted = Boolean(appState.chapelSettings && appState.chapelSettings.mountedWindow === s.id);
+ fsMount.disabled = !isRestored;
+ fsMount.style.opacity = isRestored ? '1' : '0.45';
+ fsMount.classList.toggle('active', isMounted && isRestored);
+ fsMount.textContent = isMounted && isRestored ? '✦ In Chapel' : 'Set as Chapel Window';
+ }
  }
 
  document.getElementById('winRotateSelBtn').addEventListener('click', () => {
@@ -524,9 +542,7 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  ensureWinState(s, true);
  renderWin();
  });
- const mountChapelBtn = document.getElementById('winMountChapelBtn');
- if (mountChapelBtn) {
- mountChapelBtn.addEventListener('click', () => {
+ function mountActiveWindow() {
  const s = WINS.find(x => x.id === activeWin) || WINS[0];
  if (!appState.windowsRestored.includes(s.id)) {
  showToast('Restore this window first to mount it in The Chapel.');
@@ -538,8 +554,49 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  renderWin();
  showToast(`${s.name} mounted in The Chapel oculus.`);
  playChime(659.25, 0.45, 0.024);
- });
  }
+
+ const mountChapelBtn = document.getElementById('winMountChapelBtn');
+ if (mountChapelBtn) mountChapelBtn.addEventListener('click', mountActiveWindow);
+ const fsMountBtn = document.getElementById('winFsMountBtn');
+ if (fsMountBtn) fsMountBtn.addEventListener('click', mountActiveWindow);
+
+ let winFullscreen = false;
+ function setWinFullscreen(next) {
+ const ws = document.getElementById('winWorkspace');
+ if (!ws) return;
+ winFullscreen = Boolean(next);
+ ws.classList.toggle('is-fullscreen', winFullscreen);
+ document.body.classList.toggle('abbey-fs-locked', winFullscreen || Boolean(document.querySelector('.abbey-workspace.is-fullscreen')));
+ }
+ function stepActiveWindow(delta) {
+ const list = WINS.filter(w => isWinChUnlocked(w.ch || 1));
+ if (!list.length) return;
+ const idx = Math.max(0, list.findIndex(w => w.id === activeWin));
+ const next = list[(idx + delta + list.length) % list.length];
+ activeWin = next.id;
+ activeWinChapter = next.ch || 1;
+ renderWinSelector(); renderWin();
+ playChime(523.25, 0.35, 0.02);
+ }
+ document.getElementById('winFullscreenBtn')?.addEventListener('click', () => setWinFullscreen(true));
+ document.getElementById('winFsExitBtn')?.addEventListener('click', () => setWinFullscreen(false));
+ document.getElementById('winFsPrevBtn')?.addEventListener('click', () => stepActiveWindow(-1));
+ document.getElementById('winFsNextBtn')?.addEventListener('click', () => stepActiveWindow(1));
+ document.getElementById('winFsHintBtn')?.addEventListener('click', () => {
+ winGuide = !winGuide;
+ const gb = document.getElementById('winGuideBtn');
+ if (gb) { gb.classList.toggle('active', winGuide); gb.textContent = winGuide ? 'Hide Guide' : 'Show Guide'; }
+ renderWin();
+ });
+ document.getElementById('winFsResetBtn')?.addEventListener('click', () => {
+ const s = WINS.find(x => x.id === activeWin) || WINS[0];
+ ensureWinState(s, true);
+ renderWin();
+ });
+ window.addEventListener('keydown', e => {
+ if (e.key === 'Escape' && winFullscreen) setWinFullscreen(false);
+ });
 
  if (window.AbbeyShared) {
  window.AbbeyShared.getWindowList = () => WINS.map(w => ({ id: w.id, name: w.name }));

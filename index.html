@@ -609,10 +609,28 @@
  <div id="winChapterBar" class="chapter-bar" role="tablist" aria-label="Window Chapters"></div>
  <div id="windowSelector" class="flex-wrap-center" style="margin-bottom:14px;"></div>
 
+ <div id="winWorkspace" class="abbey-workspace win-workspace">
+ <div id="winFsHeader" class="abbey-fs-header" aria-label="Windows full-screen header">
+ <div class="abbey-fs-title-wrap">
+ <span id="winFsTitle" class="font-title abbey-fs-title">1. ROSE OF IONA</span>
+ <span id="winFsBadge" class="badge abbey-fs-badge">0 / 16</span>
+ </div>
+ <button id="winFsExitBtn" type="button" class="calm-btn abbey-fs-exit" aria-label="Exit Full Screen">✕ Exit Full Screen</button>
+ </div>
+ <div class="abbey-fs-stage">
  <div class="window-frame">
  <div id="winTitleLabel" class="font-title" style="text-align:center; font-size:0.76rem; color:var(--gold-light); margin-bottom:10px;">1. ROSE OF IONA</div>
  <div class="win-workshop-stage">
  <div id="glassGrid" class="glass-grid"></div>
+ </div>
+ </div>
+ </div>
+ <div id="winFsDock" class="abbey-fs-dock" aria-label="Windows full-screen controls">
+ <button id="winFsPrevBtn" type="button" class="pill-btn">‹ Prev</button>
+ <button id="winFsNextBtn" type="button" class="pill-btn">Next ›</button>
+ <button id="winFsHintBtn" type="button" class="pill-btn">Hint</button>
+ <button id="winFsResetBtn" type="button" class="pill-btn">Reset</button>
+ <button id="winFsMountBtn" type="button" class="pill-btn">Set as Chapel Window</button>
  </div>
  </div>
 
@@ -626,6 +644,7 @@
  <button id="winResetMovesBtn" type="button" class="pill-btn" title="Reset move counter without reshuffling">Reset Moves</button>
  <button id="winShuffleBtn" type="button" class="calm-btn">Reshuffle</button>
  <button id="winMountChapelBtn" type="button" class="pill-btn" title="Mount this restored window in The Chapel oculus">Set as Chapel Window</button>
+ <button id="winFullscreenBtn" type="button" class="calm-btn" title="Open Windows Workshop in Full Screen">⛶ Full Screen</button>
  </div>
  </div>
  </div>
@@ -654,9 +673,23 @@
  <button id="msGessoBtn" type="button" class="pill-btn" title="Embossed gesso & raised bosses">Gesso: Off</button>
  <button id="msGoldLeafBtn" type="button" class="pill-btn" title="Burnished shell-gold shimmer on gold regions">Shell Gold: On</button>
  <button id="msFillMatchBtn" type="button" class="pill-btn" title="When On, tapping a compartment fills all symmetrical counterparts at once">Fill Matching: Off</button>
- <button id="msZoomBtn" type="button" class="pill-btn" title="Toggle 1x / 2x zoom to tap fine interlace details">Zoom: 1×</button>
+ <button id="msZoomBtn" type="button" class="pill-btn" title="Cycle 1x / 2x / 3x zoom to tap fine interlace details">Zoom: 1×</button>
+ <button id="msFullscreenBtn" type="button" class="calm-btn" title="Open Scriptorium in Full Screen">⛶ Full Screen</button>
  </div>
 
+ <div id="msWorkspace" class="abbey-workspace ms-workspace">
+ <div id="msFsHeader" class="abbey-fs-header" aria-label="Scriptorium full-screen header">
+ <div class="abbey-fs-title-wrap">
+ <span id="msFsTitle" class="font-title abbey-fs-title">1. LINDISFARNE CROSS</span>
+ <span id="msFsPct" class="badge abbey-fs-badge">0%</span>
+ </div>
+ <div class="abbey-fs-actions">
+ <button id="msFsZoomBtn" type="button" class="pill-btn">Zoom: 1×</button>
+ <button id="msFsUndoBtn" type="button" class="pill-btn" disabled>↶ Undo</button>
+ <button id="msFsExitBtn" type="button" class="calm-btn abbey-fs-exit" aria-label="Exit Full Screen">✕ Exit Full Screen</button>
+ </div>
+ </div>
+ <div class="abbey-fs-stage">
  <div class="desk-frame">
  <div id="msTitleLabel" class="font-title" style="text-align:center; font-size:0.75rem; color:var(--gold-light); margin-bottom:8px;">1. LINDISFARNE CROSS</div>
  <div id="msVellumCard" class="vellum-card ms-leaf-shimmer ms-tooth ms-raster-stage" style="aspect-ratio:1/1;">
@@ -667,6 +700,17 @@
  </div>
  <svg id="scriptoriumSvg" class="hidden" viewBox="0 0 500 500" style="width:100%; height:100%; display:block; touch-action:none; user-select:none;" aria-label="Illuminated plate"></svg>
  <div id="msSealStamp" class="ms-seal-stamp hidden" aria-hidden="true">PAX</div>
+ </div>
+ </div>
+ </div>
+ <div id="msFsDock" class="abbey-fs-dock ms-fs-dock" aria-label="Scriptorium full-screen controls">
+ <div id="msFsPalette" class="flex-wrap-center ms-fs-palette"></div>
+ <div class="flex-wrap-center ms-fs-tools">
+ <button id="msFsGoldBtn" type="button" class="pill-btn">Shell Gold</button>
+ <button id="msFsGessoBtn" type="button" class="pill-btn">Gesso</button>
+ <button id="msFsMatchBtn" type="button" class="pill-btn">Fill Match</button>
+ <button id="msFsAutoBtn" type="button" class="calm-btn active">Auto</button>
+ </div>
  </div>
  </div>
 

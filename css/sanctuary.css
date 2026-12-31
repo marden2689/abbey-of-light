@@ -2482,4 +2482,143 @@
 .gt-piece { pointer-events: none; transition: transform 0.14s ease; }
 .gt-legal-dot { pointer-events: none; }
 
+/* ============================================================
+ * PWA-SAFE FULL-SCREEN WORKSPACES (Scriptorium & Windows)
+ * ============================================================ */
+body.abbey-fs-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+.abbey-fs-header,
+.abbey-fs-dock {
+  display: none;
+}
+.abbey-workspace.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(circle at 50% 42%, #231c2b 0%, #120e17 65%, #09070d 100%);
+  padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+  gap: 8px;
+}
+[data-visual="illuminated"] .abbey-workspace.is-fullscreen {
+  background: radial-gradient(circle at 50% 42%, #241b14 0%, #120d09 68%, #090705 100%);
+}
+.abbey-workspace.is-fullscreen .abbey-fs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(18, 14, 24, 0.90);
+  border: 1px solid rgba(224, 168, 38, 0.30);
+}
+.abbey-fs-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.abbey-fs-title {
+  font-size: 0.74rem;
+  color: var(--gold-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.abbey-fs-badge {
+  font-size: 0.68rem;
+  padding: 2px 8px;
+}
+.abbey-fs-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.abbey-fs-exit {
+  min-height: 32px;
+  padding: 5px 11px;
+  font-size: 0.74rem;
+  border-color: rgba(247, 214, 130, 0.68);
+  color: #fff6e0;
+}
+.abbey-workspace.is-fullscreen .abbey-fs-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.abbey-workspace.is-fullscreen #msTitleLabel,
+.abbey-workspace.is-fullscreen #winTitleLabel {
+  display: none !important;
+}
+.ms-workspace.is-fullscreen .desk-frame {
+  width: min(calc(100vw - 24px), calc(100dvh - 205px));
+  max-width: 100%;
+  max-height: 100%;
+  padding: 6px;
+  margin: 0;
+}
+.ms-workspace.is-fullscreen #msVellumCard {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.win-workspace.is-fullscreen .window-frame {
+  width: min(calc(100vw - 16px), calc((100dvh - 155px) * 0.75));
+  max-width: 100%;
+  max-height: 100%;
+  padding: 0;
+  margin: 0;
+}
+[data-visual="classic"] .win-workspace.is-fullscreen .window-frame {
+  width: min(calc(100vw - 24px), calc(100dvh - 165px));
+  padding: 12px;
+}
+.win-workspace.is-fullscreen .win-workshop-stage {
+  width: 100%;
+  max-width: none;
+  max-height: 100%;
+}
+.abbey-workspace.is-fullscreen .abbey-fs-dock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(18, 14, 24, 0.92);
+  border: 1px solid rgba(224, 168, 38, 0.28);
+}
+.ms-fs-dock {
+  flex-direction: column;
+  gap: 7px;
+}
+.ms-fs-palette {
+  gap: 8px;
+}
+.ms-fs-palette .swatch {
+  width: 30px;
+  height: 30px;
+}
+.ms-fs-tools {
+  gap: 6px;
+}
+
+
 

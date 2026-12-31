@@ -11,15 +11,16 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  *    - scriptorium/classic/*.webp serves Classic Mode AND doubles
  *      as the hidden offscreen connected-component Region ID mask.
  *    - scriptorium/illuminated/*.webp serves Illuminated Mode AND
- *      is sampled to auto-lock pre-gilded gold-leaf regions.
+ *      is sampled (2px-eroded core) to auto-lock genuine gold leaf.
  * ============================================================ */
  export function initScriptorium() {
  const EMPTY = '#efe1c1';
  const MASK_SIZE = 448;
  const INK_LUMA_THRESHOLD = 185;
- const MIN_REGION_AREA = Math.round(MASK_SIZE * MASK_SIZE * 0.0012); // ~241px (~0.12% of plate)
+ const MIN_REGION_AREA = 15; // preserves small triquetra pockets & letter counters
  const PACE_MS = { slow: 380, contemplative: 165, brisk: 65 };
- const INSULAR_PALETTE = ['woad', 'vermilion', 'orpiment', 'malachite', 'tyrian', 'ochre'];
+ // Strictly the 5 rich Insular pigments (excludes Ochre/Swatch #6, Cream, & Eraser)
+ const AUTO_PALETTE = ['orpiment', 'woad', 'malachite', 'vermilion', 'tyrian'];
 
  const maskCache = {};    // plateId -> mask object
  const maskPromises = {}; // reqKey -> Promise
@@ -88,6 +89,12 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  ];
  }
 
+ function isPaleHighlight(hex) {
+ if (!hex || hex.toLowerCase() === EMPTY.toLowerCase()) return false;
+ const [r, g, b] = hexToRgb(hex);
+ return (0.299 * r + 0.587 * g + 0.114 * b) > 215;
+ }
+
  function rgbToHsvSV(r, g, b) {
  const rn = r / 255, gn = g / 255, bn = b / 255;
  const mx = Math.max(rn, gn, bn);
@@ -118,9 +125,16 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  return `./assets/illuminated/scriptorium/illuminated/${s.asset}`;
  }
 
- /* Cluster regions into Spatial Symmetry Groups via union-find across
-  * vertical, horizontal, 180°, and 90°/270° mirror/rotational symmetries. */
- function assignSymmetryGroups(regions, W, H) {
+ /* True 4-way Dihedral (D4) symmetry clustering — folds every centroid into the
+  * canonical octant around (0.5, 0.5), unifying all 8 symmetries of the square
+  * (H/V mirrors, 90°/180°/270° rotations, and both diagonal reflections). */
+ function foldD4(cx, cy) {
+ const dx = Math.abs(cx - 0.5);
+ const dy = Math.abs(cy - 0.5);
+ return [Math.max(dx, dy), Math.min(dx, dy)];
+ }
+
+ function assignSymmetryGroups(regions) {
  const n = regions.length;
  if (n === 0) return;
  const parent = Array.from({ length: n }, (_, i) => i);
@@ -133,31 +147,22 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  if (ra !== rb) parent[rb] = ra;
  };
 
- const TOL = 0.05;      // 5% normalized centroid tolerance
- const AREA_MIN = 0.65; // ~35% area tolerance
+ const OCTANT_TOL = 0.036; // folded octant centroid tolerance
+ const AREA_RATIO = 0.62;  // ~38% area tolerance
 
  for (let i = 0; i < n; i++) {
  const ri = regions[i];
- const cxi = ri.cx, cyi = ri.cy, ai = ri.count;
- const targets = [
- [1 - cxi, cyi],      // vertical mirror
- [cxi, 1 - cyi],      // horizontal mirror
- [1 - cxi, 1 - cyi],  // 180° rotational
- [1 - cyi, cxi],      // 90° rotational
- [cyi, 1 - cxi]       // 270° rotational
- ];
+ const fi = foldD4(ri.cx, ri.cy);
+ const ai = ri.count;
  for (let j = i + 1; j < n; j++) {
  const rj = regions[j];
  if (ri.isPreGilded !== rj.isPreGilded) continue;
  const aj = rj.count;
- const ratio = Math.min(ai, aj) / Math.max(ai, aj);
- if (ratio < AREA_MIN) continue;
- let matched = false;
- for (let t = 0; t < targets.length; t++) {
- const d = Math.hypot(rj.cx - targets[t][0], rj.cy - targets[t][1]);
- if (d <= TOL) { matched = true; break; }
+ if (Math.min(ai, aj) / Math.max(ai, aj) < AREA_RATIO) continue;
+ const fj = foldD4(rj.cx, rj.cy);
+ if (Math.hypot(fi[0] - fj[0], fi[1] - fj[1]) <= OCTANT_TOL) {
+ union(i, j);
  }
- if (matched) union(i, j);
  }
  }
 
@@ -168,7 +173,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  groupMap.get(root).push(r);
  });
 
- // Sort groups from center outward so neighboring concentric rings contrast in Insular colors
+ // Order center-outward (tie-break by descending area) across the 5 rich Insular pigments
  const groups = Array.from(groupMap.values()).map(members => {
  const avgDist = members.reduce((acc, m) => acc + m.dist, 0) / members.length;
  const avgArea = members.reduce((acc, m) => acc + m.count, 0) / members.length;
@@ -176,8 +181,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }).sort((a, b) => (a.avgDist - b.avgDist) || (b.avgArea - a.avgArea));
 
  groups.forEach((grp, gIdx) => {
- // Rich authentic Insular color cycling across concentric rings/symmetry families
- const sug = INSULAR_PALETTE[gIdx % INSULAR_PALETTE.length];
+ const sug = AUTO_PALETTE[gIdx % AUTO_PALETTE.length];
  grp.members.forEach(m => {
  m.symGroup = gIdx;
  m.sug = sug;
@@ -215,7 +219,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const regions = [];
  const stack = [];
  const keyToRegion = {};
- const tinyPixels = []; // absorb tiny noise slivers into adjacent valid regions
+ const tinyPixels = []; // sub-15px noise speckles absorbed into adjacent paintable region
  let rawId = 0;
 
  for (let sy = 0; sy < H; sy++) {
@@ -231,12 +235,12 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const compPx = [];
  let count = 0, touchesEdge = false;
  let sumX = 0, sumY = 0;
- let sumR = 0, sumG = 0, sumB = 0, sumS = 0, sumV = 0;
  let minX = sx, maxX = sx, minY = sy, maxY = sy;
 
  while (stack.length > 0) {
  const cur = stack.pop();
  count++;
+ compPx.push(cur);
  const cx = cur % W;
  const cy = (cur / W) | 0;
  sumX += cx; sumY += cy;
@@ -246,16 +250,6 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  if (cy < minY) minY = cy;
  if (cy > maxY) maxY = cy;
 
- if (count <= MIN_REGION_AREA) compPx.push(cur);
-
- if (iData) {
- const ip = cur * 4;
- const ir = iData[ip], ig = iData[ip + 1], ib = iData[ip + 2];
- sumR += ir; sumG += ig; sumB += ib;
- const [sv, vv] = rgbToHsvSV(ir, ig, ib);
- sumS += sv; sumV += vv;
- }
-
  if (cx > 0 && !isWall[cur - 1] && rawLabels[cur - 1] === -1) { rawLabels[cur - 1] = rawId; stack.push(cur - 1); }
  if (cx < W - 1 && !isWall[cur + 1] && rawLabels[cur + 1] === -1) { rawLabels[cur + 1] = rawId; stack.push(cur + 1); }
  if (cy > 0 && !isWall[cur - W] && rawLabels[cur - W] === -1) { rawLabels[cur - W] = rawId; stack.push(cur - W); }
@@ -263,12 +257,36 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
 
  if (!touchesEdge && count >= MIN_REGION_AREA) {
- const avgR = iData ? sumR / count : 240;
- const avgG = iData ? sumG / count : 230;
- const avgB = iData ? sumB / count : 205;
- const avgS = iData ? sumS / count : 0;
- const avgV = iData ? sumV / count : 1;
- const isPreGilded = Boolean(iData && ((avgS >= 0.22 && (avgR - avgB) >= 18) || avgV < 0.72));
+ // Sample 2px-eroded interior core against illuminated plate so specular highlights
+ // on real gold leaf stay locked while low-saturation cream vellum stays paintable.
+ let isPreGilded = false;
+ if (iData) {
+ let sr = 0, sg = 0, sb = 0, ss = 0, sv = 0;
+ let csr = 0, csg = 0, csb = 0, css = 0, csv = 0, ccnt = 0;
+ for (let k = 0; k < compPx.length; k++) {
+ const cur = compPx[k];
+ const cx = cur % W, cy = (cur / W) | 0;
+ const ip = cur * 4;
+ const ir = iData[ip], ig = iData[ip + 1], ib = iData[ip + 2];
+ const [svv, vvv] = rgbToHsvSV(ir, ig, ib);
+ sr += ir; sg += ig; sb += ib; ss += svv; sv += vvv;
+ if (cx >= 2 && cx < W - 2 && cy >= 2 && cy < H - 2) {
+ if (rawLabels[cur - 1] === rawId && rawLabels[cur + 1] === rawId &&
+     rawLabels[cur - W] === rawId && rawLabels[cur + W] === rawId &&
+     rawLabels[cur - 2] === rawId && rawLabels[cur + 2] === rawId &&
+     rawLabels[cur - W * 2] === rawId && rawLabels[cur + W * 2] === rawId) {
+ csr += ir; csg += ig; csb += ib; css += svv; csv += vvv; ccnt++;
+ }
+ }
+ }
+ const useCore = ccnt >= 5;
+ const avgS = useCore ? css / ccnt : ss / count;
+ const avgV = useCore ? csv / ccnt : sv / count;
+ const avgRB = useCore ? (csr - csb) / ccnt : (sr - sb) / count;
+ // Clean separation: cream vellum S≈0.10–0.16, RB≈26–38; gold leaf S≈0.38–0.56, RB≈92–106
+ isPreGilded = (avgS >= 0.25 && avgRB >= 52) || (avgV < 0.65);
+ }
+
  const regIndex = regions.length;
  const normCx = (sumX / count) / W;
  const normCy = (sumY / count) / H;
@@ -276,7 +294,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  regions.push({
  rawId, id: regIndex, key: `m_${regIndex}`, count,
  isPreGilded, cx: normCx, cy: normCy, dist,
- symGroup: regIndex, sug: INSULAR_PALETTE[regIndex % INSULAR_PALETTE.length],
+ symGroup: regIndex, sug: AUTO_PALETTE[regIndex % AUTO_PALETTE.length],
  minX, maxX, minY, maxY
  });
  keyToRegion[rawId] = regIndex;
@@ -287,8 +305,8 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
  }
 
- // Compute cohesive Spatial Symmetry Groups across all valid regions
- assignSymmetryGroups(regions, W, H);
+ // Compute D4 Symmetry Groups across all valid regions
+ assignSymmetryGroups(regions);
 
  // Remap labels to compact region IDs (-1 for wall / margin / noise)
  const labels = new Int32Array(total);
@@ -300,7 +318,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
  }
 
- // Absorb tiny noise slivers into nearest valid neighbor region (2px radius check)
+ // Absorb sub-15px noise speckles into nearest valid neighbor region (2px search)
  for (let k = 0; k < tinyPixels.length; k++) {
  const idx = tinyPixels[k];
  const tx = idx % W, ty = (idx / W) | 0;
@@ -339,7 +357,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
  const bleedLabels = src;
 
- // Precompute subtle border proximity (1–3px from compartment edge) for tempera edge-darkening
+ // Border proximity (1–2px from compartment edge) for soft tempera edge-darkening
  const borderShade = new Uint8Array(total);
  for (let y = 2; y < H - 2; y++) {
  const row = y * W;
@@ -355,15 +373,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
  }
 
- return {
- width: W,
- height: H,
- labels,
- bleedLabels,
- borderShade,
- regions,
- gildedReady: Boolean(iData)
- };
+ return { width: W, height: H, labels, bleedLabels, borderShade, regions, gildedReady: Boolean(iData) };
  }
 
  function ensurePlateMask(s, needIllum) {
@@ -389,7 +399,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  return p;
  }
 
- /* Legacy SVG fallback retained for offline error recovery & Chapel preview helper */
+ /* Legacy SVG fallback retained strictly for offline/error recovery */
  function plateSvg(s, idx) {
  const ink = '#3a2617';
  const rot = (idx * 90) % 360;
@@ -417,9 +427,11 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  let lastSweepKey = null;
  let renderToken = 0;
 
- // 1x / 2x Zoom + single-finger pan state
+ // 1x / 2x / 3x Zoom + pan (single-finger when zoomed, two-finger anytime)
  let msZoom = 1, msPanX = 0, msPanY = 0;
  let dragActive = false, dragMoved = false, dragStartX = 0, dragStartY = 0, panStartX = 0, panStartY = 0;
+ let twoFingerPan = false, twoStartX = 0, twoStartY = 0;
+ let isFullscreen = false;
 
  const undoStack = {}, redoStack = {};
  function getUndo(id) { if (!undoStack[id]) undoStack[id] = []; return undoStack[id]; }
@@ -455,26 +467,57 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  msPanY = Math.max(-maxY, Math.min(maxY, msPanY));
  inner.style.transform = `translate(${msPanX.toFixed(1)}px, ${msPanY.toFixed(1)}px) scale(${msZoom})`;
  }
- const zb = document.getElementById('msZoomBtn');
- if (zb) {
+ ['msZoomBtn', 'msFsZoomBtn'].forEach(id => {
+ const zb = document.getElementById(id);
+ if (!zb) return;
  zb.classList.toggle('active', msZoom > 1);
- zb.textContent = msZoom > 1 ? 'Zoom: 2×' : 'Zoom: 1×';
- }
+ zb.textContent = `Zoom: ${msZoom}×`;
+ });
  }
 
- function renderPigments() {
- const el = document.getElementById('pigmentPalette'); el.innerHTML = '';
+ function cycleZoom() {
+ msZoom = msZoom === 1 ? 2 : (msZoom === 2 ? 3 : 1);
+ if (msZoom === 1) { msPanX = 0; msPanY = 0; }
+ applyZoomTransform();
+ }
+
+ function setFullscreen(next) {
+ const ws = document.getElementById('msWorkspace');
+ if (!ws) return;
+ isFullscreen = Boolean(next);
+ ws.classList.toggle('is-fullscreen', isFullscreen);
+ document.body.classList.toggle('abbey-fs-locked', isFullscreen || Boolean(document.querySelector('.abbey-workspace.is-fullscreen')));
+ if (!isFullscreen) {
+ msZoom = 1; msPanX = 0; msPanY = 0;
+ }
+ requestAnimationFrame(() => applyZoomTransform());
+ }
+
+ function renderPaletteInto(el) {
+ if (!el) return;
+ el.innerHTML = '';
  PIGMENTS.forEach(p => {
  const b = document.createElement('button');
- b.type = 'button'; b.className = `swatch${activePigment === p.id ? ' active' : ''}`; b.title = p.name;
- b.style.background = p.id === 'erase' ? `repeating-linear-gradient(45deg, ${EMPTY}, ${EMPTY} 5px, #d7c39c 5px, #d7c39c 10px)` : p.hex;
+ b.type = 'button';
+ b.className = `swatch${activePigment === p.id ? ' active' : ''}`;
+ b.title = p.name;
+ b.setAttribute('aria-label', p.name);
+ b.style.background = p.id === 'erase'
+ ? `repeating-linear-gradient(45deg, ${EMPTY}, ${EMPTY} 5px, #d7c39c 5px, #d7c39c 10px)`
+ : p.hex;
  b.addEventListener('click', () => {
  activePigment = p.id;
  document.getElementById('activePigmentLabel').textContent = p.name;
- renderPigments(); playChime(523.25, 0.3, 0.02);
+ renderPigments();
+ playChime(523.25, 0.3, 0.02);
  });
  el.appendChild(b);
  });
+ }
+
+ function renderPigments() {
+ renderPaletteInto(document.getElementById('pigmentPalette'));
+ renderPaletteInto(document.getElementById('msFsPalette'));
  }
 
  function renderMsSelector() {
@@ -547,8 +590,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  function applyTapToRegion(s, reg) {
  const mask = maskCache[s.id];
  if (fillMatchMode && mask) {
- const illum = isIlluminated();
- const peers = getActiveRegions(mask, illum).filter(r => r.symGroup === reg.symGroup);
+ const peers = getActiveRegions(mask, isIlluminated()).filter(r => r.symGroup === reg.symGroup);
  applyRegionBatch(s, peers.length ? peers : [reg], true);
  } else {
  applyRegionBatch(s, [reg], true);
@@ -574,6 +616,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const fills = appState.plateFills[s.id] || {};
  const ss = ensureScriptoriumSettings();
  const regRgb = new Array(mask.regions.length).fill(null);
+ const regIsWhite = new Uint8Array(mask.regions.length);
  const regGold = new Uint8Array(mask.regions.length);
  const regGuideRgb = new Array(mask.regions.length).fill(null);
 
@@ -586,6 +629,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const hex = fills[r.key];
  if (hex && hex !== EMPTY) {
  regRgb[r.id] = hexToRgb(hex);
+ if (isPaleHighlight(hex)) regIsWhite[r.id] = 1;
  if (ss.shellGold && hex.toLowerCase() === '#e0a826') regGold[r.id] = 1;
  painted++;
  } else if (msGuide) {
@@ -608,21 +652,25 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
  if (bid !== -1) {
  const rgb = regRgb[bid];
- if (rgb) {
- // Hand-painted medieval tempera modulation: soft edge darkening + gentle parchment grain
- const n = (((x * 37 + y * 17) ^ (x * 13 - y * 29)) & 15) - 7; // -7..+8
- const edge = bShade[i]; // 0 interior, 1 near edge, 2 right at border
+ if (rgb && !regIsWhite[bid]) {
+ const n = (((x * 37 + y * 17) ^ (x * 13 - y * 29)) & 15) - 7;
+ const edge = bShade[i];
  const shade = edge === 2 ? -14 : (edge === 1 ? -6 : 0);
- const r = Math.max(0, Math.min(255, rgb[0] + n + shade));
- const g = Math.max(0, Math.min(255, rgb[1] + n + shade));
- const b = Math.max(0, Math.min(255, rgb[2] + (n >> 1) + shade));
- const alpha = 224 + (n & 15); // ~0.88 - 0.94 alpha so vellum fiber shows through
- fd[p] = r; fd[p + 1] = g; fd[p + 2] = b; fd[p + 3] = Math.min(240, alpha);
+ fd[p] = Math.max(0, Math.min(255, rgb[0] + n + shade));
+ fd[p + 1] = Math.max(0, Math.min(255, rgb[1] + n + shade));
+ fd[p + 2] = Math.max(0, Math.min(255, rgb[2] + (n >> 1) + shade));
+ fd[p + 3] = Math.min(240, 224 + (n & 15));
  }
  }
 
  const rid = labels[i];
  if (rid === -1) continue;
+
+ // Deliberate pale/white pigment renders via source-over (~0.75 opacity) on overlay layer
+ if (regRgb[rid] && regIsWhite[rid]) {
+ const wrgb = regRgb[rid];
+ od[p] = wrgb[0]; od[p + 1] = wrgb[1]; od[p + 2] = wrgb[2]; od[p + 3] = 191;
+ }
 
  const guide = regGuideRgb[rid];
  if (guide) {
@@ -659,8 +707,14 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
  function updateMetaUI(s, painted, total) {
  const ss = ensureScriptoriumSettings();
+ const pct = total > 0 ? Math.round((painted / total) * 100) : 0;
  document.getElementById('msTitleLabel').textContent = s.name.toUpperCase();
  document.getElementById('msProgressBadge').textContent = `${painted} / ${total} Regions`;
+ const fsTitle = document.getElementById('msFsTitle');
+ if (fsTitle) fsTitle.textContent = s.name.toUpperCase();
+ const fsPct = document.getElementById('msFsPct');
+ if (fsPct) fsPct.textContent = `${pct}%`;
+
  const done = (total > 0 && painted === total) || appState.platesIlluminated.includes(s.id);
  const banner = document.getElementById('msCompleteBanner');
  banner.classList.toggle('hidden', !done);
@@ -687,17 +741,33 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  ? `${s.motto} — “${s.sub}”`
  : (mode === 'verse' ? s.verse : `${s.motto} · ${s.tradition}`);
 
- document.getElementById('msUndoBtn').disabled = getUndo(s.id).length === 0;
+ const noUndo = getUndo(s.id).length === 0;
+ document.getElementById('msUndoBtn').disabled = noUndo;
+ const fsUndo = document.getElementById('msFsUndoBtn');
+ if (fsUndo) fsUndo.disabled = noUndo;
  document.getElementById('msRedoBtn').disabled = getRedo(s.id).length === 0;
+
  document.getElementById('msGessoBtn').classList.toggle('active', Boolean(ss.gesso));
  document.getElementById('msGessoBtn').textContent = ss.gesso ? 'Gesso: On' : 'Gesso: Off';
+ const fsGesso = document.getElementById('msFsGessoBtn');
+ if (fsGesso) fsGesso.classList.toggle('active', Boolean(ss.gesso));
+
  document.getElementById('msGoldLeafBtn').classList.toggle('active', Boolean(ss.shellGold));
  document.getElementById('msGoldLeafBtn').textContent = ss.shellGold ? 'Shell Gold: On' : 'Shell Gold: Off';
+ const fsGold = document.getElementById('msFsGoldBtn');
+ if (fsGold) fsGold.classList.toggle('active', Boolean(ss.shellGold));
+
  const fmBtn = document.getElementById('msFillMatchBtn');
  if (fmBtn) {
  fmBtn.classList.toggle('active', fillMatchMode);
  fmBtn.textContent = fillMatchMode ? 'Fill Matching: On' : 'Fill Matching: Off';
  }
+ const fsMatch = document.getElementById('msFsMatchBtn');
+ if (fsMatch) {
+ fsMatch.classList.toggle('active', fillMatchMode);
+ fsMatch.textContent = fillMatchMode ? 'Match: On' : 'Fill Match';
+ }
+
  document.querySelectorAll('[data-ms-pace]').forEach(b => b.classList.toggle('active', b.getAttribute('data-ms-pace') === (ss.pace || 'contemplative')));
  document.getElementById('msStatFolios').textContent = String(appState.platesIlluminated.length);
  document.getElementById('msStatStrokes').textContent = String(Number(ss.strokes) || 0);
@@ -783,16 +853,17 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  });
  }
 
- /* Forgiving mobile hit-test: exact pixel first, then concentric rings up to 20 CSS px
-  * prioritizing UNFILLED paintable compartments over already-filled ones. */
- function hitTestMask(e) {
+ /* Tight hit-test: direct pixel always wins; nearest-region fallback ONLY triggers
+  * on non-paintable divider pixels within 12 CSS px, strictly prioritizing
+  * unfilled & smaller knotwork regions over large already-painted backgrounds. */
+ function hitTestMask(clientX, clientY) {
  const fillCanvas = document.getElementById('msFillCanvas');
  const mask = maskCache[activePlate];
  if (!fillCanvas || !mask) return null;
  const rect = fillCanvas.getBoundingClientRect();
  if (!rect.width || !rect.height) return null;
- const x0 = Math.floor(((e.clientX - rect.left) / rect.width) * mask.width);
- const y0 = Math.floor(((e.clientY - rect.top) / rect.height) * mask.height);
+ const x0 = Math.floor(((clientX - rect.left) / rect.width) * mask.width);
+ const y0 = Math.floor(((clientY - rect.top) / rect.height) * mask.height);
  const illum = isIlluminated();
  const fills = appState.plateFills[activePlate] || {};
 
@@ -808,25 +879,60 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const exact = checkPixel(x0, y0);
  if (exact) return exact;
 
- const maxR = Math.min(36, Math.max(4, Math.round((20 / rect.width) * mask.width)));
- let bestFilled = null;
+ const maxR = Math.min(20, Math.max(3, Math.round((12 / rect.width) * mask.width)));
+ const candidates = new Map();
  for (let r = 1; r <= maxR; r++) {
  const steps = Math.max(8, Math.round(r * 6));
  for (let k = 0; k < steps; k++) {
  const ang = (k / steps) * Math.PI * 2;
  const reg = checkPixel(Math.round(x0 + Math.cos(ang) * r), Math.round(y0 + Math.sin(ang) * r));
  if (!reg) continue;
- if (!fills[reg.key]) return reg; // prioritize unfilled nearby region!
- if (!bestFilled) bestFilled = reg;
+ if (!candidates.has(reg.id)) {
+ candidates.set(reg.id, { reg, dist: r, unfilled: !fills[reg.key] });
  }
- if (bestFilled && r >= 6) return bestFilled;
  }
- return bestFilled;
+ }
+ if (candidates.size === 0) return null;
+ // Prioritize: (1) unfilled over filled, (2) smaller knotwork cell over huge bg, (3) closer
+ const ranked = Array.from(candidates.values()).sort((a, b) => {
+ if (a.unfilled !== b.unfilled) return a.unfilled ? -1 : 1;
+ const aSmall = a.reg.count < 600, bSmall = b.reg.count < 600;
+ if (aSmall !== bSmall) return aSmall ? -1 : 1;
+ return (a.dist - b.dist) || (a.reg.count - b.reg.count);
+ });
+ return ranked[0].reg;
  }
 
  const fillCanvasEl = document.getElementById('msFillCanvas');
  if (fillCanvasEl) {
+ fillCanvasEl.addEventListener('touchstart', e => {
+ if (e.touches.length === 2) {
+ twoFingerPan = true;
+ dragActive = false;
+ sweeping = false;
+ twoStartX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+ twoStartY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+ panStartX = msPanX;
+ panStartY = msPanY;
+ e.preventDefault();
+ }
+ }, { passive: false });
+ fillCanvasEl.addEventListener('touchmove', e => {
+ if (twoFingerPan && e.touches.length === 2) {
+ const mx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+ const my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+ msPanX = panStartX + (mx - twoStartX);
+ msPanY = panStartY + (my - twoStartY);
+ applyZoomTransform();
+ e.preventDefault();
+ }
+ }, { passive: false });
+ fillCanvasEl.addEventListener('touchend', e => {
+ if (e.touches.length < 2) twoFingerPan = false;
+ });
+
  fillCanvasEl.addEventListener('pointerdown', e => {
+ if (twoFingerPan) return;
  e.preventDefault();
  if (msZoom > 1) {
  dragActive = true;
@@ -838,13 +944,14 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  return;
  }
  const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
- const reg = hitTestMask(e);
+ const reg = hitTestMask(e.clientX, e.clientY);
  if (!reg) return;
  sweeping = true;
  lastSweepKey = reg.key;
  applyTapToRegion(s, reg);
  });
  fillCanvasEl.addEventListener('pointermove', e => {
+ if (twoFingerPan) return;
  if (dragActive && msZoom > 1) {
  const dx = e.clientX - dragStartX;
  const dy = e.clientY - dragStartY;
@@ -858,7 +965,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
  if (!sweeping) return;
  const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
- const reg = hitTestMask(e);
+ const reg = hitTestMask(e.clientX, e.clientY);
  if (!reg || reg.key === lastSweepKey) return;
  lastSweepKey = reg.key;
  applyTapToRegion(s, reg);
@@ -869,7 +976,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  dragActive = false;
  if (wasTap) {
  const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
- const reg = hitTestMask(e);
+ const reg = hitTestMask(e.clientX, e.clientY);
  if (reg) applyTapToRegion(s, reg);
  }
  }
@@ -880,14 +987,12 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
  window.addEventListener('pointerup', () => { sweeping = false; dragActive = false; lastSweepKey = null; });
  window.addEventListener('pointercancel', () => { sweeping = false; dragActive = false; lastSweepKey = null; });
-
- document.getElementById('msFilterBtn').addEventListener('click', e => {
- filterMode = filterMode === 'all' ? 'todo' : (filterMode === 'todo' ? 'done' : 'all');
- e.target.textContent = `Filter: ${filterMode === 'all' ? 'All' : (filterMode === 'todo' ? 'In Progress' : 'Illuminated')}`;
- renderMsSelector();
+ window.addEventListener('resize', () => { if (isFullscreen || msZoom > 1) applyZoomTransform(); });
+ window.addEventListener('keydown', e => {
+ if (e.key === 'Escape' && isFullscreen) setFullscreen(false);
  });
 
- document.getElementById('msUndoBtn').addEventListener('click', () => {
+ function doUndo() {
  const u = getUndo(activePlate);
  const step = u.pop();
  if (!step) return;
@@ -899,9 +1004,9 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  else delete appState.plateFills[activePlate][it.rid];
  });
  playQuillStroke(true); saveState(); renderMs();
- });
+ }
 
- document.getElementById('msRedoBtn').addEventListener('click', () => {
+ function doRedo() {
  const r = getRedo(activePlate);
  const step = r.pop();
  if (!step) return;
@@ -913,67 +1018,15 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  else delete appState.plateFills[activePlate][it.rid];
  });
  playQuillStroke(false); saveState(); renderMs();
- });
+ }
 
- document.getElementById('msGessoBtn').addEventListener('click', () => {
- const ss = ensureScriptoriumSettings();
- ss.gesso = !ss.gesso; saveState(); renderMs();
- });
-
- document.getElementById('msFillMatchBtn').addEventListener('click', () => {
+ function toggleFillMatch() {
  fillMatchMode = !fillMatchMode;
- updateMetaUI(
- PLATES.find(x => x.id === activePlate) || PLATES[0],
- Object.keys(appState.plateFills[activePlate] || {}).filter(k => k.startsWith('m_')).length,
- maskCache[activePlate] ? getActiveRegions(maskCache[activePlate], isIlluminated()).length : 0
- );
- showToast(fillMatchMode ? 'Fill Matching On: tap fills symmetrical counterparts.' : 'Fill Matching Off: tap paints a single region.');
+ showToast(fillMatchMode ? 'Fill Matching On: tap fills all D4 symmetrical counterparts.' : 'Fill Matching Off: tap paints a single region.');
  renderMs();
- });
-
- const zoomBtn = document.getElementById('msZoomBtn');
- if (zoomBtn) {
- zoomBtn.addEventListener('click', () => {
- msZoom = msZoom > 1 ? 1 : 2;
- if (msZoom === 1) { msPanX = 0; msPanY = 0; }
- applyZoomTransform();
- });
  }
 
- document.getElementById('msGoldLeafBtn').addEventListener('click', () => {
- const ss = ensureScriptoriumSettings();
- ss.shellGold = !ss.shellGold; saveState(); renderMs();
- });
-
- document.querySelectorAll('[data-ms-text]').forEach(btn => {
- btn.addEventListener('click', () => {
- ensureScriptoriumSettings().textMode = btn.getAttribute('data-ms-text');
- saveState(); renderMs();
- });
- });
-
- document.querySelectorAll('[data-ms-pace]').forEach(btn => {
- btn.addEventListener('click', () => {
- ensureScriptoriumSettings().pace = btn.getAttribute('data-ms-pace');
- saveState(); renderMs();
- });
- });
-
- document.getElementById('msSendCellBtn').addEventListener('click', () => {
- const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
- if (sendMottoToCell(s)) {
- showToast(`Sent “${s.motto}” to The Cell.`);
- playChime(659.25, 0.5, 0.02);
- }
- });
-
- document.getElementById('msGuideBtn').addEventListener('click', e => {
- msGuide = !msGuide; e.target.classList.toggle('active', msGuide);
- e.target.textContent = msGuide ? 'Hide Guide' : 'Show Guide'; renderMs();
- });
-
- /* Symmetrical Auto-Illuminate: paints one cohesive Insular pigment per Symmetry Group */
- document.getElementById('msAutoBtn').addEventListener('click', () => {
+ function runAutoIlluminate() {
  if (autoMsTimer) { clearInterval(autoMsTimer); autoMsTimer = null; }
  const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
  const mask = maskCache[s.id];
@@ -981,14 +1034,13 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  if (!appState.plateFills[s.id]) appState.plateFills[s.id] = {};
  const ss = ensureScriptoriumSettings();
  const active = getActiveRegions(mask, isIlluminated()).filter(reg => !appState.plateFills[s.id][reg.key]);
- // Group remaining unpainted regions by Symmetry Group so each ring/quadrant paints cohesively
  const byGroup = new Map();
  active.forEach(reg => {
  if (!byGroup.has(reg.symGroup)) byGroup.set(reg.symGroup, []);
  byGroup.get(reg.symGroup).push(reg);
  });
  const groupQueue = Array.from(byGroup.values());
- const delay = Math.max(120, PACE_MS[ss.pace] || PACE_MS.slow);
+ const delay = Math.max(100, PACE_MS[ss.pace] || PACE_MS.slow);
  let i = 0;
  autoMsTimer = setInterval(() => {
  if (i >= groupQueue.length || activePlate !== s.id) { clearInterval(autoMsTimer); autoMsTimer = null; return; }
@@ -1010,34 +1062,59 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  saveState(); renderMs();
  }
  }, delay);
+ }
+
+ document.getElementById('msFilterBtn').addEventListener('click', e => {
+ filterMode = filterMode === 'all' ? 'todo' : (filterMode === 'todo' ? 'done' : 'all');
+ e.target.textContent = `Filter: ${filterMode === 'all' ? 'All' : (filterMode === 'todo' ? 'In Progress' : 'Illuminated')}`;
+ renderMsSelector();
  });
 
+ document.getElementById('msUndoBtn').addEventListener('click', doUndo);
+ document.getElementById('msFsUndoBtn')?.addEventListener('click', doUndo);
+ document.getElementById('msRedoBtn').addEventListener('click', doRedo);
+ document.getElementById('msGessoBtn').addEventListener('click', () => { const ss = ensureScriptoriumSettings(); ss.gesso = !ss.gesso; saveState(); renderMs(); });
+ document.getElementById('msFsGessoBtn')?.addEventListener('click', () => { const ss = ensureScriptoriumSettings(); ss.gesso = !ss.gesso; saveState(); renderMs(); });
+ document.getElementById('msGoldLeafBtn').addEventListener('click', () => { const ss = ensureScriptoriumSettings(); ss.shellGold = !ss.shellGold; saveState(); renderMs(); });
+ document.getElementById('msFsGoldBtn')?.addEventListener('click', () => { const ss = ensureScriptoriumSettings(); ss.shellGold = !ss.shellGold; saveState(); renderMs(); });
+ document.getElementById('msFillMatchBtn').addEventListener('click', toggleFillMatch);
+ document.getElementById('msFsMatchBtn')?.addEventListener('click', toggleFillMatch);
+ document.getElementById('msZoomBtn')?.addEventListener('click', cycleZoom);
+ document.getElementById('msFsZoomBtn')?.addEventListener('click', cycleZoom);
+ document.getElementById('msFullscreenBtn')?.addEventListener('click', () => setFullscreen(true));
+ document.getElementById('msFsExitBtn')?.addEventListener('click', () => setFullscreen(false));
+ document.getElementById('msAutoBtn').addEventListener('click', runAutoIlluminate);
+ document.getElementById('msFsAutoBtn')?.addEventListener('click', runAutoIlluminate);
+
+ document.querySelectorAll('[data-ms-text]').forEach(btn => {
+ btn.addEventListener('click', () => {
+ ensureScriptoriumSettings().textMode = btn.getAttribute('data-ms-text');
+ saveState(); renderMs();
+ });
+ });
+ document.querySelectorAll('[data-ms-pace]').forEach(btn => {
+ btn.addEventListener('click', () => {
+ ensureScriptoriumSettings().pace = btn.getAttribute('data-ms-pace');
+ saveState(); renderMs();
+ });
+ });
+ document.getElementById('msSendCellBtn').addEventListener('click', () => {
+ const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
+ if (sendMottoToCell(s)) {
+ showToast(`Sent “${s.motto}” to The Cell.`);
+ playChime(659.25, 0.5, 0.02);
+ }
+ });
+ document.getElementById('msGuideBtn').addEventListener('click', e => {
+ msGuide = !msGuide; e.target.classList.toggle('active', msGuide);
+ e.target.textContent = msGuide ? 'Hide Guide' : 'Show Guide'; renderMs();
+ });
  document.getElementById('msClearBtn').addEventListener('click', () => {
  if (autoMsTimer) { clearInterval(autoMsTimer); autoMsTimer = null; }
  appState.plateFills[activePlate] = {};
  undoStack[activePlate] = []; redoStack[activePlate] = [];
  saveState(); renderMs();
  });
-
- if (window.AbbeyShared) {
- window.AbbeyShared.getScriptoriumPlateList = () => PLATES.map(p => ({ id: p.id, name: p.name }));
- window.AbbeyShared.getScriptoriumPlateSvg = (id) => {
- const idx = PLATES.findIndex(x => x.id === id);
- if (idx === -1) return null;
- const s = PLATES[idx];
- const tmp = document.createElement('div');
- tmp.innerHTML = `<svg viewBox="0 0 500 500">${plateSvg(s, idx)}</svg>`;
- const fills = (appState.plateFills && appState.plateFills[s.id]) || {};
- tmp.querySelectorAll('.ms-region').forEach(el => {
- const rid = el.getAttribute('data-r');
- const sug = el.getAttribute('data-s');
- const hex = fills[rid] || PHEX[sug] || '#e0a826';
- el.setAttribute('fill', hex);
- el.setAttribute('fill-opacity', fills[rid] ? '1' : '0.78');
- });
- return tmp.innerHTML;
- };
- }
 
  onEnter.scriptorium = () => { renderMsSelector(); renderPigments(); renderMs(); };
  onVisualModeChange(() => { renderMsSelector(); renderMs(); });

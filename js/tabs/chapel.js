@@ -534,22 +534,12 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  sel.appendChild(gWork);
  }
 
- // Completed Scriptorium plates mounted as backlit vellum windows
- const pList = (window.AbbeyShared && window.AbbeyShared.getScriptoriumPlateList) ? window.AbbeyShared.getScriptoriumPlateList() : [];
- const unlockedPlates = pList.filter(p => donePlates.includes(p.id));
- if (unlockedPlates.length > 0) {
- const gPlates = document.createElement('optgroup');
- gPlates.label = 'Illuminated Scriptorium Plates';
- unlockedPlates.forEach(p => {
- const opt = document.createElement('option');
- opt.value = `plate:${p.id}`;
- opt.textContent = p.name;
- gPlates.appendChild(opt);
- });
- sel.appendChild(gPlates);
+ if (prev && prev.startsWith('plate:')) {
+ cs.mountedWindow = 'rose';
+ saveState();
  }
-
- sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : 'rose';
+ const safePrev = (prev && !prev.startsWith('plate:')) ? prev : 'rose';
+ sel.value = Array.from(sel.options).some(o => o.value === safePrev) ? safePrev : 'rose';
  cs.mountedWindow = sel.value;
  }
 
@@ -808,10 +798,14 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const beams = document.getElementById('chapelLightBeams');
 
  populateWindowSelect();
- const mountedId = cs.mountedWindow || 'rose';
+ const rawMountedId = cs.mountedWindow || 'rose';
+ const mountedId = rawMountedId.startsWith('plate:') ? 'rose' : rawMountedId;
+ if (rawMountedId.startsWith('plate:')) {
+ cs.mountedWindow = 'rose';
+ saveState();
+ }
  const isBuiltin = ['rose', 'wheel', 'oculus', 'chalice', 'chirho', 'livesky', 'liturgical'].includes(mountedId);
- const isPlate = mountedId.startsWith('plate:');
- const winCanvas = (!isBuiltin && !isPlate && window.AbbeyShared && window.AbbeyShared.getWindowCanvasById)
+ const winCanvas = (!isBuiltin && window.AbbeyShared && window.AbbeyShared.getWindowCanvasById)
  ? window.AbbeyShared.getWindowCanvasById(mountedId) : null;
 
  const BUILTIN_WINDOW_ASSETS = {
@@ -847,27 +841,12 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const plateWrap = document.getElementById('chapelPlateWrap');
  const builtinImg = document.getElementById('chapelBuiltinImg');
  const glintEl = document.getElementById('chapelGlassGlint');
- const palette = (!isBuiltin && !isPlate && window.AbbeyShared && window.AbbeyShared.getWindowPaletteById)
+ const palette = (!isBuiltin && window.AbbeyShared && window.AbbeyShared.getWindowPaletteById)
  ? window.AbbeyShared.getWindowPaletteById(mountedId) : null;
- const tintHex = isPlate ? '#e0a826' : (palette ? palette.c1 : (astro ? astro.seasonHex : '#e0a826'));
- const tintSec = isPlate ? '#5c3b18' : (palette ? palette.c2 : (astro ? astro.skyBot : '#244b8f'));
+ const tintHex = palette ? palette.c1 : (astro ? astro.seasonHex : '#e0a826');
+ const tintSec = palette ? palette.c2 : (astro ? astro.skyBot : '#244b8f');
 
- if (isPlate && plateWrap && window.AbbeyShared && window.AbbeyShared.getScriptoriumPlateSvg) {
- const pSvg = window.AbbeyShared.getScriptoriumPlateSvg(mountedId.slice(6));
- if (pSvg) {
- roseSvg.classList.add('hidden');
- if (builtinImg) builtinImg.classList.add('hidden');
- if (mountedWrap) mountedWrap.classList.add('hidden');
- plateWrap.innerHTML = pSvg;
- plateWrap.classList.remove('hidden');
- } else {
- plateWrap.classList.add('hidden');
- if (mountedWrap) mountedWrap.classList.add('hidden');
- if (builtinImg) builtinImg.classList.add('hidden');
- roseSvg.classList.remove('hidden');
- renderRoseSvg(ratio, astro, 'rose');
- }
- } else if (winCanvas && mountedCanvas && mountedWrap) {
+ if (winCanvas && mountedCanvas && mountedWrap) {
  roseSvg.classList.add('hidden');
  if (builtinImg) builtinImg.classList.add('hidden');
  if (plateWrap) plateWrap.classList.add('hidden');

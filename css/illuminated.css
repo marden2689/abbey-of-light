@@ -1480,87 +1480,221 @@
 [data-visual="illuminated"] .lib-bookshelf-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px 14px;
+  gap: 18px;
+  max-width: 680px;
+  margin: 0 auto 14px;
+  padding: 20px 14px 24px;
   border-radius: 14px;
-  background-color: #1a120d;
+  background-color: #160f0a;
   background-image:
-    linear-gradient(180deg, rgba(16, 10, 7, 0.78) 0%, rgba(18, 12, 8, 0.68) 50%, rgba(12, 8, 6, 0.86) 100%),
+    linear-gradient(180deg, rgba(16, 10, 7, 0.56) 0%, rgba(14, 9, 6, 0.42) 45%, rgba(10, 6, 4, 0.68) 100%),
     url("../assets/illuminated/library/library_bookcase.webp");
   background-size: cover;
   background-position: center;
-  border: 1px solid rgba(201, 160, 74, 0.42);
-  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.72), 0 10px 26px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(201, 160, 74, 0.44);
+  box-shadow:
+    inset 0 0 36px rgba(0, 0, 0, 0.78),
+    inset 0 2px 0 rgba(235, 198, 120, 0.14),
+    0 12px 28px rgba(0, 0, 0, 0.52);
 }
 
 [data-visual="illuminated"] .lib-shelf-row {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
-  gap: 8px;
-  padding: 20px 8px 10px;
-  border-bottom: 5px solid #2c1c12;
-  border-radius: 4px;
-  box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.52);
-}
-
-[data-visual="illuminated"] .lib-shelf-row::before {
-  content: attr(data-shelf-label);
-  position: absolute;
-  top: 2px;
-  left: 10px;
-  font-family: var(--font-title);
-  font-size: 0.66rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: rgba(247, 214, 130, 0.82);
-}
-
-[data-visual="illuminated"] .lib-spine-btn {
-  position: relative;
   display: flex;
+  flex-wrap: nowrap;
   align-items: flex-end;
   justify-content: center;
-  min-height: 76px;
-  padding: 6px 4px;
-  border-radius: 5px 5px 2px 2px;
-  border: 1px solid rgba(201, 160, 74, 0.34);
-  background: #201510;
-  color: #fff3d6;
-  cursor: pointer;
-  overflow: hidden;
-  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  gap: clamp(3px, 1.2vw, 10px);
+  padding: 28px clamp(6px, 2vw, 18px) 32px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(10, 6, 4, 0.56) 0%, rgba(18, 11, 7, 0.34) 72%, rgba(8, 5, 3, 0.58) 100%);
+  box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.62);
 }
 
-[data-visual="illuminated"] .lib-spine-btn:hover,
-[data-visual="illuminated"] .lib-spine-btn:focus-visible {
-  transform: translateY(-4px);
-  border-color: #f4d378;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55), 0 0 12px rgba(224, 168, 38, 0.32);
-  outline: none;
-}
-
-[data-visual="illuminated"] .lib-spine-btn img {
+/* Carved wooden shelf plank sitting directly beneath the spines */
+[data-visual="illuminated"] .lib-shelf-row::after {
+  content: "";
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.92;
+  left: -2px;
+  right: -2px;
+  bottom: 0;
+  height: 30px;
+  border-radius: 2px 2px 4px 4px;
+  background:
+    linear-gradient(180deg,
+      #5c3b22 0%,
+      #422816 14%,
+      #2e1b0f 48%,
+      #1f120a 88%,
+      #120a05 100%);
+  border-top: 1px solid rgba(224, 178, 98, 0.34);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 224, 162, 0.12),
+    0 6px 14px rgba(0, 0, 0, 0.72);
+  z-index: 0;
   pointer-events: none;
 }
 
-[data-visual="illuminated"] .lib-spine-btn span {
+/* Section banner label centered along the top edge of each bay */
+[data-visual="illuminated"] .lib-shelf-row::before {
+  content: attr(data-shelf-label);
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--font-title);
+  font-size: 0.62rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(247, 214, 130, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  background: rgba(18, 11, 7, 0.68);
+  border: 1px solid rgba(201, 160, 74, 0.28);
+  padding: 2px 10px;
+  border-radius: 999px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Base spine slot — zero card box, tall vertical leather silhouette grounded on shelf */
+[data-visual="illuminated"] .lib-spine-btn {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 58px;
+  height: clamp(128px, 31vw, 176px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f6e6be;
+  cursor: pointer;
+  overflow: visible;
+  transition: transform 0.2s cubic-bezier(0.22, 0.9, 0.32, 1), filter 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Subtle natural hand-bound height stagger across each shelf */
+[data-visual="illuminated"] .lib-spine-btn:nth-child(2n) {
+  height: clamp(134px, 32.5vw, 184px);
+}
+[data-visual="illuminated"] .lib-spine-btn:nth-child(3n) {
+  height: clamp(124px, 30vw, 170px);
+}
+
+/* Shelf 3 (4 books): slightly wider majestic folio spines */
+[data-visual="illuminated"] .lib-shelf-row[data-shelf-label*="Folios"] .lib-spine-btn {
+  max-width: 82px;
+  height: clamp(132px, 32vw, 182px);
+}
+[data-visual="illuminated"] .lib-shelf-row[data-shelf-label*="Folios"] .lib-spine-btn:nth-child(2n) {
+  height: clamp(138px, 33.5vw, 190px);
+}
+
+/* Grounded contact shadow resting directly on the wooden shelf plank */
+[data-visual="illuminated"] .lib-spine-btn::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -2px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 76%);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+[data-visual="illuminated"] .lib-spine-btn img {
   position: relative;
   z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter:
+    drop-shadow(2px 0 2px rgba(0, 0, 0, 0.6))
+    drop-shadow(-1px 0 1px rgba(0, 0, 0, 0.45))
+    drop-shadow(0 3px 4px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+  transition: filter 0.2s ease;
+}
+
+/* Brass/parchment shelf nameplate seated directly on the wooden ledge beneath each spine */
+[data-visual="illuminated"] .lib-spine-btn span {
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  transform: translateX(-50%);
+  z-index: 3;
+  min-width: calc(100% + 2px);
+  max-width: 76px;
+  padding: 2px 3px;
+  border-radius: 2px;
   font-family: var(--font-title);
-  font-size: 0.68rem;
-  line-height: 1.15;
+  font-size: clamp(0.49rem, 1.55vw, 0.6rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: 0.01em;
   text-align: center;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
-  background: rgba(14, 9, 6, 0.55);
+  color: #f4dfaa;
+  background: linear-gradient(180deg, rgba(64, 44, 24, 0.94) 0%, rgba(36, 24, 13, 0.96) 100%);
+  border: 1px solid rgba(206, 166, 84, 0.52);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 232, 176, 0.2);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+
+[data-visual="illuminated"] .lib-shelf-row[data-shelf-label*="Folios"] .lib-spine-btn span {
+  max-width: 96px;
+  font-size: clamp(0.54rem, 1.7vw, 0.64rem);
   padding: 2px 5px;
-  border-radius: 3px;
+}
+
+/* Subtle lift & gold-leaf glow on hover, focus, or active selection */
+[data-visual="illuminated"] .lib-spine-btn:hover,
+[data-visual="illuminated"] .lib-spine-btn:focus-visible,
+[data-visual="illuminated"] .lib-spine-btn.is-active {
+  transform: translateY(-7px);
+  outline: none;
+  z-index: 4;
+}
+
+[data-visual="illuminated"] .lib-spine-btn:hover img,
+[data-visual="illuminated"] .lib-spine-btn:focus-visible img,
+[data-visual="illuminated"] .lib-spine-btn.is-active img {
+  filter:
+    drop-shadow(0 0 8px rgba(244, 204, 108, 0.48))
+    drop-shadow(0 7px 10px rgba(0, 0, 0, 0.78));
+}
+
+[data-visual="illuminated"] .lib-spine-btn:hover span,
+[data-visual="illuminated"] .lib-spine-btn:focus-visible span,
+[data-visual="illuminated"] .lib-spine-btn.is-active span {
+  color: #fff4cf;
+  border-color: #f4d378;
+  box-shadow: 0 0 8px rgba(224, 168, 38, 0.42), 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* Keep the brass nameplate grounded on the ledge even when the book lifts */
+[data-visual="illuminated"] .lib-spine-btn:hover span,
+[data-visual="illuminated"] .lib-spine-btn:focus-visible span,
+[data-visual="illuminated"] .lib-spine-btn.is-active span {
+  transform: translate(-50%, 7px);
+}
+
+[data-visual="illuminated"] .lib-spine-btn:hover::after,
+[data-visual="illuminated"] .lib-spine-btn:focus-visible::after,
+[data-visual="illuminated"] .lib-spine-btn.is-active::after {
+  opacity: 0.45;
+  transform: translateY(7px) scaleX(0.86);
 }
 
 /* ============================================================

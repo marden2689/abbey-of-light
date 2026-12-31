@@ -362,8 +362,16 @@ export function initLibrary() {
 
   const shelfEl = document.getElementById('libraryBookshelf');
   if (shelfEl) {
+    const setActiveSpine = (activeBtn) => {
+      shelfEl.querySelectorAll('.lib-spine-btn').forEach(b => {
+        const isAct = b === activeBtn;
+        b.classList.toggle('is-active', isAct);
+        b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
+    };
     shelfEl.querySelectorAll('[data-shelf-book]').forEach(btn => {
       btn.addEventListener('click', () => {
+        setActiveSpine(btn);
         const bookId = btn.getAttribute('data-shelf-book');
         window.dispatchEvent(new CustomEvent('abbey:open-scripture', {
           detail: { bookId, chapter: bookId === 'psalms' ? 23 : 1, verse: 1 }
@@ -372,6 +380,7 @@ export function initLibrary() {
     });
     shelfEl.querySelectorAll('[data-shelf-cat]').forEach(btn => {
       btn.addEventListener('click', () => {
+        setActiveSpine(btn);
         const cat = btn.getAttribute('data-shelf-cat');
         const target = panel.querySelector(`#libraryCatPills [data-lib-cat="${cat}"]`);
         if (target) target.click();

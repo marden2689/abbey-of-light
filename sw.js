@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v45';
-const MEDIA_CACHE = 'abbey-of-light-media-v1';
+const CODE_CACHE = 'abbey-of-light-code-v46';
+const MEDIA_CACHE = 'abbey-of-light-media-v2';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [

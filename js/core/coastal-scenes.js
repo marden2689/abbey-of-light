@@ -1,5 +1,6 @@
 import { isIlluminated, onVisualModeChange } from './visual-mode.js';
 import { getComputusAstronomy } from './computus-math.js';
+import { isChimesEnabled, playChime } from './audio.js';
 
 const CELL_DECOR_KEY = 'abbey_cell_decor_v1';
 
@@ -27,6 +28,11 @@ const CELL_DECOR_FILES = {
     curtains: './assets/illuminated/cell/cell_window_linen_curtains.webp'
   }
 };
+
+// Session lantern manual override (null = auto by sky/audio, true = lit, false = dark)
+let lanternManualOverride = null;
+let stokeTimeoutId = null;
+let isStoked = false;
 
 export function getSkyPhase(date = new Date()) {
   const h = date.getHours();
@@ -71,9 +77,12 @@ function readCellDecor() {
   }
 }
 
+/* ---------------- THE CELL ---------------- */
 function mountCellStack() {
   const wrap = document.getElementById('cellCanvasWrap');
-  if (!wrap || wrap.querySelector('.illum-cell-stack')) return wrap && wrap.querySelector('.illum-cell-stack');
+  if (!wrap) return null;
+  const existing = wrap.querySelector('.illum-cell-stack');
+  if (existing) return existing;
   const stack = document.createElement('div');
   stack.className = 'illum-scene-stack illum-cell-stack';
   stack.setAttribute('aria-hidden', 'true');
@@ -85,6 +94,8 @@ function mountCellStack() {
     <img class="illum-layer-img illum-cell-decor" data-slot="trim" alt="" decoding="async" loading="lazy" />
     <img class="illum-layer-img illum-cell-candle" data-candle="lit" src="./assets/illuminated/cell/cell_candle_lit.webp" alt="" decoding="async" loading="lazy" />
     <img class="illum-layer-img illum-cell-candle" data-candle="snuffed" src="./assets/illuminated/cell/cell_candle_snuffed.webp" alt="" decoding="async" loading="lazy" />
+    <div class="illum-cell-glow"></div>
+    <div class="illum-cell-flame"></div>
   `;
   wrap.classList.add('illum-scene-host');
   wrap.insertBefore(stack, wrap.firstChild);
@@ -110,15 +121,22 @@ function syncCellStack() {
   const isLit = !label || !/snuff/i.test(label.textContent || '');
   const litImg = stack.querySelector('.illum-cell-candle[data-candle="lit"]');
   const snuffImg = stack.querySelector('.illum-cell-candle[data-candle="snuffed"]');
+  const glow = stack.querySelector('.illum-cell-glow');
+  const flame = stack.querySelector('.illum-cell-flame');
   if (litImg) litImg.classList.toggle('is-active', isLit);
   if (snuffImg) snuffImg.classList.toggle('is-active', !isLit);
+  if (glow) glow.classList.toggle('is-active', isLit);
+  if (flame) flame.classList.toggle('is-active', isLit);
 }
 
+/* ---------------- THE CLOISTER ---------------- */
 function mountCloisterStack() {
   const svg = document.getElementById('cloisterSceneSvg');
   if (!svg || !svg.parentElement) return null;
   const wrap = svg.parentElement;
-  if (wrap.querySelector('.illum-cloister-stack')) return wrap.querySelector('.illum-cloister-stack');
+  const existing = wrap.querySelector('.illum-cloister-stack');
+  if (existing) return existing;
+
   const stack = document.createElement('div');
   stack.className = 'illum-scene-stack illum-cloister-stack';
   stack.setAttribute('aria-hidden', 'true');
@@ -126,12 +144,41 @@ function mountCloisterStack() {
     ${buildSkyMarkup('cloister')}
     <img class="illum-layer-img illum-cloister-base" src="./assets/illuminated/cloister/cloister_base.webp" alt="" decoding="async" loading="lazy" />
     <img class="illum-layer-img illum-cloister-basin" src="./assets/illuminated/cloister/cloister_basin_flowing.webp" alt="" decoding="async" loading="lazy" />
-    <img class="illum-layer-img illum-cloister-lantern" data-lantern="lit" src="./assets/illuminated/cloister/cloister_lantern_lit.webp" alt="" decoding="async" loading="lazy" />
-    <img class="illum-layer-img illum-cloister-lantern" data-lantern="unlit" src="./assets/illuminated/cloister/cloister_lantern_unlit.webp" alt="" decoding="async" loading="lazy" />
+    <div class="illum-cloister-lantern-wrap">
+      <img class="illum-layer-img illum-cloister-lantern" data-lantern="lit" src="./assets/illuminated/cloister/cloister_lantern_lit.webp" alt="" decoding="async" loading="lazy" />
+      <img class="illum-layer-img illum-cloister-lantern" data-lantern="unlit" src="./assets/illuminated/cloister/cloister_lantern_unlit.webp" alt="" decoding="async" loading="lazy" />
+      <div class="illum-lantern-glow"></div>
+    </div>
   `;
   wrap.classList.add('illum-scene-host', 'illum-cloister-host');
   wrap.insertBefore(stack, wrap.firstChild);
+
+  if (!wrap.querySelector('.illum-lantern-hit')) {
+    const hit = document.createElement('button');
+    hit.type = 'button';
+    hit.className = 'illum-lantern-hit';
+    hit.setAttribute('aria-label', 'Toggle cloister lantern');
+    hit.setAttribute('title', 'Tap to light or extinguish the lantern');
+    hit.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const currentlyLit = isCloisterLanternLit(getSkyPhase());
+      lanternManualOverride = !currentlyLit;
+      if (isChimesEnabled()) {
+        playChime(lanternManualOverride ? 587.33 : 329.63, 0.45, 0.018);
+      }
+      syncCloisterStack(getSkyPhase());
+    });
+    wrap.appendChild(hit);
+  }
+
   return stack;
+}
+
+function isCloisterLanternLit(phase) {
+  if (lanternManualOverride !== null) return lanternManualOverride;
+  const badge = document.getElementById('cloisterActiveBadge');
+  const activeLayers = badge && !/silence/i.test(badge.textContent || '');
+  return phase === 'night' || phase === 'dusk' || Boolean(activeLayers);
 }
 
 function syncCloisterStack(phase) {
@@ -141,16 +188,22 @@ function syncCloisterStack(phase) {
   const activeLayers = badge && !/silence/i.test(badge.textContent || '');
   const basin = stack.querySelector('.illum-cloister-basin');
   if (basin) basin.style.opacity = activeLayers ? '0.92' : '0.45';
-  const lanternLit = phase === 'night' || phase === 'dusk' || Boolean(activeLayers);
+  const lanternLit = isCloisterLanternLit(phase);
   const litEl = stack.querySelector('.illum-cloister-lantern[data-lantern="lit"]');
   const unlitEl = stack.querySelector('.illum-cloister-lantern[data-lantern="unlit"]');
+  const glowEl = stack.querySelector('.illum-lantern-glow');
   if (litEl) litEl.classList.toggle('is-active', lanternLit);
   if (unlitEl) unlitEl.classList.toggle('is-active', !lanternLit);
+  if (glowEl) glowEl.classList.toggle('is-active', lanternLit);
 }
 
+/* ---------------- THE HEARTH ---------------- */
 function mountHearthStack() {
   const wrap = document.getElementById('hearthCanvasWrap');
-  if (!wrap || wrap.querySelector('.illum-hearth-stack')) return wrap && wrap.querySelector('.illum-hearth-stack');
+  if (!wrap) return null;
+  const existing = wrap.querySelector('.illum-hearth-stack');
+  if (existing) return existing;
+
   const stack = document.createElement('div');
   stack.className = 'illum-scene-stack illum-hearth-stack';
   stack.setAttribute('aria-hidden', 'true');
@@ -159,6 +212,18 @@ function mountHearthStack() {
     <img class="illum-layer-img illum-hearth-base" src="./assets/illuminated/hearth/hearth_base.webp" alt="" decoding="async" loading="lazy" />
     <img class="illum-layer-img illum-hearth-fire illum-hearth-embers" src="./assets/illuminated/hearth/hearth_fire_embers.webp" alt="" decoding="async" loading="lazy" />
     <img class="illum-layer-img illum-hearth-fire illum-hearth-roaring" src="./assets/illuminated/hearth/hearth_fire_roaring.webp" alt="" decoding="async" loading="lazy" />
+    <div class="illum-fire-tongues">
+      <span class="illum-tongue t1"></span>
+      <span class="illum-tongue t2"></span>
+      <span class="illum-tongue t3"></span>
+    </div>
+    <div class="illum-ember-sparks">
+      <span class="illum-spark s1"></span>
+      <span class="illum-spark s2"></span>
+      <span class="illum-spark s3"></span>
+      <span class="illum-spark s4"></span>
+      <span class="illum-spark s5"></span>
+    </div>
     <div class="illum-hearth-tapers">
       <div class="illum-taper-slot left">
         <img class="illum-taper-img" data-taper="lit" src="./assets/illuminated/hearth/hearth_taper_lit.webp" alt="" decoding="async" loading="lazy" />
@@ -170,10 +235,53 @@ function mountHearthStack() {
       </div>
     </div>
     <div class="illum-hearth-glow"></div>
+    <div class="illum-harp-shimmer"></div>
   `;
   wrap.classList.add('illum-scene-host');
   wrap.insertBefore(stack, wrap.firstChild);
+
+  if (!wrap.querySelector('.illum-harp-hit')) {
+    const harpBtn = document.createElement('button');
+    harpBtn.type = 'button';
+    harpBtn.className = 'illum-harp-hit';
+    harpBtn.setAttribute('aria-label', 'Strum the clàrsach harp');
+    harpBtn.setAttribute('title', 'Tap to strum the clàrsach harp');
+    harpBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      strumHarp(stack);
+    });
+    wrap.appendChild(harpBtn);
+  }
+
   return stack;
+}
+
+function strumHarp(stack) {
+  if (isChimesEnabled()) {
+    // Gentle D-Dorian clàrsach arpeggio
+    const notes = [293.66, 349.23, 440.0, 523.25, 587.33];
+    notes.forEach((f, idx) => {
+      setTimeout(() => {
+        playChime(f, 1.35, 0.022);
+      }, idx * 75);
+    });
+  }
+  const shimmer = stack && stack.querySelector('.illum-harp-shimmer');
+  if (shimmer) {
+    shimmer.classList.remove('is-strumming');
+    void shimmer.offsetWidth;
+    shimmer.classList.add('is-strumming');
+  }
+}
+
+function triggerStokeSurge() {
+  isStoked = true;
+  clearTimeout(stokeTimeoutId);
+  syncHearthStack();
+  stokeTimeoutId = setTimeout(() => {
+    isStoked = false;
+    syncHearthStack();
+  }, 4500);
 }
 
 function syncHearthStack() {
@@ -183,16 +291,26 @@ function syncHearthStack() {
   const stageEl = document.getElementById('hearthFireStage');
   const vol = volInput ? Number(volInput.value) : 60;
   const stageTxt = (stageEl && stageEl.textContent) || '';
-  const isRoaring = /roar|blaze|bright/i.test(stageTxt) || vol >= 68;
-  const isOff = vol <= 2 && /low|ember|quiet/i.test(stageTxt);
+  const isRoaring = isStoked || /roar|blaze|bright/i.test(stageTxt) || vol >= 68;
+  const isOff = !isStoked && vol <= 2 && /low|ember|quiet/i.test(stageTxt);
+
+  stack.classList.toggle('is-stoked', isStoked);
 
   const embers = stack.querySelector('.illum-hearth-embers');
   const roaring = stack.querySelector('.illum-hearth-roaring');
   const glow = stack.querySelector('.illum-hearth-glow');
+  const tongues = stack.querySelector('.illum-fire-tongues');
+  const sparks = stack.querySelector('.illum-ember-sparks');
 
   if (embers) embers.style.opacity = isOff ? '0.45' : '0.96';
-  if (roaring) roaring.style.opacity = isRoaring ? String(Math.min(1, 0.55 + (vol / 100) * 0.45)) : (vol >= 40 ? '0.32' : '0');
-  if (glow) glow.style.opacity = isOff ? '0.18' : String(Math.min(0.75, 0.25 + (vol / 100) * 0.48));
+  if (roaring) {
+    roaring.style.opacity = isStoked ? '1' : (isRoaring ? String(Math.min(1, 0.55 + (vol / 100) * 0.45)) : (vol >= 40 ? '0.32' : '0'));
+  }
+  if (glow) {
+    glow.style.opacity = isStoked ? '0.92' : (isOff ? '0.18' : String(Math.min(0.75, 0.25 + (vol / 100) * 0.48)));
+  }
+  if (tongues) tongues.style.opacity = isOff ? '0.2' : (isStoked ? '1' : String(Math.min(0.9, 0.35 + (vol / 100) * 0.5)));
+  if (sparks) sparks.style.opacity = isOff ? '0' : (isStoked ? '1' : (vol >= 35 ? '0.65' : '0.25'));
 
   const tapersLit = !isOff;
   stack.querySelectorAll('.illum-taper-img[data-taper="lit"]').forEach(el => el.classList.toggle('is-active', tapersLit));
@@ -227,7 +345,6 @@ export function initCoastalScenes() {
   mountIfNeeded();
   onVisualModeChange(mountIfNeeded);
 
-  // Sync live interactive state without modifying existing canvas/audio modules
   const observeText = (id, fn) => {
     const el = document.getElementById(id);
     if (el) new MutationObserver(fn).observe(el, { childList: true, characterData: true, subtree: true });
@@ -239,13 +356,15 @@ export function initCoastalScenes() {
   const volFire = document.getElementById('volHearthFire');
   if (volFire) volFire.addEventListener('input', syncHearthStack);
 
+  const stokeBtn = document.getElementById('stokeFireBtn');
+  if (stokeBtn) stokeBtn.addEventListener('click', triggerStokeSurge);
+
   const decorTray = document.getElementById('cellDecorTray');
   if (decorTray) decorTray.addEventListener('click', () => setTimeout(syncCellStack, 30));
 
   const cellCanvas = document.getElementById('cellDeskCanvas');
   if (cellCanvas) cellCanvas.addEventListener('click', () => setTimeout(syncCellStack, 40));
 
-  // Periodic time-of-day sky refresh every 60s
   setInterval(() => {
     if (isIlluminated()) syncAllCoastalScenes();
   }, 60000);

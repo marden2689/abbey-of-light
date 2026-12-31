@@ -378,12 +378,15 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  }
 
  if (illum) {
- svg.innerHTML = `${buildChapelGlassDefs(tintHex, tintSec, sColor, skyTop, litRatio)}
+ const cleanGlow = winKey === 'livesky'
+ ? ''
+ : `<circle cx="110" cy="110" r="93" fill="url(#chapelBacklitGlow)" opacity="0.55" pointer-events="none" />`;
+ const glassFilter = winKey === 'livesky' ? '' : ' filter="url(#chapelAntiqueGlass)"';
+ svg.innerHTML = `${buildChapelGlassDefs(tintHex, tintSec, sColor, skyTop, litRatio).replace('stop-color="#0a0810" stop-opacity="0.58"', 'stop-color="#0a0810" stop-opacity="0"')}
  ${frame}
- <g clip-path="url(#chapelGlassClip)" filter="url(#chapelAntiqueGlass)">${inner}</g>
- ${buildChapelSeedOverlay()}
- <circle cx="110" cy="110" r="93" fill="url(#chapelBacklitGlow)" pointer-events="none" />
- <circle cx="110" cy="110" r="93" fill="url(#chapelPaneRim)" pointer-events="none" />`;
+ <g clip-path="url(#chapelGlassClip)"${glassFilter}>${inner}</g>
+ ${winKey === 'livesky' ? '' : buildChapelSeedOverlay()}
+ ${cleanGlow}`;
  } else {
  const classicDefs = (winKey === 'livesky')
  ? `<defs><linearGradient id="chapelLiveSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}" /><stop offset="55%" stop-color="${skyMid}" /><stop offset="100%" stop-color="${skyBot}" /></linearGradient><clipPath id="chapelLiveClip"><circle cx="110" cy="110" r="93" /></clipPath></defs>`

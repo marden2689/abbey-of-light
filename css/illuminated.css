@@ -2207,36 +2207,34 @@
   background-image: url("../assets/illuminated/chapel/chapel-bg-lancets.webp");
 }
 /* Window layer sits STRICTLY BEHIND the transparent stone oculus (z-index: 1).
- * Expanded cutout r=109.5px (29.32% scaled diameter). width: 46.6% keeps the
- * r=93 SVG glass/sky diameter at 39.40% (~134% of cutout). Shifted slightly left
- * (-0.6% -> 49.4%) and up (-0.5% -> 38.62%) so the 3-5 o'clock edge clears the
- * inner stone lip evenly with a recessed inner vignette around all 360 degrees. */
+ * Native chapel-bg-lancets.webp (756x1344) cutout (alpha<128):
+ *   cx=374.00px (49.471%), cy=527.00px (39.211%), d_x=d_y=219px (28.968% x 16.295%).
+ * Mapped through #chapelArchStage::before translateX(0.463%) scale(1.012):
+ *   cx'=49.93%, cy'=39.08%, d_x'=29.32% (alpha<245: 29.85%), d_y'=16.49% (16.79%).
+ * Sized +~2% (31.3% x 17.6%) so the outer edge tucks cleanly behind the carved
+ * stone bevel around all 360 degrees with a subtle recessed inner vignette. */
 [data-visual="illuminated"] #chapelArchStage .chapel-window-stage {
   position: absolute;
-  left: 49.4%;
-  top: 38.62%;
+  left: 49.93%;
+  top: 39.08%;
   transform: translate(-50%, -50%);
-  width: 46.6%;
-  aspect-ratio: 1 / 1;
+  width: 31.3%;
+  height: 17.6%;
   margin: 0;
   padding: 0;
   z-index: 1;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: inset 0 0 10px 3px rgba(0, 0, 0, 0.75);
+  box-shadow: inset 0 0 10px 3px rgba(0, 0, 0, 0.72);
 }
 [data-visual="illuminated"] #chapelArchStage .chapel-window-stage::after {
   content: "";
   position: absolute;
-  left: 51.29%;
-  top: 51.91%;
-  transform: translate(-50%, -50%);
-  width: 63.0%;
-  aspect-ratio: 1 / 1;
+  inset: 0;
   border-radius: 50%;
   pointer-events: none;
   z-index: 3;
-  box-shadow: inset 0 0 10px 3px rgba(0, 0, 0, 0.75);
+  box-shadow: inset 0 0 10px 3px rgba(0, 0, 0, 0.72);
 }
 /* Hide Classic side lancet flex siblings in Illuminated Mode (baked into chapel-bg-lancets.webp)
  * so toggling Lancets: On never shifts the round window off-center. */
@@ -2253,6 +2251,12 @@
   background: transparent !important;
   border-radius: 50%;
   overflow: hidden;
+}
+/* Built-in SVG glass sits at r=93 inside viewBox="0 0 220 220" (84.55% of width);
+ * scale(1.19) fills the 31.3% x 17.6% oculus stage edge-to-edge with no inner gap. */
+[data-visual="illuminated"] #chapelArchStage #chapelRoseSvg {
+  transform: scale(1.19);
+  transform-origin: 50% 50%;
 }
 /* Photorealistic red sanctuary lamp ONLY — hide CSS T-bar, dotted chain, and CSS vessel chrome */
 [data-visual="illuminated"] #chapelArchStage .chapel-sanctuary-lamp {

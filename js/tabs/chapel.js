@@ -719,15 +719,15 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  : hPx <= 68 ? '75'
  : 'full');
  const waxFile = waxTier === 'unlit' ? 'chapel-candle-unlit.webp' : `chapel-candle-wax-${waxTier}.webp`;
- // Exact vertical/horizontal offsets measured from 192x256 sprites (flame blue base y=176px, cx=95.4px)
- // Adds +8px (~1.8px rendered) overlap onto each wax tier's wick tip so zero air gap appears at any flicker scale.
+ // Exact vertical/horizontal offsets visually verified on 192x256 sprites so the blue flame base
+ // firmly embraces every wax tier's dark wick tip with zero air gap across all burn-down states.
  const flameOffsetMap = {
- full: '-40.2%',
- '75': '-32.0%',
- '50': '-22.3%',
- '25': '-10.2%',
- stub: '-2.7%',
- unlit: '-40.2%'
+ full: '-38.3%',
+ '75': '-29.7%',
+ '50': '-19.5%',
+ '25': '-6.6%',
+ stub: '2.0%',
+ unlit: '-38.3%'
  };
  const flameXMap = {
  full: '0.3%',
@@ -754,7 +754,7 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const cDelay = (-(idx * 0.31) % 2.2).toFixed(2);
  slot.style.setProperty('--c-dur', `${cDur}s`);
  slot.style.setProperty('--c-delay', `${cDelay}s`);
- slot.style.setProperty('--flame-y', flameOffsetMap[waxTier] || '-40.2%');
+ slot.style.setProperty('--flame-y', flameOffsetMap[waxTier] || '-38.3%');
  slot.style.setProperty('--flame-x', flameXMap[waxTier] || '0%');
  const ribbonSpriteHtml = (c.lit && ribbonFile)
  ? `<img class="chapel-sprite-layer chapel-sprite-ribbon" src="./assets/illuminated/chapel/${ribbonFile}" alt="" decoding="async" loading="lazy" />`

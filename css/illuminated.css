@@ -2207,15 +2207,15 @@
   background-image: url("../assets/illuminated/chapel/chapel-bg-lancets.webp");
 }
 /* Window layer sits STRICTLY BEHIND the transparent stone oculus (z-index: 1).
- * After expanding cutout to r=106.5px (28.51% scaled diameter), width: 41.2% gives
- * an r=93 SVG glass/sky diameter of 34.83% (~122% of the expanded stone cutout),
- * tucking every window edge well behind the opaque carved stone rim with zero black border. */
+ * Expanded cutout r=109.5px (29.32% scaled diameter). width: 46.6% (+13.1%) gives
+ * an r=93 SVG glass/sky diameter of 39.40% (~134% of the cutout), extending well
+ * behind the carved stone molding on all 360 degrees with zero dark border. */
 [data-visual="illuminated"] #chapelArchStage .chapel-window-stage {
   position: absolute;
   left: 50%;
   top: 39.12%;
   transform: translate(-50%, -50%);
-  width: 41.2%;
+  width: 46.6%;
   aspect-ratio: 1 / 1;
   margin: 0;
   padding: 0;

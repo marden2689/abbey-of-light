@@ -10,6 +10,7 @@ import { initStations } from './tabs/stations.js';
 import { initCloister } from './tabs/cloister.js';
 import { initBelfry } from './tabs/belfry.js';
 import { initHearth } from './tabs/hearth.js';
+import { initGamesTable } from './tabs/games-table.js';
 import { initComputus } from './tabs/computus.js';
 import { initCell, initCellDesk } from './tabs/cell.js';
 import { initLibrary } from './tabs/library.js';
@@ -156,6 +157,7 @@ function bootAbbey() {
  try { initCloister(); } catch (err) { console.error('Cloister init error:', err); }
  try { initBelfry(); } catch (err) { console.error('Belfry init error:', err); }
  try { initHearth(); } catch (err) { console.error('Hearth init error:', err); }
+ try { initGamesTable(); } catch (err) { console.error('Games Table init error:', err); }
  try { initComputus(); } catch (err) { console.error('Computus init error:', err); }
  try { initCell(); } catch (err) { console.error('Cell init error:', err); }
  try { initLibrary(); } catch (err) { console.error('Library init error:', err); }

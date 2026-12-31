@@ -1,6 +1,7 @@
 import { isIlluminated, onVisualModeChange } from './visual-mode.js';
 import { getComputusAstronomy } from './computus-math.js';
 import { isChimesEnabled, playChime } from './audio.js';
+import { appState } from './state.js';
 
 const CELL_DECOR_KEY = 'abbey_cell_decor_v1';
 
@@ -198,6 +199,37 @@ function syncCloisterStack(phase) {
 }
 
 /* ---------------- THE HEARTH ---------------- */
+function buildHearthTapersMarkup() {
+  const parts = [];
+  for (let i = 0; i < 12; i++) {
+    const sideLeft = i < 6;
+    const slotIdx = sideLeft ? i : i - 6;
+    const leftPct = (sideLeft ? (27.5 + slotIdx * 3.55) : (54.75 + slotIdx * 3.55)).toFixed(2);
+    const tier = (i * 7) % 3;
+    const dur = (1.18 + ((i * 5) % 7) * 0.11).toFixed(2);
+    const glowDur = (1.85 + ((i * 3) % 6) * 0.18).toFixed(2);
+    const delay = (-(i * 0.37) % 2.4).toFixed(2);
+    parts.push(`
+      <div class="illum-taper-slot tier-${tier}" data-taper-index="${i}" style="left:${leftPct}%; --taper-dur:${dur}s; --taper-glow-dur:${glowDur}s; --taper-delay:${delay}s;">
+        <img class="illum-taper-img" data-taper="lit" src="./assets/illuminated/hearth/hearth_taper_lit.webp" alt="" decoding="async" loading="lazy" />
+        <img class="illum-taper-img" data-taper="unlit" src="./assets/illuminated/hearth/hearth_taper_unlit.webp" alt="" decoding="async" loading="lazy" />
+        <div class="illum-taper-glow"></div>
+        <div class="illum-taper-flame"></div>
+      </div>
+    `);
+  }
+  return parts.join('');
+}
+
+function getChapelLitCandleCount() {
+  if (Array.isArray(appState.candles)) {
+    return appState.candles.filter(c => c.lit).length;
+  }
+  const mLbl = document.getElementById('hearthMantleLabel');
+  const match = mLbl && (mLbl.textContent || '').match(/(\d+)\s*\/\s*12/);
+  return match ? Number(match[1]) : 0;
+}
+
 function mountHearthStack() {
   const wrap = document.getElementById('hearthCanvasWrap');
   if (!wrap) return null;
@@ -225,14 +257,7 @@ function mountHearthStack() {
       <span class="illum-spark s5"></span>
     </div>
     <div class="illum-hearth-tapers">
-      <div class="illum-taper-slot left">
-        <img class="illum-taper-img" data-taper="lit" src="./assets/illuminated/hearth/hearth_taper_lit.webp" alt="" decoding="async" loading="lazy" />
-        <img class="illum-taper-img" data-taper="unlit" src="./assets/illuminated/hearth/hearth_taper_unlit.webp" alt="" decoding="async" loading="lazy" />
-      </div>
-      <div class="illum-taper-slot right">
-        <img class="illum-taper-img" data-taper="lit" src="./assets/illuminated/hearth/hearth_taper_lit.webp" alt="" decoding="async" loading="lazy" />
-        <img class="illum-taper-img" data-taper="unlit" src="./assets/illuminated/hearth/hearth_taper_unlit.webp" alt="" decoding="async" loading="lazy" />
-      </div>
+      ${buildHearthTapersMarkup()}
     </div>
     <div class="illum-hearth-glow"></div>
     <div class="illum-harp-shimmer"></div>
@@ -312,9 +337,19 @@ function syncHearthStack() {
   if (tongues) tongues.style.opacity = isOff ? '0.2' : (isStoked ? '1' : String(Math.min(0.9, 0.35 + (vol / 100) * 0.5)));
   if (sparks) sparks.style.opacity = isOff ? '0' : (isStoked ? '1' : (vol >= 35 ? '0.65' : '0.25'));
 
-  const tapersLit = !isOff;
-  stack.querySelectorAll('.illum-taper-img[data-taper="lit"]').forEach(el => el.classList.toggle('is-active', tapersLit));
-  stack.querySelectorAll('.illum-taper-img[data-taper="unlit"]').forEach(el => el.classList.toggle('is-active', !tapersLit));
+  const litCount = getChapelLitCandleCount();
+  stack.querySelectorAll('.illum-taper-slot').forEach(slot => {
+    const idx = Number(slot.getAttribute('data-taper-index'));
+    const isLit = idx < litCount;
+    const litImg = slot.querySelector('.illum-taper-img[data-taper="lit"]');
+    const unlitImg = slot.querySelector('.illum-taper-img[data-taper="unlit"]');
+    const glowEl = slot.querySelector('.illum-taper-glow');
+    const flameEl = slot.querySelector('.illum-taper-flame');
+    if (litImg) litImg.classList.toggle('is-active', isLit);
+    if (unlitImg) unlitImg.classList.toggle('is-active', !isLit);
+    if (glowEl) glowEl.classList.toggle('is-active', isLit);
+    if (flameEl) flameEl.classList.toggle('is-active', isLit);
+  });
 }
 
 export function syncAllCoastalScenes() {
@@ -352,6 +387,8 @@ export function initCoastalScenes() {
   observeText('cellCandleStateLabel', syncCellStack);
   observeText('cloisterActiveBadge', () => syncCloisterStack(getSkyPhase()));
   observeText('hearthFireStage', syncHearthStack);
+  observeText('hearthMantleLabel', syncHearthStack);
+  observeText('chapelLitCountLabel', syncHearthStack);
 
   const volFire = document.getElementById('volHearthFire');
   if (volFire) volFire.addEventListener('input', syncHearthStack);

@@ -1868,12 +1868,19 @@
 }
 [data-visual="illuminated"] .illum-taper-slot {
   position: absolute;
-  top: 4.5%;
-  width: 7.5%;
-  height: 12.2%;
+  bottom: 82.6%;
+  transform: translateX(-50%);
+  aspect-ratio: 1 / 1;
 }
-[data-visual="illuminated"] .illum-taper-slot.left { left: 27%; }
-[data-visual="illuminated"] .illum-taper-slot.right { right: 27%; }
+[data-visual="illuminated"] .illum-taper-slot.tier-0 {
+  height: 11.4%;
+}
+[data-visual="illuminated"] .illum-taper-slot.tier-1 {
+  height: 13.0%;
+}
+[data-visual="illuminated"] .illum-taper-slot.tier-2 {
+  height: 14.6%;
+}
 [data-visual="illuminated"] .illum-taper-img {
   position: absolute;
   inset: 0;
@@ -1882,10 +1889,50 @@
   object-fit: contain;
   object-position: center bottom;
   opacity: 0;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.45s ease;
+}
+[data-visual="illuminated"] .illum-taper-img[data-taper="unlit"] {
+  filter: brightness(0.56) saturate(0.68);
 }
 [data-visual="illuminated"] .illum-taper-img.is-active {
   opacity: 1;
+}
+[data-visual="illuminated"] .illum-taper-glow {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 145%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255, 214, 128, 0.62) 0%, rgba(255, 142, 42, 0.24) 36%, transparent 70%);
+  transition: opacity 0.45s ease;
+}
+[data-visual="illuminated"] .illum-taper-glow.is-active {
+  opacity: 1;
+  animation: illumCandleGlow var(--taper-glow-dur, 2.2s) ease-in-out var(--taper-delay, 0s) infinite alternate;
+}
+[data-visual="illuminated"] .illum-taper-flame {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 14%;
+  height: 24%;
+  transform: translate(-50%, -58%);
+  transform-origin: 50% 85%;
+  border-radius: 50% 50% 42% 42% / 68% 68% 32% 32%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 72%, #fffbe6 0%, #ffd25e 40%, rgba(255, 122, 24, 0.78) 74%, transparent 100%);
+  filter: blur(0.45px) drop-shadow(0 0 4px rgba(255, 168, 58, 0.92));
+  transition: opacity 0.35s ease;
+}
+[data-visual="illuminated"] .illum-taper-flame.is-active {
+  opacity: 0.95;
+  animation: illumTaperFlicker var(--taper-dur, 1.35s) ease-in-out var(--taper-delay, 0s) infinite alternate;
 }
 
 [data-visual="illuminated"] .illum-harp-hit {
@@ -1945,6 +1992,12 @@
   100% { transform: translate(-50%, -72%) scale(0.97, 1.02) rotate(-1deg); }
 }
 
+@keyframes illumTaperFlicker {
+  0% { transform: translate(-50%, -58%) scale(0.92, 0.90) rotate(-3deg); }
+  50% { transform: translate(-50%, -60%) scale(1.06, 1.12) rotate(2deg); }
+  100% { transform: translate(-50%, -58%) scale(0.96, 1.02) rotate(-1.5deg); }
+}
+
 @keyframes illumTongueDance {
   0% { transform: scale(0.92, 0.88) skewX(-3deg); opacity: 0.72; }
   100% { transform: scale(1.08, 1.14) skewX(3deg); opacity: 0.98; }
@@ -1967,6 +2020,8 @@
   [data-visual="illuminated"] .illum-cell-glow.is-active,
   [data-visual="illuminated"] .illum-cell-flame.is-active,
   [data-visual="illuminated"] .illum-lantern-glow.is-active,
+  [data-visual="illuminated"] .illum-taper-glow.is-active,
+  [data-visual="illuminated"] .illum-taper-flame.is-active,
   [data-visual="illuminated"] .illum-tongue,
   [data-visual="illuminated"] .illum-spark,
   [data-visual="illuminated"] .illum-harp-shimmer.is-strumming {

@@ -2489,6 +2489,12 @@ body.abbey-fs-locked {
   overflow: hidden !important;
   overscroll-behavior: none;
 }
+body.abbey-fs-locked .app-shell {
+  z-index: 9999;
+}
+body.abbey-fs-locked #soundToggle {
+  display: none !important;
+}
 .abbey-fs-header,
 .abbey-fs-dock {
   display: none;

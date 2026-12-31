@@ -16,11 +16,11 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  export function initScriptorium() {
  const EMPTY = '#efe1c1';
  const MASK_SIZE = 448;
- const INK_LUMA_THRESHOLD = 185;
- const MIN_REGION_AREA = 15; // preserves small triquetra pockets & letter counters
+ const INK_LUMA_THRESHOLD = 155; // keeps iron-gall ink crisp without choking narrow 4-8px channels
+ const MIN_REGION_AREA = 8;      // preserves tiny knotwork eyelets; sub-8px specks merge into neighbors
  const PACE_MS = { slow: 380, contemplative: 165, brisk: 65 };
- // Strictly the 5 rich Insular pigments (excludes Ochre/Swatch #6, Cream, & Eraser)
- const AUTO_PALETTE = ['orpiment', 'woad', 'malachite', 'vermilion', 'tyrian'];
+ // Strictly the 5 saturated core Insular pigments (excludes Swatch #6 Ochre & Swatch #7 Cream/White)
+ const AUTO_PALETTE = ['woad', 'vermilion', 'orpiment', 'malachite', 'tyrian'];
 
  const maskCache = {};    // plateId -> mask object
  const maskPromises = {}; // reqKey -> Promise
@@ -148,7 +148,9 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  };
 
  const OCTANT_TOL = 0.036; // folded octant centroid tolerance
- const AREA_RATIO = 0.62;  // ~38% area tolerance
+ const AREA_RATIO = 0.62;  // ~38% D4 area tolerance
+ const RADIAL_TOL = 0.035; // N-fold radial distance tolerance
+ const RADIAL_AREA = 0.80; // ~20% N-fold area tolerance
 
  for (let i = 0; i < n; i++) {
  const ri = regions[i];
@@ -158,9 +160,11 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const rj = regions[j];
  if (ri.isPreGilded !== rj.isPreGilded) continue;
  const aj = rj.count;
- if (Math.min(ai, aj) / Math.max(ai, aj) < AREA_RATIO) continue;
+ const ratio = Math.min(ai, aj) / Math.max(ai, aj);
  const fj = foldD4(rj.cx, rj.cy);
- if (Math.hypot(fi[0] - fj[0], fi[1] - fj[1]) <= OCTANT_TOL) {
+ const d4Match = ratio >= AREA_RATIO && Math.hypot(fi[0] - fj[0], fi[1] - fj[1]) <= OCTANT_TOL;
+ const radialMatch = ratio >= RADIAL_AREA && Math.abs(ri.dist - rj.dist) <= RADIAL_TOL;
+ if (d4Match || radialMatch) {
  union(i, j);
  }
  }
@@ -257,34 +261,47 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  }
 
  if (!touchesEdge && count >= MIN_REGION_AREA) {
- // Sample 2px-eroded interior core against illuminated plate so specular highlights
- // on real gold leaf stay locked while low-saturation cream vellum stays paintable.
+ // Sample 2px-eroded interior core against illuminated plate; when a region is too narrow
+ // for 2px erosion (<5 core px), fall back to its brightest 35% pixels. Unlock any region
+ // holding bright low-saturation cream vellum (paleFrac >= 0.16 or V>0.78 & S<0.24).
  let isPreGilded = false;
  if (iData) {
- let sr = 0, sg = 0, sb = 0, ss = 0, sv = 0;
- let csr = 0, csg = 0, csb = 0, css = 0, csv = 0, ccnt = 0;
+ const allSamples = [];
+ const coreSamples = [];
+ let paleCount = 0;
  for (let k = 0; k < compPx.length; k++) {
  const cur = compPx[k];
  const cx = cur % W, cy = (cur / W) | 0;
  const ip = cur * 4;
  const ir = iData[ip], ig = iData[ip + 1], ib = iData[ip + 2];
  const [svv, vvv] = rgbToHsvSV(ir, ig, ib);
- sr += ir; sg += ig; sb += ib; ss += svv; sv += vvv;
+ const lum = 0.299 * ir + 0.587 * ig + 0.114 * ib;
+ const rb = ir - ib;
+ if (vvv > 0.78 && svv < 0.22) paleCount++;
+ allSamples.push([lum, svv, vvv, rb]);
  if (cx >= 2 && cx < W - 2 && cy >= 2 && cy < H - 2) {
  if (rawLabels[cur - 1] === rawId && rawLabels[cur + 1] === rawId &&
      rawLabels[cur - W] === rawId && rawLabels[cur + W] === rawId &&
      rawLabels[cur - 2] === rawId && rawLabels[cur + 2] === rawId &&
      rawLabels[cur - W * 2] === rawId && rawLabels[cur + W * 2] === rawId) {
- csr += ir; csg += ig; csb += ib; css += svv; csv += vvv; ccnt++;
+ coreSamples.push([lum, svv, vvv, rb]);
  }
  }
  }
- const useCore = ccnt >= 5;
- const avgS = useCore ? css / ccnt : ss / count;
- const avgV = useCore ? csv / ccnt : sv / count;
- const avgRB = useCore ? (csr - csb) / ccnt : (sr - sb) / count;
- // Clean separation: cream vellum S≈0.10–0.16, RB≈26–38; gold leaf S≈0.38–0.56, RB≈92–106
- isPreGilded = (avgS >= 0.25 && avgRB >= 52) || (avgV < 0.65);
+ let samp = coreSamples;
+ if (coreSamples.length < 5) {
+ allSamples.sort((a, b) => b[0] - a[0]);
+ samp = allSamples.slice(0, Math.max(1, Math.floor(allSamples.length * 0.35)));
+ }
+ let ss = 0, sv = 0, srb = 0;
+ for (let k = 0; k < samp.length; k++) { ss += samp[k][1]; sv += samp[k][2]; srb += samp[k][3]; }
+ const avgS = ss / samp.length;
+ const avgV = sv / samp.length;
+ const avgRB = srb / samp.length;
+ const paleFrac = paleCount / count;
+ isPreGilded = (paleFrac >= 0.16 || (avgV > 0.78 && avgS < 0.24))
+ ? false
+ : ((avgS >= 0.25 && avgRB >= 52) || (avgV < 0.65));
  }
 
  const regIndex = regions.length;

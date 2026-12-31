@@ -1,4 +1,5 @@
 import { onEnter } from '../core/nav.js';
+import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 import { appState, saveState } from '../core/state.js';
 import { chimesEnabled, ensureAudio, playChime } from '../core/audio.js';
 import { showToast, checkAllUnlocks } from '../core/unlocks.js';
@@ -263,9 +264,34 @@ const pathId = 'compLabelPath_' + y;
  }).join('');
 
  const sunPos = polar(cx, cy, 150, sunAngle), sunLineEnd = polar(cx, cy, 62, sunAngle);
+ const illum = isIlluminated();
+ const moonClipId = 'compMoonClip_' + y;
+ const plateLayer = illum
+ ? `<image href="./assets/illuminated/computus/computus_plate.webp" x="28" y="28" width="424" height="424" preserveAspectRatio="xMidYMid meet" />`
+ : '';
+ const bezelLayer = illum
+ ? `<image href="./assets/illuminated/computus/computus_bezel.webp" x="6" y="6" width="468" height="468" preserveAspectRatio="xMidYMid meet" pointer-events="none" />`
+ : '';
+ const moonLayer = illum
+ ? `<g><defs><clipPath id="${moonClipId}"><circle cx="${cx}" cy="${cy}" r="52" /></clipPath></defs>
+    <circle cx="${cx}" cy="${cy}" r="58" fill="none" stroke="#8c5828" stroke-width="1.4" stroke-dasharray="4,3" />
+    <image href="./assets/illuminated/sky/sky_moon.webp" x="${cx - 52}" y="${cy - 52}" width="104" height="104" clip-path="url(#${moonClipId})" preserveAspectRatio="xMidYMid slice" opacity="0.92" />
+    ${buildMoonSvg(lunar.phase, cx, cy, 52)}</g>`
+ : buildMoonSvg(lunar.phase, cx, cy, 52);
+ const sunHandleLayer = illum
+ ? `<g id="computusSunHandle" style="cursor:grab;">
+    <circle cx="${sunPos.x.toFixed(1)}" cy="${sunPos.y.toFixed(1)}" r="16" fill="rgba(224,168,38,0.28)" />
+    <image href="./assets/illuminated/computus/computus_sun_handle.webp" x="${(sunPos.x - 19).toFixed(1)}" y="${(sunPos.y - 19).toFixed(1)}" width="38" height="38" preserveAspectRatio="xMidYMid meet" />
+    </g>`
+ : `<g id="computusSunHandle">
+    <circle cx="${sunPos.x.toFixed(1)}" cy="${sunPos.y.toFixed(1)}" r="13.5" fill="rgba(224,168,38,0.34)" />
+    <circle cx="${sunPos.x.toFixed(1)}" cy="${sunPos.y.toFixed(1)}" r="8.8" fill="#f7d682" stroke="#7d4a10" stroke-width="2.2" />
+    <circle cx="${sunPos.x.toFixed(1)}" cy="${sunPos.y.toFixed(1)}" r="3" fill="#fffdf0" />
+    </g>`;
 
  svg.innerHTML = `
  ${labelArcDefs}
+ ${plateLayer}
  <circle cx="${cx}" cy="${cy}" r="196" fill="none" stroke="#593b24" stroke-width="2.4" />
  <circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="#593b24" stroke-width="1.8" />
  <circle cx="${cx}" cy="${cy}" r="118" fill="none" stroke="#593b24" stroke-width="1.4" opacity="0.7" />
@@ -273,13 +299,10 @@ const pathId = 'compLabelPath_' + y;
  ${monthSvg}
  ${spokesAndNodes}
  <line x1="${sunLineEnd.x.toFixed(1)}" y1="${sunLineEnd.y.toFixed(1)}" x2="${sunPos.x.toFixed(1)}" y2="${sunPos.y.toFixed(1)}" stroke="#e0a826" stroke-width="2.4" />
- ${buildMoonSvg(lunar.phase, cx, cy, 52)}
+ ${moonLayer}
  <text x="${cx}" y="${cy + 74}" text-anchor="middle" font-family="Palatino, Georgia, serif" font-size="10.5" font-weight="700" fill="#3a2415">LUNA ${ROMAN[lunar.lunaDay - 1]} · ${y}</text>
- <g id="computusSunHandle">
- <circle cx="${sunPos.x.toFixed(1)}" cy="${sunPos.y.toFixed(1)}" r="13.5" fill="rgba(224,168,38,0.34)" />
- <circle cx="${sunPos.x.toFixed(1)}" cy="${sunPos.y.toFixed(1)}" r="8.8" fill="#f7d682" stroke="#7d4a10" stroke-width="2.2" />
- <circle cx="${sunPos.x.toFixed(1)}" cy="${sunPos.y.toFixed(1)}" r="3" fill="#fffdf0" />
- </g>
+ ${bezelLayer}
+ ${sunHandleLayer}
  `;
  }
 
@@ -381,6 +404,7 @@ ${activeLandmarkNote}`,
  document.getElementById('computusClickToggle').addEventListener('change', e => { appState.computusClick = e.target.checked; saveState(); });
 
  onEnter.computus = () => { updateOverlayButtons(); renderComputus(); };
+ onVisualModeChange(() => { renderComputus(); });
  updateOverlayButtons();
  renderComputus();
 }

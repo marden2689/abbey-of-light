@@ -363,6 +363,8 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const rightEl = document.getElementById('chapelLancetRight');
  const cs = ensureChapelSettings();
  const show = Boolean(cs.showLancets);
+ const archStage = document.getElementById('chapelArchStage');
+ if (archStage) archStage.classList.toggle('has-lancets', show);
  if (leftEl) leftEl.classList.toggle('hidden', !show);
  if (rightEl) rightEl.classList.toggle('hidden', !show);
  const btn = document.getElementById('chapelLancetsToggle');
@@ -670,29 +672,44 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const ribbonHtml = (c.lit && theme.color !== 'transparent') ? '<span class="wax-ribbon"></span>' : '';
 
  if (illum) {
- const wickSvg = c.lit
- ? `<svg class="wick-svg" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9.5 Q4.2 5 6 1.5" fill="none" stroke="#1e1510" stroke-width="1.4" stroke-linecap="round"/><circle cx="6" cy="1.7" r="1.1" fill="#ff9438"/></svg>`
- : `<svg class="wick-svg" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9.5 Q3.8 5.2 6.4 2" fill="none" stroke="#1b1410" stroke-width="1.3" stroke-linecap="round"/></svg>`;
- const crownClass = c.lit ? 'wax-crown lit-pool' : (c.spent || hPx < 56 ? 'wax-crown burned' : 'wax-crown');
+ const waxFile = !c.lit
+ ? 'chapel-candle-unlit.webp'
+ : (c.spent || hPx <= 24 ? 'chapel-candle-wax-stub.webp'
+ : hPx <= 38 ? 'chapel-candle-wax-25.webp'
+ : hPx <= 54 ? 'chapel-candle-wax-50.webp'
+ : hPx <= 68 ? 'chapel-candle-wax-75.webp'
+ : 'chapel-candle-wax-full.webp');
+ const ribbonMap = {
+ gold: 'chapel-ribbon-gold.webp',
+ green: 'chapel-ribbon-green.webp',
+ purple: 'chapel-ribbon-purple.webp',
+ blue: 'chapel-ribbon-blue.webp',
+ red: 'chapel-ribbon-red.webp'
+ };
+ const tKey = String(theme.id || theme.label || '').toLowerCase();
+ const ribbonFile = tKey.includes('green') || tKey.includes('heal') ? ribbonMap.green
+ : tKey.includes('purple') || tKey.includes('vigil') || tKey.includes('penit') || tKey.includes('rest') ? ribbonMap.purple
+ : tKey.includes('blue') || tKey.includes('peace') || tKey.includes('marian') ? ribbonMap.blue
+ : tKey.includes('red') || tKey.includes('strength') || tKey.includes('spirit') ? ribbonMap.red
+ : (theme.color && theme.color !== 'transparent' ? ribbonMap.gold : '');
+ const cDur = (1.15 + ((idx * 5) % 7) * 0.12).toFixed(2);
+ const cDelay = (-(idx * 0.31) % 2.2).toFixed(2);
+ slot.style.setProperty('--c-dur', `${cDur}s`);
+ slot.style.setProperty('--c-delay', `${cDelay}s`);
+ const ribbonSpriteHtml = (c.lit && ribbonFile)
+ ? `<img class="chapel-sprite-ribbon" src="./assets/illuminated/chapel/${ribbonFile}" alt="" decoding="async" loading="lazy" />`
+ : '';
  slot.innerHTML = `
  ${smokeHtml}
- <div class="flame-wrap">
- <div class="flame-halo"></div>
- <svg class="flame-svg" viewBox="0 0 24 38" aria-hidden="true">
- <path d="M12 2 C17.5 12 20.5 19.5 20.5 26 C20.5 32.5 16.8 35.5 12 35.5 C7.2 35.5 3.5 32.5 3.5 26 C3.5 19.5 6.5 12 12 2 Z" fill="rgba(245,148,36,0.92)" />
- <path d="M12 9 C15.2 15.8 17.2 21 17.2 26.2 C17.2 30.6 15 33.4 12 33.4 C9 33.4 6.8 30.6 6.8 26.2 C6.8 21 8.8 15.8 12 9 Z" fill="#ffd968" />
- <ellipse cx="12" cy="27.2" rx="3.1" ry="5.1" fill="#fffbe6" />
- <ellipse cx="12" cy="32.4" rx="2.7" ry="1.8" fill="rgba(162,206,255,0.72)" />
- </svg>
+ <div class="flame-wrap chapel-sprite-flame-wrap">
+ <div class="flame-halo chapel-sprite-halo"></div>
+ <img class="chapel-sprite-flame" src="./assets/illuminated/chapel/chapel-candle-flame.webp" alt="" decoding="async" loading="lazy" />
  </div>
- ${wickSvg}
- <div class="wax-body" style="height:${hPx}px;">
- <span class="${crownClass}"></span>
- <span class="wax-drip" style="left:${dripLeft}px; height:${Math.min(dripH, Math.max(0, hPx - 5))}px;"></span>
- ${hPx > 18 ? `<span class="wax-drip secondary" style="left:${dripLeft2}px; height:${Math.min(dripH2, Math.max(0, hPx - 7))}px;"></span>` : ''}
- ${ribbonHtml}
+ <div class="wax-body chapel-sprite-body" style="height:${Math.max(36, hPx)}px;">
+ <img class="chapel-sprite-wax" src="./assets/illuminated/chapel/${waxFile}" alt="" decoding="async" loading="lazy" />
+ ${ribbonSpriteHtml}
  </div>
- <div class="candle-base"><span class="shelf-reflection"></span></div>
+ <div class="candle-base chapel-sprite-dish"><img src="./assets/illuminated/chapel/chapel-candle-dish.webp" alt="" decoding="async" loading="lazy" /></div>
  `;
  } else {
  slot.innerHTML = `

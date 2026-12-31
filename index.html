@@ -1118,6 +1118,9 @@
  <stop offset="0%" stop-color="#5c3d28" />
  <stop offset="100%" stop-color="#332014" />
  </linearGradient>
+ <clipPath id="belfryBellClip">
+ <circle cx="150" cy="128" r="56" />
+ </clipPath>
  </defs>
  <rect x="14" y="14" width="272" height="192" rx="14" fill="#181322" stroke="#4c4356" stroke-width="3" />
  <path d="M44 202 L44 106 Q44 30 150 26 Q256 30 256 106 L256 202" fill="#110e1a" stroke="#5d5268" stroke-width="7" />
@@ -1127,6 +1130,7 @@
  <circle id="bellWave3" class="wave-ring delay2" cx="150" cy="132" r="34" />
  <rect x="44" y="50" width="212" height="14" rx="3" fill="url(#timberGrad)" stroke="#1a110b" stroke-width="2" />
  <g id="bellPivotGroup" class="bell-pivot">
+ <g class="bell-classic-art">
  <path d="M114 58 L186 58 L178 76 L122 76 Z" fill="url(#timberGrad)" stroke="#1a110b" stroke-width="2" />
  <circle cx="150" cy="58" r="5" fill="#e0a826" stroke="#1a110b" stroke-width="1.5" />
  <path d="M132 76 Q150 66 168 76 L176 118 Q186 154 204 166 L96 166 Q114 154 124 118 Z" fill="url(#bronzeGrad)" stroke="#2c1d0f" stroke-width="2.5" />
@@ -1134,6 +1138,14 @@
  <path d="M116 142 L184 142" stroke="#f7d682" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.7" />
  <line x1="150" y1="156" x2="150" y2="177" stroke="#3d2c1a" stroke-width="3.5" />
  <circle cx="150" cy="179" r="7" fill="#c99b52" stroke="#2c1d0f" stroke-width="2" />
+ </g>
+ <g id="belfryIllumBellGroup" class="bell-illum-art">
+ <line x1="150" y1="58" x2="150" y2="74" stroke="#7d5c2b" stroke-width="4" />
+ <circle cx="150" cy="58" r="5" fill="#e0a826" stroke="#1a110b" stroke-width="1.5" />
+ <image id="belfryIllumBellImg" href="./assets/illuminated/belfry/belfry_bell_aged_bronze.webp" x="92" y="70" width="116" height="116" clip-path="url(#belfryBellClip)" preserveAspectRatio="xMidYMid slice" />
+ <circle cx="150" cy="128" r="56.5" fill="none" stroke="rgba(224,178,86,0.72)" stroke-width="2.6" />
+ <circle cx="150" cy="128" r="59.5" fill="none" stroke="rgba(24,16,10,0.85)" stroke-width="1.8" />
+ </g>
  </g>
  </svg>
  <div style="margin-top:10px;">

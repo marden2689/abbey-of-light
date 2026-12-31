@@ -2169,3 +2169,124 @@
 
 
 
+
+/* ============================================================
+ * WAVE 7: SACRED SPACES (CHAPEL, ROSARY, BELFRY, LABYRINTH, COMPUTUS)
+ * Strictly gated behind data-visual="illuminated". Classic untouched.
+ * ============================================================ */
+
+/* --- 1. The Chapel Backdrops, Sanctuary Lamp & Votive Sprites --- */
+[data-visual="illuminated"] #chapelArchStage {
+  background-color: #120e12;
+  background-image:
+    linear-gradient(180deg, rgba(14, 10, 12, 0.24) 0%, rgba(12, 9, 10, 0.42) 100%),
+    url("../assets/illuminated/chapel/chapel-bg-empty.webp");
+  background-size: cover;
+  background-position: center top;
+}
+[data-visual="illuminated"] #chapelArchStage.has-lancets {
+  background-image:
+    linear-gradient(180deg, rgba(14, 10, 12, 0.24) 0%, rgba(12, 9, 10, 0.42) 100%),
+    url("../assets/illuminated/chapel/chapel-bg-lancets.webp");
+}
+[data-visual="illuminated"] .chapel-sanctuary-lamp .lamp-vessel {
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: 0 0 18px rgba(255, 132, 64, 0.42) !important;
+  width: 30px !important;
+  height: 40px !important;
+  background-image: url("../assets/illuminated/chapel/chapel-sanctuary-lamp.webp");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+[data-visual="illuminated"] .chapel-sprite-body {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  width: 44px !important;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+[data-visual="illuminated"] .chapel-sprite-wax {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+[data-visual="illuminated"] .chapel-sprite-ribbon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  z-index: 2;
+}
+[data-visual="illuminated"] .chapel-sprite-dish {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  width: 46px !important;
+  height: 16px !important;
+  margin-top: -6px;
+}
+[data-visual="illuminated"] .chapel-sprite-dish img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+[data-visual="illuminated"] .chapel-sprite-flame-wrap {
+  margin-bottom: -14px;
+  z-index: 3;
+}
+[data-visual="illuminated"] .chapel-sprite-flame {
+  width: 30px;
+  height: 40px;
+  object-fit: contain;
+  pointer-events: none;
+  transform-origin: 50% 82%;
+  filter: drop-shadow(0 0 8px rgba(255, 182, 64, 0.85));
+}
+[data-visual="illuminated"] .candle-slot.lit .chapel-sprite-flame {
+  animation: illumTaperFlicker var(--c-dur, 1.35s) ease-in-out var(--c-delay, 0s) infinite alternate;
+}
+[data-visual="illuminated"] .candle-slot.lit .chapel-sprite-halo {
+  animation: illumCandleGlow calc(var(--c-dur, 1.35s) * 1.45) ease-in-out var(--c-delay, 0s) infinite alternate;
+}
+
+/* --- 2. The Belfry (Classic/Illuminated Bell Artwork Swap) --- */
+.bell-illum-art {
+  display: none;
+}
+[data-visual="illuminated"] .bell-classic-art {
+  display: none;
+}
+[data-visual="illuminated"] .bell-illum-art {
+  display: inline;
+}
+
+/* --- 3. The Labyrinth (Strict 1:1 Aspect Ratio Floor Alignment) --- */
+[data-visual="illuminated"] #labyrinthCanvas,
+[data-visual="illuminated"] .lab-canvas-wrap {
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+
+/* --- 4. The Computus (Circular Stone & Brass Wheel Proportions) --- */
+[data-visual="illuminated"] #computusWheelWrap,
+[data-visual="illuminated"] #computusSvg {
+  aspect-ratio: 1 / 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-visual="illuminated"] .candle-slot.lit .chapel-sprite-flame,
+  [data-visual="illuminated"] .candle-slot.lit .chapel-sprite-halo {
+    animation: none !important;
+  }
+}

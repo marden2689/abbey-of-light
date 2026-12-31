@@ -302,11 +302,12 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
    if (!illum) {
      return `<circle cx="88" cy="78" r="22" fill="#13192b" stroke="rgba(247,224,158,0.45)" stroke-width="1" />${buildChapelMoonPath(ph, 88, 78, 22)}`;
    }
-   const cx = 88, cy = 78, r = 22;
+   const cx = 96, cy = 86, r = 34;
    const p = ((ph % 1) + 1) % 1;
    const k = Math.cos(p * Math.PI * 2);
    const rx = Math.abs(k) * r;
    const waxing = p < 0.5;
+   const imgSize = r * 5.52;
    let shadowD = '';
    if (p < 0.015 || p > 0.985) {
      shadowD = `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 -${r * 2} 0`;
@@ -316,8 +317,8 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
        ? `M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${k > 0 ? 1 : 0} ${cx} ${cy - r} Z`
        : `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${k > 0 ? 0 : 1} ${cx} ${cy - r} Z`;
    }
-   return `<defs><clipPath id="chapelMoonClip"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath><filter id="chapelMoonSoft"><feGaussianBlur stdDeviation="1.4" /></filter></defs>`
-     + `<image href="./assets/illuminated/sky/sky_moon.webp" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" clip-path="url(#chapelMoonClip)" preserveAspectRatio="xMidYMid slice" />`
+   return `<defs><clipPath id="chapelMoonClip"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath><filter id="chapelMoonSoft"><feGaussianBlur stdDeviation="1.6" /></filter></defs>`
+     + `<image href="./assets/illuminated/sky/sky_moon.webp" x="${(cx - imgSize / 2).toFixed(1)}" y="${(cy - imgSize / 2).toFixed(1)}" width="${imgSize.toFixed(1)}" height="${imgSize.toFixed(1)}" clip-path="url(#chapelMoonClip)" preserveAspectRatio="xMidYMid meet" />`
      + (shadowD ? `<path d="${shadowD}" fill="rgba(10,12,24,0.82)" clip-path="url(#chapelMoonClip)" filter="url(#chapelMoonSoft)" />` : '')
      + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(247,224,158,0.42)" stroke-width="0.9" />`;
  })()}</g>

@@ -2177,17 +2177,53 @@
 
 /* --- 1. The Chapel Backdrops, Sanctuary Lamp & Votive Sprites --- */
 [data-visual="illuminated"] #chapelArchStage {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 756 / 1344;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
   background-color: #120e12;
   background-image:
-    linear-gradient(180deg, rgba(14, 10, 12, 0.24) 0%, rgba(12, 9, 10, 0.42) 100%),
+    linear-gradient(180deg, rgba(14, 10, 12, 0.14) 0%, rgba(12, 9, 10, 0.28) 100%),
     url("../assets/illuminated/chapel/chapel-bg-empty.webp");
   background-size: cover;
-  background-position: center top;
+  background-position: center center;
 }
 [data-visual="illuminated"] #chapelArchStage.has-lancets {
   background-image:
-    linear-gradient(180deg, rgba(14, 10, 12, 0.24) 0%, rgba(12, 9, 10, 0.42) 100%),
+    linear-gradient(180deg, rgba(14, 10, 12, 0.14) 0%, rgba(12, 9, 10, 0.28) 100%),
     url("../assets/illuminated/chapel/chapel-bg-lancets.webp");
+}
+/* Align Live Sky / Rose window recessed strictly inside the carved stone oculus rim */
+[data-visual="illuminated"] #chapelArchStage .chapel-window-stage {
+  position: absolute;
+  left: 49.1%;
+  top: 39.9%;
+  transform: translate(-50%, -50%);
+  width: 29.2%;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  padding: 0;
+  z-index: 2;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9), inset 0 0 4px rgba(0, 0, 0, 0.95);
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-rose-wrap {
+  width: 100%;
+  height: 100%;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 50%;
+  overflow: hidden;
+}
+[data-visual="illuminated"] .chapel-sanctuary-lamp {
+  top: 12%;
+  z-index: 3;
 }
 [data-visual="illuminated"] .chapel-sanctuary-lamp .lamp-vessel {
   background-color: transparent !important;
@@ -2200,11 +2236,62 @@
   background-repeat: no-repeat;
   background-position: center;
 }
+/* Hide separate CSS iron shelves in Illuminated Mode so candles rest on real stone shelves */
+[data-visual="illuminated"] #tab-chapel .iron-bar {
+  display: none !important;
+}
+[data-visual="illuminated"] #chapelArchStage .altar-wrap {
+  position: static;
+  max-width: none;
+  margin: 0;
+}
+[data-visual="illuminated"] #chapelArchStage #candleRowBack {
+  position: absolute;
+  left: 20.5%;
+  width: 59%;
+  bottom: 35.8%;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  z-index: 4;
+}
+[data-visual="illuminated"] #chapelArchStage #candleRowFront {
+  position: absolute;
+  left: 20.5%;
+  width: 59%;
+  bottom: 20.6%;
+  height: auto;
+  padding: 0;
+  margin: 0 !important;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  z-index: 5;
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-meta-strip {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  z-index: 6;
+  margin: 0;
+  background: rgba(12, 9, 8, 0.72);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+[data-visual="illuminated"] #chapelArchStage .candle-slot {
+  padding: 0;
+  flex: 1 1 0;
+  min-width: 0;
+}
 [data-visual="illuminated"] .chapel-sprite-stage {
   position: relative;
-  width: 60px;
-  height: 80px;
-  margin-bottom: -10px;
+  width: 44px;
+  height: 59px;
+  margin: 0 auto -8px;
   pointer-events: none;
 }
 [data-visual="illuminated"] .chapel-sprite-layer {
@@ -2218,24 +2305,37 @@
 }
 [data-visual="illuminated"] .chapel-sprite-dish {
   z-index: 1;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.76));
 }
 [data-visual="illuminated"] .chapel-sprite-wax {
   z-index: 2;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.52));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
+/* Trim protruding back/side loops so ribbon terminates cleanly at the candle cylinder edges */
 [data-visual="illuminated"] .chapel-sprite-ribbon {
   z-index: 3;
+  clip-path: inset(0 28% 0 28%);
   transform: translateY(var(--ribbon-y, 0%));
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
 }
-[data-visual="illuminated"] .chapel-sprite-flame-wrap {
+/* High-specificity override so Classic .flame-wrap (22x32 / scale(1)) never shifts flames up-left */
+[data-visual="illuminated"] .candle-slot .chapel-sprite-flame-wrap,
+[data-visual="illuminated"] .candle-slot.lit .chapel-sprite-flame-wrap {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  width: 100%;
+  height: 100%;
   margin: 0;
+  z-index: 4;
+  display: block;
   pointer-events: none;
-  transform: translateY(var(--flame-y, -41%));
+  transform: translateY(var(--flame-y, -41%)) scale(1);
+}
+[data-visual="illuminated"] .candle-slot:not(.lit) .chapel-sprite-flame-wrap {
+  opacity: 0;
+}
+[data-visual="illuminated"] .candle-slot.lit .chapel-sprite-flame-wrap {
+  opacity: 1;
 }
 [data-visual="illuminated"] .chapel-sprite-flame {
   transform-origin: 50% 67%;

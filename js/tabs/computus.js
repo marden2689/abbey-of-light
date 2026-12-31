@@ -273,7 +273,7 @@ const pathId = 'compLabelPath_' + y;
  svg.setAttribute('viewBox', illum ? '-70 -70 620 620' : '0 0 480 480');
 
  const plateLayer = illum
- ? `<image href="./assets/illuminated/computus/computus_plate.webp" x="6" y="6" width="468" height="468" preserveAspectRatio="xMidYMid meet" />`
+ ? `<image href="./assets/illuminated/computus/computus_plate.webp" x="-9" y="-9" width="498" height="498" preserveAspectRatio="xMidYMid meet" />`
  : '';
  const bezelLayer = illum
  ? `<image href="./assets/illuminated/computus/computus_bezel.webp" x="-60" y="-60" width="600" height="600" preserveAspectRatio="xMidYMid meet" pointer-events="none" />`
@@ -285,6 +285,7 @@ const pathId = 'compLabelPath_' + y;
    const k = Math.cos(p * Math.PI * 2);
    const rx = Math.abs(k) * r;
    const waxing = p < 0.5;
+   const imgSize = r * 5.52;
    let shadowD = '';
    if (p < 0.015 || p > 0.985) {
      shadowD = `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 -${r * 2} 0`;
@@ -295,7 +296,7 @@ const pathId = 'compLabelPath_' + y;
    }
    return `<g><defs><clipPath id="${moonClipId}"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath><filter id="${moonSoftId}"><feGaussianBlur stdDeviation="2.2" /></filter></defs>
     <circle cx="${cx}" cy="${cy}" r="${r + 8}" fill="none" stroke="#8c5828" stroke-width="1.4" stroke-dasharray="4,3" />
-    <image href="./assets/illuminated/sky/sky_moon.webp" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" clip-path="url(#${moonClipId})" preserveAspectRatio="xMidYMid slice" />
+    <image href="./assets/illuminated/sky/sky_moon.webp" x="${(cx - imgSize / 2).toFixed(1)}" y="${(cy - imgSize / 2).toFixed(1)}" width="${imgSize.toFixed(1)}" height="${imgSize.toFixed(1)}" clip-path="url(#${moonClipId})" preserveAspectRatio="xMidYMid meet" />
     ${shadowD ? `<path d="${shadowD}" fill="rgba(12,11,20,0.84)" clip-path="url(#${moonClipId})" filter="url(#${moonSoftId})" />` : ''}
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#7d5b34" stroke-width="1.8" /></g>`;
  })()

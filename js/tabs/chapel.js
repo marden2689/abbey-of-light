@@ -224,7 +224,7 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const lead = illum ? '#1a191b' : '#110e18';
  const leadHi = illum ? 'rgba(255,234,192,0.26)' : 'none';
  const frame = illum
- ? `<circle cx="110" cy="110" r="104" fill="#110e14" />`
+ ? ''
  : `<circle cx="110" cy="110" r="104" fill="#171320" stroke="#4a4054" stroke-width="6" />`;
 
  let inner = '';
@@ -295,26 +295,28 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
    : (hourNow >= 9 && hourNow < 17) ? 'day'
    : (hourNow >= 17 && hourNow < 20) ? 'dusk'
    : 'night';
+ // Zoom 16:9 sky to 236% height (520px inside 220px viewBox) anchored at top edge (y=0)
+ // so the ~50% ocean horizon sits at y=260 — completely hidden behind lower stonework (clip bottom=203).
  const skyBackdropEl = illum
-   ? `<image href="./assets/illuminated/sky/sky_${skyKey}.webp" x="0" y="0" width="220" height="220" preserveAspectRatio="xMidYMid slice" />`
+   ? `<image href="./assets/illuminated/sky/sky_${skyKey}.webp" x="-352" y="0" width="924" height="520" preserveAspectRatio="xMidYMin slice" />`
    : `<rect x="14" y="14" width="192" height="192" fill="url(#chapelLiveSkyG)" />`;
  const sunEl = illum
-   ? `<image href="./assets/illuminated/sky/sky_sun.webp" x="${(142 - 56).toFixed(1)}" y="${(76 - 56).toFixed(1)}" width="112" height="112" preserveAspectRatio="xMidYMid meet" opacity="${sunOp}" />`
+   ? `<image href="./assets/illuminated/sky/sky_sun.webp" x="${(138 - 48).toFixed(1)}" y="${(84 - 48).toFixed(1)}" width="96" height="96" preserveAspectRatio="xMidYMid meet" opacity="${sunOp}" />`
    : `<circle cx="146" cy="74" r="18" fill="#ffe7a3" opacity="${sunOp}" />`;
  inner = `
  <g clip-path="url(#chapelLiveClip)">
  ${skyBackdropEl}
  <g fill="#fff8de" opacity="${stOp}">
- <circle cx="62" cy="58" r="1.5" /><circle cx="148" cy="48" r="1.3" /><circle cx="88" cy="42" r="1.1" />
- <circle cx="168" cy="96" r="1.4" /><circle cx="48" cy="126" r="1.2" /><circle cx="136" cy="152" r="1.5" />
+ <circle cx="62" cy="64" r="1.5" /><circle cx="148" cy="58" r="1.3" /><circle cx="96" cy="52" r="1.1" />
+ <circle cx="160" cy="100" r="1.4" /><circle cx="58" cy="126" r="1.2" /><circle cx="136" cy="148" r="1.5" />
  </g>
  ${sunEl}
  <g opacity="${moonOp}">${(() => {
    if (!illum) {
      return `<circle cx="88" cy="78" r="22" fill="#13192b" stroke="rgba(247,224,158,0.45)" stroke-width="1" />${buildChapelMoonPath(ph, 88, 78, 22)}`;
    }
-   // Sized so moon disc (r=22) matches sun's core disc (~r=22.5 inside 112px sky_sun.webp)
-   const cx = 92, cy = 82, r = 22;
+   // Sized so moon disc (r=19) matches sun's core disc (~r=19.3 inside 96px sky_sun.webp)
+   const cx = 84, cy = 86, r = 19;
    const p = ((ph % 1) + 1) % 1;
    const k = Math.cos(p * Math.PI * 2);
    const rx = Math.abs(k) * r;
@@ -714,14 +716,23 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  : hPx <= 68 ? '75'
  : 'full');
  const waxFile = waxTier === 'unlit' ? 'chapel-candle-unlit.webp' : `chapel-candle-wax-${waxTier}.webp`;
- // Exact vertical flame offset anchoring flame base (y=0.676) onto each wax tier's measured wick top
+ // Exact vertical/horizontal offsets measured from 192x256 sprites (flame blue base y=176px, cx=95.4px)
+ // Adds +8px (~1.8px rendered) overlap onto each wax tier's wick tip so zero air gap appears at any flicker scale.
  const flameOffsetMap = {
- full: '-43%',
- '75': '-34.8%',
- '50': '-25.8%',
- '25': '-26.6%',
- stub: '-5.5%',
- unlit: '-43%'
+ full: '-40.2%',
+ '75': '-32.0%',
+ '50': '-22.3%',
+ '25': '-10.2%',
+ stub: '-2.7%',
+ unlit: '-40.2%'
+ };
+ const flameXMap = {
+ full: '0.3%',
+ '75': '-1.0%',
+ '50': '-0.2%',
+ '25': '1.9%',
+ stub: '1.6%',
+ unlit: '0.3%'
  };
  const ribbonMap = {
  gold: 'chapel-ribbon-gold.webp',
@@ -740,7 +751,8 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const cDelay = (-(idx * 0.31) % 2.2).toFixed(2);
  slot.style.setProperty('--c-dur', `${cDur}s`);
  slot.style.setProperty('--c-delay', `${cDelay}s`);
- slot.style.setProperty('--flame-y', flameOffsetMap[waxTier] || '-43%');
+ slot.style.setProperty('--flame-y', flameOffsetMap[waxTier] || '-40.2%');
+ slot.style.setProperty('--flame-x', flameXMap[waxTier] || '0%');
  const ribbonSpriteHtml = (c.lit && ribbonFile)
  ? `<img class="chapel-sprite-layer chapel-sprite-ribbon" src="./assets/illuminated/chapel/${ribbonFile}" alt="" decoding="async" loading="lazy" />`
  : '';

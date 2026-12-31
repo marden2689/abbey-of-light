@@ -2188,7 +2188,9 @@
   background-color: #0d0a0e;
   background-image: none;
 }
-/* Transparent-oculus stonework sits ABOVE the window layer (z-index: 2 > 1) */
+/* Transparent-oculus stonework sits ABOVE the window layer (z-index: 2 > 1).
+ * Measured cutout cx=49.537% (-0.463% left of center) -> shift +0.463% right & scale 1.012
+ * so carved stone oculus sits dead-center at (50.00%, 39.12%) with zero edge gap. */
 [data-visual="illuminated"] #chapelArchStage::before {
   content: "";
   position: absolute;
@@ -2198,18 +2200,22 @@
   background-image: url("../assets/illuminated/chapel/chapel-bg-empty.webp");
   background-size: cover;
   background-position: center center;
+  transform: translateX(0.463%) scale(1.012);
+  transform-origin: 50% 50%;
 }
 [data-visual="illuminated"] #chapelArchStage.has-lancets::before {
   background-image: url("../assets/illuminated/chapel/chapel-bg-lancets.webp");
 }
-/* Window layer sits STRICTLY BEHIND the transparent stone oculus (z-index: 1)
- * Dead-centered on measured bbox (49.54%, 39.25%), sized to ~108% of inner cutout (29.2%) */
+/* Window layer sits STRICTLY BEHIND the transparent stone oculus (z-index: 1).
+ * SVG glass/sky disc is r=93 inside 220x220 (84.55%), so width: 37.2% gives a
+ * 31.45% glass diameter (~117.5% of 26.77% strict cutout / ~113% of feathered cutout),
+ * tucking all edges cleanly behind the opaque stone rim with zero black ring. */
 [data-visual="illuminated"] #chapelArchStage .chapel-window-stage {
   position: absolute;
-  left: 49.54%;
-  top: 39.25%;
+  left: 50%;
+  top: 39.12%;
   transform: translate(-50%, -50%);
-  width: 29.2%;
+  width: 37.2%;
   aspect-ratio: 1 / 1;
   margin: 0;
   padding: 0;
@@ -2218,7 +2224,14 @@
   overflow: hidden;
   box-shadow: none;
 }
-[data-visual="illuminated"] #chapelArchStage .chapel-rose-wrap {
+/* Hide Classic side lancet flex siblings in Illuminated Mode (baked into chapel-bg-lancets.webp)
+ * so toggling Lancets: On never shifts the round window off-center. */
+[data-visual="illuminated"] #chapelArchStage .chapel-lancet {
+  display: none !important;
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-rose-wrap,
+[data-visual="illuminated"] #chapelArchStage .chapel-mounted-wrap,
+[data-visual="illuminated"] #chapelArchStage .chapel-plate-wrap {
   width: 100%;
   height: 100%;
   border: 0 !important;
@@ -2268,9 +2281,9 @@
 }
 [data-visual="illuminated"] #chapelArchStage #candleRowBack {
   position: absolute;
-  left: 20.5%;
+  left: 21.0%;
   width: 59%;
-  bottom: 35.8%;
+  bottom: 36.4%;
   height: auto;
   padding: 0;
   margin: 0;
@@ -2281,7 +2294,7 @@
 }
 [data-visual="illuminated"] #chapelArchStage #candleRowFront {
   position: absolute;
-  left: 20.5%;
+  left: 21.0%;
   width: 59%;
   bottom: 20.6%;
   height: auto;
@@ -2411,7 +2424,7 @@
   z-index: 4;
   display: block;
   pointer-events: none;
-  transform: translateY(var(--flame-y, -41%)) scale(1);
+  transform: translate(var(--flame-x, 0%), var(--flame-y, -40.2%)) scale(1);
 }
 [data-visual="illuminated"] .candle-slot:not(.lit) .chapel-sprite-flame-wrap {
   opacity: 0;
@@ -2420,13 +2433,13 @@
   opacity: 1;
 }
 [data-visual="illuminated"] .chapel-sprite-flame {
-  transform-origin: 50% 67%;
+  transform-origin: 50% 68.75%;
   filter: drop-shadow(0 0 8px rgba(255, 182, 64, 0.85));
 }
 [data-visual="illuminated"] .chapel-sprite-halo {
   position: absolute;
   left: 50%;
-  top: 52%;
+  top: 50%;
   transform: translate(-50%, -50%);
 }
 [data-visual="illuminated"] .candle-slot.lit .chapel-sprite-flame {

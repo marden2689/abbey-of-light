@@ -319,7 +319,17 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  ctx.fillStyle = bg;
  ctx.fillRect(0, 0, w, w);
 
- // Outer scalloped lunations (Chartres border)
+ const illumActive = isIlluminated();
+ const labPlate = illumActive ? getLabyrinthPlateImage(getActiveLabyrinthPlateKey()) : null;
+ const hasIllumPlate = Boolean(illumActive && labPlate && labPlate.complete && labPlate.naturalWidth > 0);
+
+ if (hasIllumPlate) {
+ // Draw photorealistic 1:1 stone floor plate cleanly without opaque Classic SVG overlays
+ ctx.save();
+ ctx.drawImage(labPlate, 0, 0, w, w);
+ ctx.restore();
+ } else {
+ // Classic Mode (or fallback before plate loads): full vector Chartres floor
  const lunations = 72;
  ctx.fillStyle = pal.lun;
  ctx.strokeStyle = pal.lunStr;
@@ -338,14 +348,7 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  ctx.arc(w * 0.5, w * 0.5, w * 0.456, 0, Math.PI * 2);
  ctx.fill();
 
- if (isIlluminated()) {
- const labKey = getActiveLabyrinthPlateKey();
- const plateImg = getLabyrinthPlateImage(labKey);
- if (plateImg && plateImg.complete && plateImg.naturalWidth > 0) {
- ctx.save();
- ctx.drawImage(plateImg, 0, 0, w, w);
- ctx.restore();
- } else {
+ if (illumActive) {
  const stone = getLoadedTextureImage('stone') || getStoneTexture(w, w, { seed: 407 });
  if (stone) {
  ctx.save();
@@ -361,7 +364,6 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  ctx.fillStyle = moss;
  ctx.fillRect(0, 0, w, w);
  ctx.restore();
- }
  }
  }
 
@@ -392,36 +394,50 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  ctx.strokeStyle = pal.path;
  ctx.lineWidth = w * 0.0185;
  ctx.stroke();
+ }
 
- // Walked trail
+ // Walked trail (subtle translucent glow over Illuminated stone, solid accent in Classic)
+ ctx.lineCap = 'round';
+ ctx.lineJoin = 'round';
  const curPt = getPtAt(pos);
  if (pos > 0.0005) {
+ ctx.save();
  ctx.beginPath();
  for (let i = 0; i <= curPt.idx; i++) {
  const px = pathPts[i].x * w, py = pathPts[i].y * w;
  if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
  }
  ctx.lineTo(curPt.x * w, curPt.y * w);
+ if (hasIllumPlate) {
+ ctx.strokeStyle = pal.trail;
+ ctx.globalAlpha = 0.42;
+ ctx.lineWidth = w * 0.014;
+ ctx.shadowColor = '#f7d682';
+ ctx.shadowBlur = w * 0.018;
+ } else {
  ctx.strokeStyle = pal.trail;
  ctx.lineWidth = w * 0.011;
+ }
  ctx.stroke();
+ ctx.restore();
  }
 
- // 6-Petal Center Rosette (with warmer pulsing glow when resting at center)
+ // 6-Petal Center Rosette (translucent glow only in Illuminated Mode so stone rosette shines through)
  const atCenter = pos >= totalLen - 0.004;
  ctx.save();
  ctx.translate(w * 0.5, w * 0.5);
  if (atCenter) {
  const rPulse = 1 + Math.sin((nowMs || 0) * 0.0028) * 0.14;
  const cGlow = ctx.createRadialGradient(0, 0, w * 0.02, 0, 0, w * 0.22 * rPulse);
- cGlow.addColorStop(0, 'rgba(255, 232, 150, 0.72)');
- cGlow.addColorStop(0.55, 'rgba(224, 168, 38, 0.30)');
+ cGlow.addColorStop(0, 'rgba(255, 232, 150, 0.62)');
+ cGlow.addColorStop(0.55, 'rgba(224, 168, 38, 0.24)');
  cGlow.addColorStop(1, 'rgba(224, 168, 38, 0)');
  ctx.fillStyle = cGlow;
  ctx.beginPath();
  ctx.arc(0, 0, w * 0.22 * rPulse, 0, Math.PI * 2);
  ctx.fill();
  }
+ if (!hasIllumPlate) {
  ctx.fillStyle = pal.rosBg;
  ctx.strokeStyle = pal.rosStr;
  ctx.lineWidth = atCenter ? 2.2 : 1.6;
@@ -441,6 +457,7 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  ctx.beginPath();
  ctx.arc(0, 0, w * 0.022, 0, Math.PI * 2);
  ctx.fill();
+ }
  if (labRippleStartMs > 0) {
  const elapsed = (nowMs || 0) - labRippleStartMs;
  if (elapsed >= 0 && elapsed < LAB_RIPPLE_MS) {

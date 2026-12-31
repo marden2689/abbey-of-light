@@ -266,17 +266,39 @@ const pathId = 'compLabelPath_' + y;
  const sunPos = polar(cx, cy, 150, sunAngle), sunLineEnd = polar(cx, cy, 62, sunAngle);
  const illum = isIlluminated();
  const moonClipId = 'compMoonClip_' + y;
+ const moonSoftId = 'compMoonSoft_' + y;
+
+ // Keep Classic Mode viewBox strictly untouched; expand in Illuminated Mode so the
+ // Celtic knotwork bezel (inner_radius_ratio = 0.3887) clears all labels cleanly.
+ svg.setAttribute('viewBox', illum ? '-70 -70 620 620' : '0 0 480 480');
+
  const plateLayer = illum
- ? `<image href="./assets/illuminated/computus/computus_plate.webp" x="28" y="28" width="424" height="424" preserveAspectRatio="xMidYMid meet" />`
+ ? `<image href="./assets/illuminated/computus/computus_plate.webp" x="6" y="6" width="468" height="468" preserveAspectRatio="xMidYMid meet" />`
  : '';
  const bezelLayer = illum
- ? `<image href="./assets/illuminated/computus/computus_bezel.webp" x="6" y="6" width="468" height="468" preserveAspectRatio="xMidYMid meet" pointer-events="none" />`
+ ? `<image href="./assets/illuminated/computus/computus_bezel.webp" x="-60" y="-60" width="600" height="600" preserveAspectRatio="xMidYMid meet" pointer-events="none" />`
  : '';
  const moonLayer = illum
- ? `<g><defs><clipPath id="${moonClipId}"><circle cx="${cx}" cy="${cy}" r="52" /></clipPath></defs>
-    <circle cx="${cx}" cy="${cy}" r="58" fill="none" stroke="#8c5828" stroke-width="1.4" stroke-dasharray="4,3" />
-    <image href="./assets/illuminated/sky/sky_moon.webp" x="${cx - 52}" y="${cy - 52}" width="104" height="104" clip-path="url(#${moonClipId})" preserveAspectRatio="xMidYMid slice" opacity="0.92" />
-    ${buildMoonSvg(lunar.phase, cx, cy, 52)}</g>`
+ ? (() => {
+   const r = 52;
+   const p = ((lunar.phase % 1) + 1) % 1;
+   const k = Math.cos(p * Math.PI * 2);
+   const rx = Math.abs(k) * r;
+   const waxing = p < 0.5;
+   let shadowD = '';
+   if (p < 0.015 || p > 0.985) {
+     shadowD = `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 -${r * 2} 0`;
+   } else if (Math.abs(p - 0.5) >= 0.015) {
+     shadowD = waxing
+       ? `M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${k > 0 ? 1 : 0} ${cx} ${cy - r} Z`
+       : `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${k > 0 ? 0 : 1} ${cx} ${cy - r} Z`;
+   }
+   return `<g><defs><clipPath id="${moonClipId}"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath><filter id="${moonSoftId}"><feGaussianBlur stdDeviation="2.2" /></filter></defs>
+    <circle cx="${cx}" cy="${cy}" r="${r + 8}" fill="none" stroke="#8c5828" stroke-width="1.4" stroke-dasharray="4,3" />
+    <image href="./assets/illuminated/sky/sky_moon.webp" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" clip-path="url(#${moonClipId})" preserveAspectRatio="xMidYMid slice" />
+    ${shadowD ? `<path d="${shadowD}" fill="rgba(12,11,20,0.84)" clip-path="url(#${moonClipId})" filter="url(#${moonSoftId})" />` : ''}
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#7d5b34" stroke-width="1.8" /></g>`;
+ })()
  : buildMoonSvg(lunar.phase, cx, cy, 52);
  const sunHandleLayer = illum
  ? `<g id="computusSunHandle" style="cursor:grab;">

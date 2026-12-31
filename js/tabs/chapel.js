@@ -298,7 +298,29 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  <circle cx="168" cy="96" r="1.4" /><circle cx="48" cy="126" r="1.2" /><circle cx="136" cy="152" r="1.5" />
  </g>
  <circle cx="146" cy="74" r="18" fill="#ffe7a3" opacity="${sunOp}" />
- <g opacity="${moonOp}"><circle cx="88" cy="78" r="22" fill="#13192b" stroke="rgba(247,224,158,0.45)" stroke-width="1" />${buildChapelMoonPath(ph, 88, 78, 22)}</g>
+ <g opacity="${moonOp}">${(() => {
+   if (!illum) {
+     return `<circle cx="88" cy="78" r="22" fill="#13192b" stroke="rgba(247,224,158,0.45)" stroke-width="1" />${buildChapelMoonPath(ph, 88, 78, 22)}`;
+   }
+   const cx = 88, cy = 78, r = 22;
+   const p = ((ph % 1) + 1) % 1;
+   const k = Math.cos(p * Math.PI * 2);
+   const rx = Math.abs(k) * r;
+   const waxing = p < 0.5;
+   let shadowD = '';
+   if (p < 0.015 || p > 0.985) {
+     shadowD = `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${r * 2} 0 a ${r} ${r} 0 1 0 -${r * 2} 0`;
+   } else if (Math.abs(p - 0.5) >= 0.015) {
+     // Shadow covers the dark hemisphere opposite the sunlit limb
+     shadowD = waxing
+       ? `M ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${k > 0 ? 1 : 0} ${cx} ${cy - r} Z`
+       : `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${k > 0 ? 0 : 1} ${cx} ${cy - r} Z`;
+   }
+   return `<defs><clipPath id="chapelMoonClip"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath><filter id="chapelMoonSoft"><feGaussianBlur stdDeviation="1.4" /></filter></defs>`
+     + `<image href="./assets/illuminated/sky/sky_moon.webp" x="${cx - r}" y="${cy - r}" width="${r * 2}" height="${r * 2}" clip-path="url(#chapelMoonClip)" preserveAspectRatio="xMidYMid slice" />`
+     + (shadowD ? `<path d="${shadowD}" fill="rgba(10,12,24,0.82)" clip-path="url(#chapelMoonClip)" filter="url(#chapelMoonSoft)" />` : '')
+     + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(247,224,158,0.42)" stroke-width="0.9" />`;
+ })()}</g>
  </g>
  <g stroke="${illum ? '#1a191b' : '#1c1624'}" stroke-width="${illum ? '4.2' : '3.2'}" fill="none">
  <line x1="110" y1="17" x2="110" y2="203" /><line x1="17" y1="110" x2="203" y2="110" />
@@ -672,13 +694,30 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const ribbonHtml = (c.lit && theme.color !== 'transparent') ? '<span class="wax-ribbon"></span>' : '';
 
  if (illum) {
- const waxFile = !c.lit
- ? 'chapel-candle-unlit.webp'
- : (c.spent || hPx <= 24 ? 'chapel-candle-wax-stub.webp'
- : hPx <= 38 ? 'chapel-candle-wax-25.webp'
- : hPx <= 54 ? 'chapel-candle-wax-50.webp'
- : hPx <= 68 ? 'chapel-candle-wax-75.webp'
- : 'chapel-candle-wax-full.webp');
+ const waxTier = !c.lit
+ ? 'unlit'
+ : (c.spent || hPx <= 24 ? 'stub'
+ : hPx <= 38 ? '25'
+ : hPx <= 54 ? '50'
+ : hPx <= 68 ? '75'
+ : 'full');
+ const waxFile = waxTier === 'unlit' ? 'chapel-candle-unlit.webp' : `chapel-candle-wax-${waxTier}.webp`;
+ // Exact vertical flame offset anchoring flame base (y=0.676) onto each wax tier's measured wick top
+ const flameOffsetMap = {
+ full: '-41%',
+ '75': '-33%',
+ '50': '-24%',
+ '25': '-24%',
+ stub: '-4%',
+ unlit: '-41%'
+ };
+ const ribbonOffsetMap = {
+ full: '0%',
+ '75': '0%',
+ '50': '7%',
+ '25': '7%',
+ stub: '0%'
+ };
  const ribbonMap = {
  gold: 'chapel-ribbon-gold.webp',
  green: 'chapel-ribbon-green.webp',
@@ -696,20 +735,22 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  const cDelay = (-(idx * 0.31) % 2.2).toFixed(2);
  slot.style.setProperty('--c-dur', `${cDur}s`);
  slot.style.setProperty('--c-delay', `${cDelay}s`);
- const ribbonSpriteHtml = (c.lit && ribbonFile)
- ? `<img class="chapel-sprite-ribbon" src="./assets/illuminated/chapel/${ribbonFile}" alt="" decoding="async" loading="lazy" />`
+ slot.style.setProperty('--flame-y', flameOffsetMap[waxTier] || '-41%');
+ slot.style.setProperty('--ribbon-y', ribbonOffsetMap[waxTier] || '0%');
+ const ribbonSpriteHtml = (c.lit && ribbonFile && waxTier !== 'stub')
+ ? `<img class="chapel-sprite-layer chapel-sprite-ribbon" src="./assets/illuminated/chapel/${ribbonFile}" alt="" decoding="async" loading="lazy" />`
  : '';
  slot.innerHTML = `
  ${smokeHtml}
+ <div class="chapel-sprite-stage">
+ <img class="chapel-sprite-layer chapel-sprite-dish" src="./assets/illuminated/chapel/chapel-candle-dish.webp" alt="" decoding="async" loading="lazy" />
+ <img class="chapel-sprite-layer chapel-sprite-wax" src="./assets/illuminated/chapel/${waxFile}" alt="" decoding="async" loading="lazy" />
+ ${ribbonSpriteHtml}
  <div class="flame-wrap chapel-sprite-flame-wrap">
  <div class="flame-halo chapel-sprite-halo"></div>
- <img class="chapel-sprite-flame" src="./assets/illuminated/chapel/chapel-candle-flame.webp" alt="" decoding="async" loading="lazy" />
+ <img class="chapel-sprite-layer chapel-sprite-flame" src="./assets/illuminated/chapel/chapel-candle-flame.webp" alt="" decoding="async" loading="lazy" />
  </div>
- <div class="wax-body chapel-sprite-body" style="height:${Math.max(36, hPx)}px;">
- <img class="chapel-sprite-wax" src="./assets/illuminated/chapel/${waxFile}" alt="" decoding="async" loading="lazy" />
- ${ribbonSpriteHtml}
  </div>
- <div class="candle-base chapel-sprite-dish"><img src="./assets/illuminated/chapel/chapel-candle-dish.webp" alt="" decoding="async" loading="lazy" /></div>
  `;
  } else {
  slot.innerHTML = `

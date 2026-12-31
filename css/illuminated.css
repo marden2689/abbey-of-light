@@ -2207,13 +2207,14 @@
   background-image: url("../assets/illuminated/chapel/chapel-bg-lancets.webp");
 }
 /* Window layer sits STRICTLY BEHIND the transparent stone oculus (z-index: 1).
- * Expanded cutout r=109.5px (29.32% scaled diameter). width: 46.6% (+13.1%) gives
- * an r=93 SVG glass/sky diameter of 39.40% (~134% of the cutout), extending well
- * behind the carved stone molding on all 360 degrees with zero dark border. */
+ * Expanded cutout r=109.5px (29.32% scaled diameter). width: 46.6% keeps the
+ * r=93 SVG glass/sky diameter at 39.40% (~134% of cutout). Shifted slightly left
+ * (-0.6% -> 49.4%) and up (-0.5% -> 38.62%) so the 3-5 o'clock edge clears the
+ * inner stone lip evenly with a recessed inner vignette around all 360 degrees. */
 [data-visual="illuminated"] #chapelArchStage .chapel-window-stage {
   position: absolute;
-  left: 50%;
-  top: 39.12%;
+  left: 49.4%;
+  top: 38.62%;
   transform: translate(-50%, -50%);
   width: 46.6%;
   aspect-ratio: 1 / 1;
@@ -2222,7 +2223,20 @@
   z-index: 1;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: none;
+  box-shadow: inset 0 0 10px 3px rgba(0, 0, 0, 0.75);
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-window-stage::after {
+  content: "";
+  position: absolute;
+  left: 51.29%;
+  top: 51.91%;
+  transform: translate(-50%, -50%);
+  width: 63.0%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow: inset 0 0 10px 3px rgba(0, 0, 0, 0.75);
 }
 /* Hide Classic side lancet flex siblings in Illuminated Mode (baked into chapel-bg-lancets.webp)
  * so toggling Lancets: On never shifts the round window off-center. */

@@ -211,11 +211,23 @@ import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlo
  } catch (e) {}
  });
  }
+ const BELL_ILLUM_FILES = {
+ bronze: './assets/illuminated/belfry/belfry_bell_aged_bronze.webp',
+ sanctus: './assets/illuminated/belfry/belfry_bell_cloister_sanctus.webp',
+ iona: './assets/illuminated/belfry/belfry_bell_iona_sea.webp',
+ scriptorium: './assets/illuminated/belfry/belfry_bell_scriptorium_bowl.webp',
+ bourdon: './assets/illuminated/belfry/belfry_bell_cathedral_bourdon.webp',
+ carillon: './assets/illuminated/belfry/belfry_bell_stained_glass_carillon.webp'
+ };
  function applyBellVisual() {
  const prof = getActiveBellProfile();
  const stops = document.querySelectorAll('#bronzeGrad stop');
  if (stops.length === 5 && Array.isArray(prof.grad)) {
  prof.grad.forEach((col, i) => stops[i].setAttribute('stop-color', col));
+ }
+ const illumImg = document.getElementById('belfryIllumBellImg');
+ if (illumImg && BELL_ILLUM_FILES[prof.id]) {
+ illumImg.setAttribute('href', BELL_ILLUM_FILES[prof.id]);
  }
  const desc = document.getElementById('belfryBellDesc');
  if (desc) desc.textContent = `${prof.name} — ${prof.desc} (synced to Chapel, Labyrinth & Stations)`;

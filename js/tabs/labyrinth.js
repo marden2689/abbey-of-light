@@ -259,6 +259,42 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  obsidian: { bg0: '#16141a', bg1: '#09080b', lun: '#1a1820', lunStr: 'rgba(224, 168, 38, 0.14)', disc: '#100f14', mortar: '#070609', path: '#3e3a46', trail: 'rgba(224, 168, 38, 0.42)', rosBg: '#141219', rosStr: '#b38b34', rosPetal: 'rgba(224, 168, 38, 0.10)', core: '#e8c97a' }
  };
 
+ const LAB_ILLUM_PLATES = {
+ chartres: './assets/illuminated/labyrinth/labyrinth-chartres-stone.webp',
+ parchment: './assets/illuminated/labyrinth/labyrinth-parchment.webp',
+ moss: './assets/illuminated/labyrinth/labyrinth-cloister-moss.webp',
+ woad: './assets/illuminated/labyrinth/labyrinth-midnight-woad.webp',
+ obsidian: './assets/illuminated/labyrinth/labyrinth-obsidian-ash.webp',
+ 'lit-purple': './assets/illuminated/labyrinth/labyrinth-liturgical-purple.webp',
+ 'lit-green': './assets/illuminated/labyrinth/labyrinth-liturgical-green.webp',
+ 'lit-red': './assets/illuminated/labyrinth/labyrinth-liturgical-red.webp',
+ 'lit-white': './assets/illuminated/labyrinth/labyrinth-liturgical-white-gold.webp'
+ };
+ const labPlateCache = {};
+ function getLabyrinthPlateImage(key) {
+ const src = LAB_ILLUM_PLATES[key] || LAB_ILLUM_PLATES.chartres;
+ if (!labPlateCache[src]) {
+ const img = new Image();
+ img.src = src;
+ img.onload = () => { try { drawLab(performance.now()); } catch (e) {} };
+ labPlateCache[src] = img;
+ }
+ return labPlateCache[src];
+ }
+ function getActiveLabyrinthPlateKey() {
+ const key = appState.labScheme || 'chartres';
+ if (key === 'liturgical') {
+ const astro = (window.AbbeyShared && window.AbbeyShared.getComputusAstronomy)
+ ? window.AbbeyShared.getComputusAstronomy(new Date()) : null;
+ const sName = String((astro && astro.seasonName) || '').toLowerCase();
+ if (/advent|lent/.test(sName)) return 'lit-purple';
+ if (/pentecost|martyr|passion|palm/.test(sName)) return 'lit-red';
+ if (/christmas|easter|epiphany/.test(sName)) return 'lit-white';
+ return 'lit-green';
+ }
+ return LAB_ILLUM_PLATES[key] ? key : 'chartres';
+ }
+
  function getActiveLabScheme() {
  const key = appState.labScheme || 'chartres';
  if (key === 'liturgical') {
@@ -303,6 +339,13 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  ctx.fill();
 
  if (isIlluminated()) {
+ const labKey = getActiveLabyrinthPlateKey();
+ const plateImg = getLabyrinthPlateImage(labKey);
+ if (plateImg && plateImg.complete && plateImg.naturalWidth > 0) {
+ ctx.save();
+ ctx.drawImage(plateImg, 0, 0, w, w);
+ ctx.restore();
+ } else {
  const stone = getLoadedTextureImage('stone') || getStoneTexture(w, w, { seed: 407 });
  if (stone) {
  ctx.save();
@@ -312,13 +355,13 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  ctx.globalAlpha = 0.28;
  ctx.drawImage(stone, 0, 0, w, w);
  ctx.globalAlpha = 1;
- // Subtle outer moss/damp darkening around courtyard stone rim
  const moss = ctx.createRadialGradient(w * 0.5, w * 0.5, w * 0.30, w * 0.5, w * 0.5, w * 0.46);
  moss.addColorStop(0, 'rgba(0,0,0,0)');
  moss.addColorStop(1, 'rgba(18, 28, 18, 0.46)');
  ctx.fillStyle = moss;
  ctx.fillRect(0, 0, w, w);
  ctx.restore();
+ }
  }
  }
 

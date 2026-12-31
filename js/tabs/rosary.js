@@ -213,15 +213,37 @@ const ILLUM_ROSARY_DEFS = `
   </filter>
 `;
 
+const ROSARY_ILLUM_SPRITES = {
+  cross: './assets/illuminated/rosary/rosary_cross.webp',
+  ave: './assets/illuminated/rosary/rosary_bead_ave.webp',
+  pater: './assets/illuminated/rosary/rosary_bead_pater.webp',
+  active: './assets/illuminated/rosary/rosary_bead_active.webp'
+};
+
+function buildRosaryBeadSvg(cx, cy, r, role, active, done, illum, classicFill, stroke, sw) {
+  if (!illum) {
+    const glow = active ? ' filter="url(#rosaryGlow)"' : '';
+    return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${classicFill}" stroke="${stroke}" stroke-width="${sw}"${glow} />`;
+  }
+  const sprite = active ? ROSARY_ILLUM_SPRITES.active : (role === 'pater' ? ROSARY_ILLUM_SPRITES.pater : ROSARY_ILLUM_SPRITES.ave);
+  const size = r * (active ? 2.45 : 2.15);
+  const halo = active
+    ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 1.45).toFixed(1)}" fill="rgba(255,218,112,0.3)" filter="url(#rosaryGlow)" pointer-events="none" />`
+    : (done ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 1.08).toFixed(1)}" fill="none" stroke="rgba(247,214,130,0.68)" stroke-width="1.3" pointer-events="none" />` : '');
+  const opacity = (!active && !done) ? '0.96' : '1';
+  const glow = active ? ' filter="url(#rosaryGlow)"' : '';
+  return `<g opacity="${opacity}">${halo}<image href="${sprite}" x="${(cx - size / 2).toFixed(1)}" y="${(cy - size / 2).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${glow} /></g>`;
+}
+
 function buildCelticCrossSvg(cx, topY, scale = 1, active = false, illum = false) {
   if (illum) {
-    const cw = 42 * scale;
+    const cw = 44 * scale;
     const ch = 56 * scale;
     const glowFilter = active ? ' filter="url(#rosaryGlow)"' : '';
     const halo = active
-      ? `<ellipse cx="${cx}" cy="${(topY + ch * 0.42).toFixed(1)}" rx="${(cw * 0.62).toFixed(1)}" ry="${(ch * 0.48).toFixed(1)}" fill="rgba(255,218,112,0.28)" filter="url(#rosaryGlow)" />`
+      ? `<ellipse cx="${cx}" cy="${(topY + ch * 0.42).toFixed(1)}" rx="${(cw * 0.62).toFixed(1)}" ry="${(ch * 0.48).toFixed(1)}" fill="rgba(255,218,112,0.32)" filter="url(#rosaryGlow)" />`
       : '';
-    return `<g>${halo}<image href="./assets/illuminated/props/celtic-cross.webp" x="${(cx - cw / 2).toFixed(1)}" y="${(topY - 6).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${glowFilter} /></g>`;
+    return `<g>${halo}<image href="${ROSARY_ILLUM_SPRITES.cross}" x="${(cx - cw / 2).toFixed(1)}" y="${(topY - 6).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${glowFilter} /></g>`;
   }
   const fill = active ? '#ffe58a' : '#c99b4d';
   const stroke = active ? '#fff6d6' : '#231a12';
@@ -333,11 +355,7 @@ function renderBeadSvg(svg, mode, stepObj) {
         ? (active ? 'url(#beadActive)' : (done ? 'url(#beadDone)' : 'url(#beadOlive)'))
         : (active ? '#ffe58a' : (done ? '#d9a441' : '#3a3048'));
       const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.48)' : 'rgba(224,168,38,0.45)'));
-      const glow = active ? ' filter="url(#rosaryGlow)"' : '';
-      beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.5 : 1.4}"${glow} />`;
-      if (illum && !active && !done) {
-        beads += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r - 0.6).toFixed(1)}" fill="url(#oakBeadPattern)" opacity="0.28" pointer-events="none" />`;
-      }
+      beads += buildRosaryBeadSvg(x, y, r, 'ave', active, done, illum, fill, stroke, active ? 2.5 : 1.4);
     }
 
     const claspActive = stepObj.penalAnchor === 'clasp';
@@ -345,7 +363,7 @@ function renderBeadSvg(svg, mode, stepObj) {
     const claspFill = illum
       ? (claspActive ? 'url(#beadActive)' : (claspDone ? 'url(#beadDone)' : 'url(#beadBrass)'))
       : (claspActive ? '#ffe58a' : (claspDone ? '#d9a441' : '#8f6c38'));
-    const clasp = `<circle cx="${cx}" cy="${cy + R}" r="${claspActive ? 8.5 : 6.4}" fill="${claspFill}" stroke="${claspActive ? '#fff4cc' : '#231a12'}" stroke-width="${claspActive ? 2.2 : 1.2}"${claspActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
+    const clasp = buildRosaryBeadSvg(cx, cy + R, claspActive ? 9.2 : 7.0, 'pater', claspActive, claspDone, illum, claspFill, claspActive ? '#fff4cc' : '#231a12', claspActive ? 2.2 : 1.2);
     const crossActive = stepObj.penalAnchor === 'cross';
     const crossStem = buildCelticCrossSvg(cx, cy + R + 28, 1.05, crossActive, illum);
 
@@ -394,11 +412,7 @@ function renderBeadSvg(svg, mode, stepObj) {
       ? (active ? 'url(#beadActive)' : (done ? 'url(#beadDone)' : (isLarge ? 'url(#beadBrass)' : 'url(#beadOlive)')))
       : (active ? '#ffe58a' : (done ? '#d9a441' : (isLarge ? '#59442e' : '#352c42')));
     const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.42)' : 'rgba(224,168,38,0.38)'));
-    const glow = active ? ' filter="url(#rosaryGlow)"' : '';
-    beads += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.05}"${glow} />`;
-    if (illum && !active && !done && !isLarge) {
-      beads += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${(r - 0.5).toFixed(1)}" fill="url(#oakBeadPattern)" opacity="0.28" pointer-events="none" />`;
-    }
+    beads += buildRosaryBeadSvg(pt.x, pt.y, r, isLarge ? 'pater' : 'ave', active, done, illum, fill, stroke, active ? 2.1 : 1.05);
   }
 
   // Centerpiece / junction medallion at bottom of oval (Mystery 1 + Our Father, Decade 5 Glory Be, and Closing)
@@ -408,7 +422,9 @@ function renderBeadSvg(svg, mode, stepObj) {
     ? (medActive ? 'url(#beadActive)' : (medDone ? 'url(#beadDone)' : 'url(#beadBrass)'))
     : (medActive ? '#ffe58a' : (medDone ? '#c99b4d' : '#7b5c30'));
   const medStroke = medActive ? '#fff4cc' : '#231a12';
-  const med = `<ellipse cx="${cx}" cy="${medY}" rx="7.8" ry="9" fill="${medFill}" stroke="${medStroke}" stroke-width="${medActive ? 2.2 : 1.2}"${medActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
+  const med = illum
+    ? buildRosaryBeadSvg(cx, medY, medActive ? 10.6 : 9.0, 'pater', medActive, medDone, true, medFill, medStroke, medActive ? 2.2 : 1.2)
+    : `<ellipse cx="${cx}" cy="${medY}" rx="7.8" ry="9" fill="${medFill}" stroke="${medStroke}" stroke-width="${medActive ? 2.2 : 1.2}"${medActive ? ' filter="url(#rosaryGlow)"' : ''} />`;
 
   // Vertical pendant stem beads with uniform edge-to-edge spacing (bottom -> top order)
   const stemSpecs = [
@@ -431,10 +447,7 @@ function renderBeadSvg(svg, mode, stepObj) {
       ? (active ? 'url(#beadActive)' : (done ? 'url(#beadDone)' : (sp.r >= 5 ? 'url(#beadBrass)' : 'url(#beadOlive)')))
       : (active ? '#ffe58a' : (done ? '#d9a441' : '#3d3147'));
     const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.44)' : 'rgba(224,168,38,0.42)'));
-    dropBeads += `<circle cx="${cx}" cy="${sp.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.1 : 1.1}"${active ? ' filter="url(#rosaryGlow)"' : ''} />`;
-    if (illum && !active && !done && sp.r < 5) {
-      dropBeads += `<circle cx="${cx}" cy="${sp.y}" r="${(r - 0.5).toFixed(1)}" fill="url(#oakBeadPattern)" opacity="0.28" pointer-events="none" />`;
-    }
+    dropBeads += buildRosaryBeadSvg(cx, sp.y, r, sp.r >= 5 ? 'pater' : 'ave', active, done, illum, fill, stroke, active ? 2.1 : 1.1);
   });
 
   // Ringed Celtic cross anchored at bottom of pendant

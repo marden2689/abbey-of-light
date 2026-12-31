@@ -2503,3 +2503,103 @@
     animation: none !important;
   }
 }
+
+/* ============================================================
+ * WAVE 8 — The Windows Workshop Frame & Gallery Thumbnails
+ * Classic Mode untouched; Chapel rules untouched.
+ * windows_workshop_frame.webp (600x800 RGBA) inner 4x4 aperture:
+ *   x=[117..482] (19.50%, w=61.00%), y=[312..679] (39.00%, h=46.00%).
+ * ============================================================ */
+[data-visual="illuminated"] #tab-windows .window-frame {
+  max-width: 420px;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+[data-visual="illuminated"] #tab-windows #winTitleLabel {
+  margin-bottom: 6px !important;
+  letter-spacing: 0.1em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
+}
+[data-visual="illuminated"] #tab-windows .win-workshop-stage {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  aspect-ratio: 600 / 800;
+  margin: 0 auto;
+}
+[data-visual="illuminated"] #tab-windows .win-workshop-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: url("../assets/illuminated/windows/windows_workshop_frame.webp") center / contain no-repeat;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.68));
+}
+[data-visual="illuminated"] #tab-windows #glassGrid {
+  position: absolute;
+  left: 19.50%;
+  top: 39.00%;
+  width: 61.00%;
+  height: 46.00%;
+  grid-template-rows: repeat(4, 1fr);
+  z-index: 2;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: #0d0b10;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
+}
+[data-visual="illuminated"] #tab-windows #glassGrid.complete {
+  box-shadow: 0 0 28px rgba(247, 214, 130, 0.48);
+}
+[data-visual="illuminated"] #tab-windows #glassGrid.complete::after {
+  border-radius: 0;
+}
+[data-visual="illuminated"] #tab-windows .glass-tile {
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  box-shadow: none;
+}
+[data-visual="illuminated"] #tab-windows .glass-tile.selected {
+  z-index: 4;
+  transform: scale(0.95);
+  box-shadow:
+    inset 0 0 0 3px #f4d378,
+    0 0 16px rgba(247, 214, 130, 0.72);
+}
+[data-visual="illuminated"] #tab-windows .glass-tile.aligned-bloom {
+  box-shadow: inset 0 0 14px rgba(247, 214, 130, 0.34);
+}
+[data-visual="illuminated"] #tab-windows .glass-guide {
+  inset: 0;
+  border-radius: 0;
+}
+[data-visual="illuminated"] #tab-windows .win-gallery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 5px;
+}
+[data-visual="illuminated"] #tab-windows .win-pill-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid rgba(247, 214, 130, 0.42);
+  flex-shrink: 0;
+}
+[data-visual="illuminated"] #tab-scriptorium .desk-frame {
+  background-image: linear-gradient(180deg, rgba(44, 32, 22, 0.92), rgba(20, 14, 10, 0.96));
+}
+[data-visual="illuminated"] #tab-scriptorium #msVellumCard {
+  background: #e9d9b7;
+  border-color: rgba(201, 157, 66, 0.62);
+}
+

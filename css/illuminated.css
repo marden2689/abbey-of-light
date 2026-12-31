@@ -2506,12 +2506,17 @@
 
 /* ============================================================
  * WAVE 8 — The Windows Workshop Frame & Gallery Thumbnails
- * Classic Mode untouched; Chapel rules untouched.
- * windows_workshop_frame.webp (600x800 RGBA) inner 4x4 aperture:
+ * Classic Mode untouched; Chapel .chapel-window-stage coords untouched.
+ * windows_workshop_frame.webp (600x800 RGBA) open interior aperture
+ * (4x4 iron grate punched out cleanly to alpha=0):
  *   x=[117..482] (19.50%, w=61.00%), y=[312..679] (39.00%, h=46.00%).
  * ============================================================ */
+[data-visual="illuminated"] #tab-windows .sanctuary-card {
+  padding-left: 8px;
+  padding-right: 8px;
+}
 [data-visual="illuminated"] #tab-windows .window-frame {
-  max-width: 420px;
+  max-width: 560px;
   background: none !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -2519,14 +2524,14 @@
   box-shadow: none !important;
 }
 [data-visual="illuminated"] #tab-windows #winTitleLabel {
-  margin-bottom: 6px !important;
+  margin-bottom: 4px !important;
   letter-spacing: 0.1em;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
 }
 [data-visual="illuminated"] #tab-windows .win-workshop-stage {
   position: relative;
   width: 100%;
-  max-width: 410px;
+  max-width: 540px;
   aspect-ratio: 600 / 800;
   margin: 0 auto;
 }
@@ -2541,10 +2546,10 @@
 }
 [data-visual="illuminated"] #tab-windows #glassGrid {
   position: absolute;
-  left: 19.50%;
-  top: 39.00%;
-  width: 61.00%;
-  height: 46.00%;
+  left: 19.35%;
+  top: 38.88%;
+  width: 61.30%;
+  height: 46.25%;
   grid-template-rows: repeat(4, 1fr);
   z-index: 2;
   padding: 0;
@@ -2552,7 +2557,7 @@
   border: 0;
   border-radius: 0;
   background: #0d0b10;
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.65);
+  box-shadow: none;
 }
 [data-visual="illuminated"] #tab-windows #glassGrid.complete {
   box-shadow: 0 0 28px rgba(247, 214, 130, 0.48);
@@ -2565,6 +2570,9 @@
   width: 100%;
   height: 100%;
   border: 0;
+  box-shadow: inset 0 0 0 0.5px rgba(10, 8, 12, 0.72);
+}
+[data-visual="illuminated"] #tab-windows #glassGrid.complete .glass-tile {
   box-shadow: none;
 }
 [data-visual="illuminated"] #tab-windows .glass-tile.selected {
@@ -2575,7 +2583,10 @@
     0 0 16px rgba(247, 214, 130, 0.72);
 }
 [data-visual="illuminated"] #tab-windows .glass-tile.aligned-bloom {
-  box-shadow: inset 0 0 14px rgba(247, 214, 130, 0.34);
+  box-shadow: inset 0 0 0 0.5px rgba(10, 8, 12, 0.72), inset 0 0 14px rgba(247, 214, 130, 0.30);
+}
+[data-visual="illuminated"] #tab-windows #glassGrid.complete .glass-tile.aligned-bloom {
+  box-shadow: none;
 }
 [data-visual="illuminated"] #tab-windows .glass-guide {
   inset: 0;
@@ -2594,6 +2605,37 @@
   object-fit: cover;
   border: 1px solid rgba(247, 214, 130, 0.42);
   flex-shrink: 0;
+}
+/* Chapel 9 default photorealistic WebPs — crisp, vibrant, zero haze or saddle bars */
+.chapel-builtin-img {
+  display: none;
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-builtin-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.18);
+  transform-origin: 50% 50%;
+  border-radius: 50%;
+  display: block;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-builtin-img.hidden {
+  display: none !important;
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-mounted-wrap::before,
+[data-visual="illuminated"] #chapelArchStage .chapel-plate-wrap::after,
+[data-visual="illuminated"] #chapelArchStage .chapel-glass-glint {
+  display: none !important;
+  opacity: 0 !important;
+}
+[data-visual="illuminated"] #chapelArchStage .chapel-mounted-canvas {
+  filter: none !important;
+  mix-blend-mode: normal !important;
 }
 [data-visual="illuminated"] #tab-scriptorium .desk-frame {
   background-image: linear-gradient(180deg, rgba(44, 32, 22, 0.92), rgba(20, 14, 10, 0.96));

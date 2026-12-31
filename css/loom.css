@@ -1,0 +1,221 @@
+/* ============================================================
+ * THE ABBEY LOOM — Classic & Illuminated Mode Styles
+ * Pure Canvas/SVG + CSS (zero new .webp assets).
+ * ============================================================ */
+
+.loom-mode-row,
+.loom-sub-row,
+.loom-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.loom-selector-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.loom-stage-frame {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #251d2e 0%, #16111d 100%);
+  border: 2px solid rgba(224, 168, 38, 0.28);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+[data-visual="illuminated"] #tab-loom .loom-stage-frame {
+  background: linear-gradient(180deg, #322216 0%, #1c130c 100%);
+  border: 2px solid rgba(201, 157, 66, 0.48);
+  box-shadow:
+    inset 0 0 0 2px rgba(18, 12, 8, 0.8),
+    inset 0 1px 0 rgba(255, 232, 180, 0.14),
+    0 16px 40px rgba(0, 0, 0, 0.62);
+}
+
+.loom-canvas-box {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loom-canvas {
+  display: block;
+  width: 100%;
+  max-width: 430px;
+  height: auto;
+  border-radius: 10px;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+  background: #f0e2c6;
+  box-shadow: inset 0 0 18px rgba(48, 32, 14, 0.22);
+}
+
+[data-visual="illuminated"] #tab-loom .loom-canvas {
+  background: #e5d2ad;
+  box-shadow:
+    inset 0 0 24px rgba(56, 36, 16, 0.34),
+    0 0 0 2px rgba(120, 86, 40, 0.55);
+}
+
+.loom-ref-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(16, 12, 24, 0.65);
+  border: 1px solid rgba(224, 168, 38, 0.22);
+}
+
+[data-visual="illuminated"] #tab-loom .loom-ref-bar {
+  background: rgba(24, 17, 12, 0.78);
+  border-color: rgba(201, 157, 66, 0.32);
+}
+
+.loom-ref-canvas {
+  width: 68px;
+  height: 68px;
+  border-radius: 6px;
+  border: 1px solid rgba(247, 214, 130, 0.45);
+  background: #efe1c1;
+  flex-shrink: 0;
+}
+
+.loom-ref-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.78rem;
+  color: var(--ivory);
+  text-align: left;
+}
+
+.loom-ref-copy small {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+}
+
+.loom-palette-card {
+  width: 100%;
+  max-width: 460px;
+  margin: 12px auto 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(18, 14, 28, 0.82);
+  border: 1px solid rgba(224, 168, 38, 0.22);
+  text-align: center;
+}
+
+[data-visual="illuminated"] #tab-loom .loom-palette-card {
+  background: rgba(26, 19, 13, 0.88);
+  border-color: rgba(201, 157, 66, 0.36);
+}
+
+.loom-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 240, 210, 0.32);
+  cursor: pointer;
+  transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+  padding: 0;
+}
+
+.loom-swatch.active {
+  border-color: #fff6e0;
+  transform: scale(1.14);
+  box-shadow: 0 0 12px rgba(247, 214, 130, 0.65);
+}
+
+.loom-complete-banner {
+  width: 100%;
+  max-width: 460px;
+  margin: 10px auto 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(48, 34, 18, 0.88);
+  border: 1px solid rgba(247, 214, 130, 0.55);
+  color: var(--gold-light);
+  font-family: var(--font-title);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+.loom-ledger-bar {
+  max-width: 460px;
+  margin: 12px auto 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(18, 14, 28, 0.78);
+  border: 1px solid rgba(224, 168, 38, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.loom-ledger-bar strong {
+  color: var(--gold-light);
+}
+
+/* Full-screen workspace layout integration */
+.loom-workspace.is-fullscreen .loom-stage-frame {
+  width: min(calc(100vw - 20px), calc(100dvh - 210px));
+  max-width: 620px;
+  max-height: 100%;
+  padding: 8px;
+  margin: 0;
+}
+
+.loom-workspace.is-fullscreen .loom-canvas {
+  max-width: 100%;
+  max-height: calc(100dvh - 255px);
+  width: auto;
+  height: auto;
+}
+
+.loom-workspace.is-fullscreen #loomRefBar {
+  display: none;
+}
+
+.loom-fs-dock {
+  flex-direction: column;
+  gap: 7px;
+}
+
+.loom-fs-palette {
+  gap: 8px;
+}
+
+.loom-fs-palette .loom-swatch {
+  width: 30px;
+  height: 30px;
+}
+
+.loom-fs-tools {
+  gap: 6px;
+}

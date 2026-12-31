@@ -6,6 +6,7 @@ import { initLabyrinth } from './tabs/labyrinth.js';
 import { initChapel } from './tabs/chapel.js';
 import { initWindows } from './tabs/windows.js';
 import { initScriptorium } from './tabs/scriptorium.js';
+import { initLoom } from './tabs/loom.js';
 import { initStations } from './tabs/stations.js';
 import { initCloister } from './tabs/cloister.js';
 import { initBelfry } from './tabs/belfry.js';
@@ -153,6 +154,7 @@ function bootAbbey() {
  try { initChapel(); } catch (err) { console.error('Chapel init error:', err); }
  try { initWindows(); } catch (err) { console.error('Windows init error:', err); }
  try { initScriptorium(); } catch (err) { console.error('Scriptorium init error:', err); }
+ try { initLoom(); } catch (err) { console.error('Loom init error:', err); }
  try { initStations(); } catch (err) { console.error('Stations init error:', err); }
  try { initCloister(); } catch (err) { console.error('Cloister init error:', err); }
  try { initBelfry(); } catch (err) { console.error('Belfry init error:', err); }
@@ -244,6 +246,16 @@ function bootAbbey() {
  * 12. SHARED TAB INFO MODAL (ORIGIN & FEATURES)
  * ============================================================ */
  const TAB_INFO = {
+ loom: {
+ title: 'The Abbey Loom',
+ subtitle: 'Craft Wing · Celtic Knotwork & Insular Tapestry Weaving',
+ origin: 'Insular monasteries wove wool cloth dyed with woad, madder, weld, heather, lichen, and oak gall alongside the geometric knotwork braided across Gospel carpet pages.',
+ features: [
+ 'Celtic Knotwork: dot-grid break-line engine with alternating over/under braids, 8 traditional puzzles, Ghost Guide toggle, and Freeform grids (4×4, 6×6, 8×6).',
+ 'Tapestry Weaving: 8 Insular geometric weave patterns plus Bookmark (6×14) and Altar Cloth (16×10) freeform looms with subtle shuttle click audio.',
+ 'Full-Screen safe-area workspace, Shell Gold highlight in Illuminated Mode, PNG export, and local persistence under abbey_loom_state.'
+ ]
+ },
  library: {
  title: 'The Library',
  subtitle: 'Monastic Codex · Insular Foundations & Traditional Prayers',

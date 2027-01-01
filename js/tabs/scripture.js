@@ -1,6 +1,12 @@
 import { playChime } from '../core/audio.js';
 import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { renderDropCapParagraph } from '../core/dropcap.js';
+import {
+  getBibleVersion,
+  setBibleVersion,
+  getPsalmCrossRefLabel,
+  getPsalmPairLink
+} from '../core/psalm-map.js';
 
 const LAST_READ_KEY = 'abbey_scripture_last_read';
 const BOOKMARKS_KEY = 'abbey_scripture_bookmarks';
@@ -36,20 +42,21 @@ function highlightMatch(text, q) {
   return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="scr-highlight">$1</mark>');
 }
 
-function sendVerseToCell(bookTitle, chapter, verseNum, text) {
+function sendVerseToCell(bookTitle, chapter, verseNum, text, version = 'cpdv') {
   try {
     const arr = loadJsonLS(CELL_KEY, []);
     if (!Array.isArray(arr)) return;
     const now = new Date();
     const h = now.getHours();
     const hour = h < 6 ? 'Lauds' : (h < 12 ? 'Terce' : (h < 18 ? 'None' : 'Vespers'));
+    const verLabel = version === 'kjv' ? 'KJV' : 'CPDV';
     const ref = verseNum ? `${bookTitle} ${chapter}:${verseNum}` : `${bookTitle} ${chapter}`;
     arr.unshift({
       id: 'cell_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
       title: ref,
-      body: `${text}\n\n— ${ref} (CPDV)`,
+      body: `${text}\n\n— ${ref} (${verLabel})`,
       category: 'Passage',
-      tags: ['scripture', bookTitle.toLowerCase()],
+      tags: ['scripture', bookTitle.toLowerCase(), verLabel.toLowerCase()],
       createdAt: now.getTime(),
       dateLabel: now.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
       hour,
@@ -57,7 +64,7 @@ function sendVerseToCell(bookTitle, chapter, verseNum, text) {
     });
     saveJsonLS(CELL_KEY, arr);
     playChime(587.33, 0.55, 0.018);
-    showToast(`Sent to The Cell desk — ${ref}.`);
+    showToast(`Sent to The Cell desk — ${ref} (${verLabel}).`);
     try { checkAllUnlocks(true); } catch (e) {}
   } catch (e) {
     showToast('Could not save to The Cell.');
@@ -65,8 +72,9 @@ function sendVerseToCell(bookTitle, chapter, verseNum, text) {
 }
 
 export function createScriptureView() {
-  let booksMeta = null;
-  const bookCache = new Map();
+  const metaCache = { cpdv: null, kjv: null };
+  const bookCaches = { cpdv: new Map(), kjv: new Map() };
+  let version = getBibleVersion(); // 'cpdv' | 'kjv'
   let mode = 'read'; // 'read' | 'bookmarks' | 'search'
   let activeBookId = 'psalms';
   let activeChapter = 23;
@@ -77,24 +85,34 @@ export function createScriptureView() {
   let loading = false;
   let mountedContainer = null;
 
-  async function ensureMeta() {
-    if (booksMeta) return booksMeta;
-    const res = await fetch('./assets/data/scripture/books.json');
-    if (!res.ok) throw new Error('Could not load scripture index');
-    const data = await res.json();
-    booksMeta = data.books || [];
-    return booksMeta;
+  function activeBookCache() {
+    return version === 'kjv' ? bookCaches.kjv : bookCaches.cpdv;
   }
 
-  async function ensureBook(bookId) {
-    if (bookCache.has(bookId)) return bookCache.get(bookId);
-    const meta = await ensureMeta();
+  async function ensureMeta(ver = version) {
+    const key = ver === 'kjv' ? 'kjv' : 'cpdv';
+    if (metaCache[key]) return metaCache[key];
+    const url = key === 'kjv'
+      ? './assets/data/library/kjv_books.json'
+      : './assets/data/scripture/books.json';
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Could not load ${key.toUpperCase()} scripture index`);
+    const data = await res.json();
+    metaCache[key] = data.books || [];
+    return metaCache[key];
+  }
+
+  async function ensureBook(bookId, ver = version) {
+    const key = ver === 'kjv' ? 'kjv' : 'cpdv';
+    const cache = bookCaches[key];
+    if (cache.has(bookId)) return cache.get(bookId);
+    const meta = await ensureMeta(key);
     const info = meta.find(b => b.id === bookId);
     if (!info) throw new Error('Unknown book: ' + bookId);
     const res = await fetch(info.file);
-    if (!res.ok) throw new Error('Could not load ' + bookId);
+    if (!res.ok) throw new Error(`Could not load ${bookId} (${key.toUpperCase()})`);
     const data = await res.json();
-    bookCache.set(bookId, data);
+    cache.set(bookId, data);
     return data;
   }
 
@@ -105,7 +123,7 @@ export function createScriptureView() {
 
   function setLastRead(bookId, chapter, verse = 1) {
     const scrollY = window.scrollY || 0;
-    saveJsonLS(LAST_READ_KEY, { bookId, chapter, verse, scrollY, updatedAt: Date.now() });
+    saveJsonLS(LAST_READ_KEY, { bookId, chapter, verse, version, scrollY, updatedAt: Date.now() });
   }
 
   function getBookmarks() {
@@ -113,9 +131,16 @@ export function createScriptureView() {
     return Array.isArray(bm) ? bm : [];
   }
 
+  function bookmarkId(bookId, chapter, verse, ver = version) {
+    // Preserve exact legacy CPDV bookmark IDs so existing saved bookmarks never break
+    const base = `${bookId}_${chapter}_${verse || 0}`;
+    return ver === 'kjv' ? `kjv_${base}` : base;
+  }
+
   function toggleBookmark(bookId, bookTitle, chapter, verse, text) {
     const bm = getBookmarks();
-    const id = `${bookId}_${chapter}_${verse || 0}`;
+    const id = bookmarkId(bookId, chapter, verse, version);
+    const verLabel = version === 'kjv' ? 'KJV' : 'CPDV';
     const idx = bm.findIndex(x => x.id === id);
     if (idx >= 0) {
       bm.splice(idx, 1);
@@ -123,20 +148,24 @@ export function createScriptureView() {
       showToast('Bookmark removed.');
     } else {
       const excerpt = String(text || '').slice(0, 140) + (String(text || '').length > 140 ? '…' : '');
-      bm.unshift({ id, bookId, bookTitle, chapter, verse: verse || 0, excerpt, createdAt: Date.now() });
+      bm.unshift({ id, bookId, bookTitle, chapter, verse: verse || 0, version, excerpt, createdAt: Date.now() });
       saveJsonLS(BOOKMARKS_KEY, bm);
       playChime(587.33, 0.35, 0.015);
-      showToast(verse ? `Bookmarked ${bookTitle} ${chapter}:${verse}.` : `Bookmarked ${bookTitle} ${chapter}.`);
+      showToast(verse ? `Bookmarked ${bookTitle} ${chapter}:${verse} (${verLabel}).` : `Bookmarked ${bookTitle} ${chapter} (${verLabel}).`);
     }
     if (mountedContainer) render(mountedContainer);
   }
 
   function isBookmarked(bookId, chapter, verse) {
-    const id = `${bookId}_${chapter}_${verse || 0}`;
+    const id = bookmarkId(bookId, chapter, verse, version);
     return getBookmarks().some(x => x.id === id);
   }
 
-  async function jumpTo(bookId, chapter, verse = 1, container = mountedContainer) {
+  async function jumpTo(bookId, chapter, verse = 1, container = mountedContainer, targetVersion = null) {
+    if (targetVersion === 'cpdv' || targetVersion === 'kjv') {
+      version = setBibleVersion(targetVersion);
+      window.dispatchEvent(new CustomEvent('abbey:bible-version-changed', { detail: { version } }));
+    }
     mode = 'read';
     activeBookId = bookId;
     activeChapter = chapter;
@@ -168,17 +197,17 @@ export function createScriptureView() {
     loading = true;
     render(container);
     try {
-      const meta = await ensureMeta();
+      const meta = await ensureMeta(version);
       const targets = meta.filter(b => searchGroup === 'all' || b.group === searchGroup);
       const matches = [];
       for (const b of targets) {
-        const book = await ensureBook(b.id);
+        const book = await ensureBook(b.id, version);
         for (let ci = 0; ci < book.chapters.length; ci++) {
           const verses = book.chapters[ci];
           for (let vi = 0; vi < verses.length; vi++) {
             const text = verses[vi];
             if (text.toLowerCase().includes(trimmed)) {
-              matches.push({ bookId: b.id, bookTitle: b.title, chapter: ci + 1, verse: vi + 1, text });
+              matches.push({ bookId: b.id, bookTitle: b.title, chapter: ci + 1, verse: vi + 1, text, version });
             }
           }
         }
@@ -195,31 +224,44 @@ export function createScriptureView() {
 
   async function render(container) {
     mountedContainer = container;
+    version = getBibleVersion();
+    const verLabel = version === 'kjv' ? 'KJV' : 'CPDV';
     let meta;
     try {
-      meta = await ensureMeta();
+      meta = await ensureMeta(version);
     } catch (e) {
-      container.innerHTML = `<div class="library-empty">Could not load Scripture index. Check offline cache.</div>`;
+      container.innerHTML = `<div class="library-empty">Could not load ${verLabel} Scripture index. Check offline cache.</div>`;
       return;
     }
 
     const last = getLastRead();
     const lastBook = last ? meta.find(b => b.id === last.bookId) : null;
+    const lastVerLabel = last && last.version === 'kjv' ? 'KJV' : 'CPDV';
     const bookmarks = getBookmarks();
 
     const continueHtml = (last && lastBook)
       ? `<button type="button" class="scr-continue-card" id="scrContinueBtn">
-          <span class="scr-continue-eyebrow">Continue Reading</span>
+          <span class="scr-continue-eyebrow">Continue Reading · ${lastVerLabel}</span>
           <strong class="scr-continue-ref">${esc(lastBook.title)} ${last.chapter}${last.verse ? ` · v. ${last.verse}` : ''}</strong>
           <span class="scr-continue-arrow" aria-hidden="true">→</span>
         </button>`
       : '';
 
+    const versionToggleHtml = `
+      <div class="lib-toggle-group scr-version-toggle" role="group" aria-label="Bible Translation">
+        <button type="button" class="pill-btn${version === 'cpdv' ? ' active' : ''}" data-scr-ver="cpdv" aria-pressed="${version === 'cpdv'}">CPDV</button>
+        <button type="button" class="pill-btn${version === 'kjv' ? ' active' : ''}" data-scr-ver="kjv" aria-pressed="${version === 'kjv'}">KJV</button>
+      </div>
+    `;
+
     const modeTabsHtml = `
-      <div class="scr-mode-bar" role="tablist" aria-label="Scripture View">
-        <button type="button" class="pill-btn${mode === 'read' ? ' active' : ''}" data-scr-mode="read">Read</button>
-        <button type="button" class="pill-btn${mode === 'search' ? ' active' : ''}" data-scr-mode="search">Search</button>
-        <button type="button" class="pill-btn${mode === 'bookmarks' ? ' active' : ''}" data-scr-mode="bookmarks">Bookmarks (${bookmarks.length})</button>
+      <div class="scr-mode-row">
+        <div class="scr-mode-bar" role="tablist" aria-label="Scripture View">
+          <button type="button" class="pill-btn${mode === 'read' ? ' active' : ''}" data-scr-mode="read">Read</button>
+          <button type="button" class="pill-btn${mode === 'search' ? ' active' : ''}" data-scr-mode="search">Search</button>
+          <button type="button" class="pill-btn${mode === 'bookmarks' ? ' active' : ''}" data-scr-mode="bookmarks">Bookmarks (${bookmarks.length})</button>
+        </div>
+        ${versionToggleHtml}
       </div>
     `;
 
@@ -229,15 +271,19 @@ export function createScriptureView() {
       if (bookmarks.length === 0) {
         bodyHtml = `<div class="library-empty">No saved passages yet. Tap any verse or chapter header while reading to bookmark it.</div>`;
       } else {
-        bodyHtml = `<div class="scr-bm-list">` + bookmarks.map(bm => `
+        bodyHtml = `<div class="scr-bm-list">` + bookmarks.map(bm => {
+          const bmVer = bm.version === 'kjv' ? 'kjv' : 'cpdv';
+          const bmTag = bmVer.toUpperCase();
+          return `
           <div class="scr-bm-item">
-            <button type="button" class="scr-bm-jump" data-scr-jump-book="${esc(bm.bookId)}" data-scr-jump-ch="${bm.chapter}" data-scr-jump-v="${bm.verse || 1}">
-              <strong>${esc(bm.bookTitle || bm.bookId)} ${bm.chapter}${bm.verse ? `:${bm.verse}` : ''}</strong>
+            <button type="button" class="scr-bm-jump" data-scr-jump-book="${esc(bm.bookId)}" data-scr-jump-ch="${bm.chapter}" data-scr-jump-v="${bm.verse || 1}" data-scr-jump-ver="${bmVer}">
+              <strong>${esc(bm.bookTitle || bm.bookId)} ${bm.chapter}${bm.verse ? `:${bm.verse}` : ''} <small class="scr-bm-ver">${bmTag}</small></strong>
               <span>${esc(bm.excerpt || '')}</span>
             </button>
             <button type="button" class="pill-btn scr-bm-remove" data-scr-rm-bm="${esc(bm.id)}" aria-label="Remove bookmark">✕</button>
           </div>
-        `).join('') + `</div>`;
+        `;
+        }).join('') + `</div>`;
       }
     } else if (mode === 'search') {
       const shown = searchResults.slice(0, 120);
@@ -275,14 +321,19 @@ export function createScriptureView() {
       activeBookId = bookInfo.id;
       let book;
       try {
-        book = await ensureBook(activeBookId);
+        book = await ensureBook(activeBookId, version);
       } catch (e) {
-        container.innerHTML = `<div class="library-empty">Could not load ${esc(bookInfo.title)}.</div>`;
+        container.innerHTML = `<div class="library-empty">Could not load ${esc(bookInfo.title)} (${verLabel}).</div>`;
         return;
       }
       if (activeChapter < 1 || activeChapter > book.chapters.length) activeChapter = 1;
       const verses = book.chapters[activeChapter - 1] || [];
       const chBookmarked = isBookmarked(activeBookId, activeChapter, 0);
+      const psalmCrossRef = book.id === 'psalms' ? getPsalmCrossRefLabel(activeChapter) : null;
+      const psalmPair = book.id === 'psalms' ? getPsalmPairLink(activeChapter) : null;
+      const footerNote = version === 'kjv'
+        ? 'King James Version (1769 · Public Domain) · Psalms in Hebrew / Masoretic 1–150 numbering · Tap any verse to bookmark.'
+        : 'Catholic Public Domain Version (CPDV) · Psalms normalized to Hebrew / Roman Lectionary 1–150 numbering · Tap any verse to bookmark.';
 
       bodyHtml = `
         <div class="scr-reader-controls">
@@ -311,7 +362,9 @@ export function createScriptureView() {
             </button>
             <button id="scrPrayPassageBtn" type="button" class="pill-btn" style="border-color:rgba(224,168,38,0.55); color:var(--gold-light);">✠ Pray with this Passage</button>
           </div>
-          ${book.numbering ? `<span class="scr-numbering-note">${esc(book.numbering)}</span>` : ''}
+          ${psalmCrossRef ? `
+            <span class="scr-numbering-note">${esc(psalmCrossRef)}${psalmPair ? ` · <button type="button" class="scr-inline-link" data-scr-jump-book="psalms" data-scr-jump-ch="${psalmPair.chapter}" data-scr-jump-v="1">${esc(psalmPair.label)}</button>` : ''}</span>
+          ` : (book.numbering ? `<span class="scr-numbering-note">${esc(book.numbering)}</span>` : '')}
         </div>
         <div class="scr-verses">
           ${verses.map((text, idx) => {
@@ -330,7 +383,7 @@ export function createScriptureView() {
             </div>`;
           }).join('')}
         </div>
-        <div class="scr-translation-note">Catholic Public Domain Version (CPDV) · Tap any verse to toggle a bookmark.</div>
+        <div class="scr-translation-note">${footerNote}</div>
       `;
     }
 
@@ -345,8 +398,24 @@ export function createScriptureView() {
     // Bind Continue Reading
     const contBtn = container.querySelector('#scrContinueBtn');
     if (contBtn && last) {
-      contBtn.addEventListener('click', () => jumpTo(last.bookId, last.chapter, last.verse || 1, container));
+      contBtn.addEventListener('click', () => jumpTo(last.bookId, last.chapter, last.verse || 1, container, last.version || null));
     }
+
+    // Bind CPDV | KJV translation toggle
+    container.querySelectorAll('[data-scr-ver]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const nextVer = btn.getAttribute('data-scr-ver');
+        if (nextVer === version) return;
+        version = setBibleVersion(nextVer);
+        window.dispatchEvent(new CustomEvent('abbey:bible-version-changed', { detail: { version } }));
+        playChime(587.33, 0.25, 0.01);
+        if (mode === 'search' && searchQuery.trim()) {
+          await runSearch(searchQuery, searchGroup, container);
+        } else {
+          await render(container);
+        }
+      });
+    });
 
     // Bind mode tabs
     container.querySelectorAll('[data-scr-mode]').forEach(btn => {
@@ -356,14 +425,15 @@ export function createScriptureView() {
       });
     });
 
-    // Bind jumps (bookmarks + search results)
+    // Bind jumps (bookmarks + search results + split-psalm inline link)
     container.querySelectorAll('[data-scr-jump-book]').forEach(btn => {
       btn.addEventListener('click', () => {
         jumpTo(
           btn.getAttribute('data-scr-jump-book'),
           Number(btn.getAttribute('data-scr-jump-ch')) || 1,
           Number(btn.getAttribute('data-scr-jump-v')) || 1,
-          container
+          container,
+          btn.getAttribute('data-scr-jump-ver') || null
         );
       });
     });
@@ -432,7 +502,7 @@ export function createScriptureView() {
     }
     if (nextBtn) {
       nextBtn.addEventListener('click', () => {
-        const b = bookCache.get(activeBookId);
+        const b = activeBookCache().get(activeBookId);
         if (b && activeChapter < b.chapters.length) {
           activeChapter += 1;
           setLastRead(activeBookId, activeChapter, 1);
@@ -442,7 +512,7 @@ export function createScriptureView() {
     }
     if (chBmBtn) {
       chBmBtn.addEventListener('click', () => {
-        const b = bookCache.get(activeBookId);
+        const b = activeBookCache().get(activeBookId);
         const firstText = (b && b.chapters[activeChapter - 1] && b.chapters[activeChapter - 1][0]) || '';
         const info = meta.find(x => x.id === activeBookId);
         toggleBookmark(activeBookId, info ? info.title : activeBookId, activeChapter, 0, firstText);
@@ -454,7 +524,7 @@ export function createScriptureView() {
       el.addEventListener('click', (e) => {
         if (e.target.closest('[data-scr-send-v]')) return;
         const vNum = Number(el.getAttribute('data-scr-verse'));
-        const b = bookCache.get(activeBookId);
+        const b = activeBookCache().get(activeBookId);
         const info = meta.find(x => x.id === activeBookId);
         const text = (b && b.chapters[activeChapter - 1] && b.chapters[activeChapter - 1][vNum - 1]) || '';
         setLastRead(activeBookId, activeChapter, vNum);
@@ -465,16 +535,16 @@ export function createScriptureView() {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const vNum = Number(btn.getAttribute('data-scr-send-v'));
-        const b = bookCache.get(activeBookId);
+        const b = activeBookCache().get(activeBookId);
         const info = meta.find(x => x.id === activeBookId);
         const text = (b && b.chapters[activeChapter - 1] && b.chapters[activeChapter - 1][vNum - 1]) || '';
-        sendVerseToCell(info ? info.title : activeBookId, activeChapter, vNum, text);
+        sendVerseToCell(info ? info.title : activeBookId, activeChapter, vNum, text, version);
       });
     });
     const prayPassageBtn = container.querySelector('#scrPrayPassageBtn');
     if (prayPassageBtn) {
       prayPassageBtn.addEventListener('click', () => {
-        const b = bookCache.get(activeBookId);
+        const b = activeBookCache().get(activeBookId);
         const info = meta.find(x => x.id === activeBookId);
         const label = info ? (info.id === 'psalms' ? `Psalm ${activeChapter}` : `${info.title} ${activeChapter}`) : `${activeBookId} ${activeChapter}`;
         window.dispatchEvent(new CustomEvent('abbey:open-lectio', {

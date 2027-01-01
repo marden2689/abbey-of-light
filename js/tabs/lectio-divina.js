@@ -3,11 +3,17 @@ import { renderDropCapParagraph } from '../core/dropcap.js';
 import { isChimesEnabled, getActiveBellProfile, synthesizeBell, playChime } from '../core/audio.js';
 import { showToast } from '../core/unlocks.js';
 import { switchTab } from '../core/nav.js';
+import {
+  getBibleVersion,
+  setBibleVersion,
+  KJV_BOOK_IDS,
+  getPsalmCrossRefLabel
+} from '../core/psalm-map.js';
 
 const LECTIO_STATE_KEY = 'abbey_lectio_divina_state';
 const TIMER_PRESETS = [3, 5, 10, 15, 20];
 
-const scrCache = new Map();
+const scrCache = { cpdv: new Map(), kjv: new Map() };
 let lectionaryCache = null;
 let curatedCache = null;
 
@@ -54,14 +60,19 @@ async function ensureCurated() {
   return curatedCache;
 }
 
-async function ensureBook(bookId) {
-  if (scrCache.has(bookId)) return scrCache.get(bookId);
-  const data = await fetchJson(`./assets/data/scripture/${bookId}.json`);
-  scrCache.set(bookId, data);
+async function ensureBook(bookId, version = 'cpdv') {
+  const ver = version === 'kjv' && KJV_BOOK_IDS.has(bookId) ? 'kjv' : 'cpdv';
+  const cache = scrCache[ver];
+  if (cache.has(bookId)) return cache.get(bookId);
+  const path = ver === 'kjv'
+    ? `./assets/data/library/kjv_${bookId}.json`
+    : `./assets/data/scripture/${bookId}.json`;
+  const data = await fetchJson(path);
+  cache.set(bookId, data);
   return data;
 }
 
-async function resolvePassageText(ref, lectionary) {
+async function resolvePassageText(ref, lectionary, version = 'cpdv') {
   if (!ref) return null;
   if (ref.canticleId) {
     const c = lectionary && lectionary.canticles && lectionary.canticles[ref.canticleId];
@@ -71,19 +82,24 @@ async function resolvePassageText(ref, lectionary) {
       response: ref.response || c.response || '',
       verses: c.verses || [],
       bookId: null,
-      chapter: null
+      chapter: null,
+      version: null
     };
   }
-  const book = await ensureBook(ref.bookId);
+  const activeVer = version === 'kjv' && KJV_BOOK_IDS.has(ref.bookId) ? 'kjv' : 'cpdv';
+  const book = await ensureBook(ref.bookId, activeVer);
   const ch = (book.chapters && book.chapters[ref.chapter - 1]) || [];
   const start = Math.max(1, ref.vStart || 1);
   const end = Math.min(ch.length, ref.vEnd || ch.length);
+  const crossRef = ref.bookId === 'psalms' ? getPsalmCrossRefLabel(ref.chapter) : null;
+  const baseRef = ref.ref || `${book.title} ${ref.chapter}:${start}${end > start ? `–${end}` : ''}`;
   return {
-    ref: ref.ref || `${book.title} ${ref.chapter}:${start}${end > start ? `–${end}` : ''}`,
+    ref: crossRef && !baseRef.includes('Vulgate') ? `${baseRef} (${crossRef.replace(/^Psalm \d+ · /, '')})` : baseRef,
     response: ref.response || '',
     verses: ch.slice(start - 1, end),
     bookId: ref.bookId,
-    chapter: ref.chapter
+    chapter: ref.chapter,
+    version: activeVer
   };
 }
 
@@ -204,6 +220,8 @@ async function renderModal() {
     const curatedEntries = curated.entries || [];
     const curatedEntry = curatedEntries[dayOfYear(currentDate) % curatedEntries.length];
     const isCustom = Boolean(customPassage);
+    const activeVer = getBibleVersion();
+    const verLabel = activeVer === 'kjv' ? 'KJV' : 'CPDV';
 
     let title = '';
     let eyebrow = '';
@@ -214,17 +232,17 @@ async function renderModal() {
     let noteKey = noteKeyForCurrent(dayKey, curatedEntry);
 
     if (isCustom) {
-      const pText = await resolvePassageText(customPassage, lex);
+      const pText = await resolvePassageText(customPassage, lex, activeVer);
       title = customPassage.title || pText.ref;
       eyebrow = `Library Passage · ${pText.ref}`;
-      blocks = [{ label: 'Sacred Text (CPDV)', ...pText }];
+      blocks = [{ label: `Sacred Text (${(pText.version || 'cpdv').toUpperCase()})`, ...pText }];
       libraryTarget = { bookId: customPassage.bookId, chapter: customPassage.chapter };
     } else if (state.source === 'curated' && curatedEntry) {
-      const pText = await resolvePassageText(curatedEntry.passage, lex);
+      const pText = await resolvePassageText(curatedEntry.passage, lex, activeVer);
       title = curatedEntry.title;
       eyebrow = `Abbey Curated · Day ${curatedEntry.day} of ${curatedEntries.length} · ${curatedEntry.theme}`;
       prompts = curatedEntry.prompts || prompts;
-      blocks = [{ label: `${curatedEntry.refLabel} (CPDV)`, ...pText }];
+      blocks = [{ label: `${curatedEntry.refLabel} (${(pText.version || 'cpdv').toUpperCase()})`, ...pText }];
       libraryTarget = { bookId: curatedEntry.passage.bookId, chapter: curatedEntry.passage.chapter };
     } else {
       const lexEntry = resolveLectionaryEntry(dayKey, lex);
@@ -237,21 +255,23 @@ async function renderModal() {
       if (cites.length) citationsHtml = `<div class="lectio-citations">${cites.join(' &nbsp;·&nbsp; ')}</div>`;
 
       if (lexEntry.firstReading) {
-        const fr = await resolvePassageText(lexEntry.firstReading, lex);
-        if (fr) blocks.push({ label: `First Reading · ${fr.ref}`, ...fr });
+        const fr = await resolvePassageText(lexEntry.firstReading, lex, activeVer);
+        if (fr) blocks.push({ label: `First Reading · ${fr.ref}${fr.version ? ` (${fr.version.toUpperCase()})` : ''}`, ...fr });
       }
       if (lexEntry.psalm) {
-        const ps = await resolvePassageText(lexEntry.psalm, lex);
-        if (ps) blocks.push({ label: `Responsorial Psalm · ${ps.ref}`, ...ps });
+        const ps = await resolvePassageText(lexEntry.psalm, lex, activeVer);
+        if (ps) blocks.push({ label: `Responsorial Psalm · ${ps.ref}${ps.version ? ` (${ps.version.toUpperCase()})` : ''}`, ...ps });
       }
       if (lexEntry.gospel) {
-        const gp = await resolvePassageText(lexEntry.gospel, lex);
+        const gp = await resolvePassageText(lexEntry.gospel, lex, activeVer);
         if (gp) {
-          blocks.push({ label: `Gospel · ${gp.ref}`, ...gp });
+          blocks.push({ label: `Gospel · ${gp.ref}${gp.version ? ` (${gp.version.toUpperCase()})` : ''}`, ...gp });
           libraryTarget = { bookId: gp.bookId, chapter: gp.chapter };
         }
       }
     }
+
+    const supportsKjv = blocks.some(b => b.bookId && KJV_BOOK_IDS.has(b.bookId));
 
     const steps = [
       { key: 'lectio', label: 'I. Lectio', sub: 'Read slowly', prompt: prompts.lectio },
@@ -284,6 +304,12 @@ async function renderModal() {
             <button type="button" class="pill-btn${state.source === 'curated' ? ' active' : ''}" data-lectio-source="curated">Abbey Curated</button>
           </div>
         ` : `<button id="lectioBackDailyBtn" type="button" class="pill-btn">← Today’s Lectionary</button>`}
+        ${supportsKjv ? `
+          <div class="lib-toggle-group lectio-ver-toggle" role="group" aria-label="Bible Translation">
+            <button type="button" class="pill-btn${activeVer === 'cpdv' ? ' active' : ''}" data-lectio-ver="cpdv" aria-pressed="${activeVer === 'cpdv'}">CPDV</button>
+            <button type="button" class="pill-btn${activeVer === 'kjv' ? ' active' : ''}" data-lectio-ver="kjv" aria-pressed="${activeVer === 'kjv'}">KJV</button>
+          </div>
+        ` : ''}
         <div class="lib-toggle-group" role="group" aria-label="Prayer Mode">
           <button type="button" class="pill-btn${state.mode === 'guided' ? ' active' : ''}" data-lectio-mode="guided">Guided</button>
           <button type="button" class="pill-btn${state.mode === 'freeform' ? ' active' : ''}" data-lectio-mode="freeform">Freeform</button>
@@ -353,6 +379,17 @@ async function renderModal() {
         state.source = btn.getAttribute('data-lectio-source');
         saveLectioState(state);
         activeStepIdx = 0;
+        renderModal();
+      });
+    });
+
+    // Bible translation toggle (CPDV | KJV) synced with abbey_bible_version
+    card.querySelectorAll('[data-lectio-ver]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextVer = btn.getAttribute('data-lectio-ver');
+        setBibleVersion(nextVer);
+        window.dispatchEvent(new CustomEvent('abbey:bible-version-changed', { detail: { version: nextVer } }));
+        playChime(587.33, 0.25, 0.01);
         renderModal();
       });
     });

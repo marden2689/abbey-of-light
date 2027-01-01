@@ -3,8 +3,10 @@ import { playChime } from '../core/audio.js';
 import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { LIBRARY_ITEMS } from '../data/library-data.js';
 import { createScriptureView } from './scripture.js';
+import { createBcpView } from './bcp.js';
 import { createCollectionsView, loadCollection } from './library-collections.js';
 import { renderDropCapParagraph } from '../core/dropcap.js';
+import { getBibleVersion, getBcpEdition } from '../core/psalm-map.js';
 
 const CELL_KEY = 'abbey_cell_entries_v1';
 
@@ -70,6 +72,15 @@ export function initLibrary() {
   let loricaMode = 'full'; // 'full' | 'short'
 
   const scriptureView = createScriptureView();
+  const openCategory = (cat) => {
+    activeCat = cat;
+    activeColId = null;
+    catPills.forEach(b => b.classList.toggle('active', b.getAttribute('data-lib-cat') === cat));
+    render();
+  };
+  const bcpView = createBcpView({
+    onBackToPrayers: () => openCategory('prayers')
+  });
   const collectionsView = createCollectionsView({
     onCrossRef: async (col, targetId) => {
       if (col === 'apostles_of_ireland') {
@@ -177,7 +188,17 @@ export function initLibrary() {
         </div>`
       : '';
 
+    const prayerSwitcherHtml = activeCat === 'prayers'
+      ? `<div class="bcp-head-controls" style="margin-bottom:10px;">
+          <div class="lib-toggle-group bcp-book-switch" role="group" aria-label="Prayer Book">
+            <button type="button" class="pill-btn active" aria-pressed="true">Abbey Prayers</button>
+            <button type="button" class="pill-btn" data-lib-goto-bcp="1">Book of Common Prayer</button>
+          </div>
+        </div>`
+      : '';
+
     readerEl.innerHTML = `
+      ${prayerSwitcherHtml}
       <div class="lib-reader-head">
         <div>
           <div class="lib-eyebrow">${escapeHtml(item.icon || '📖')} ${escapeHtml(catLabel)}${item.subcat ? ' · ' + escapeHtml(item.subcat.charAt(0).toUpperCase() + item.subcat.slice(1)) : ''}</div>
@@ -190,6 +211,12 @@ export function initLibrary() {
       <div class="lib-reader-body">${bodyHtml}</div>
       ${nextDoorHtml}
     `;
+
+    // Wire Prayers <-> BCP quick switcher
+    const gotoBcp = readerEl.querySelector('[data-lib-goto-bcp]');
+    if (gotoBcp) {
+      gotoBcp.addEventListener('click', () => openCategory('bcp'));
+    }
 
     // Wire language toggles
     readerEl.querySelectorAll('[data-lib-lang]').forEach(btn => {
@@ -239,15 +266,25 @@ export function initLibrary() {
 
   function render() {
     const isScripture = activeCat === 'scripture';
+    const isBcp = activeCat === 'bcp';
     const isColCat = ['apostles', 'saints', 'sacred-year', 'glossaries', 'legends', 'sayings'].includes(activeCat);
     if (subPillsWrap) subPillsWrap.classList.toggle('hidden', activeCat !== 'prayers');
-    if (searchWrap) searchWrap.classList.toggle('hidden', isScripture || isColCat);
+    if (searchWrap) searchWrap.classList.toggle('hidden', isScripture || isColCat || isBcp);
     if (layoutEl) layoutEl.classList.toggle('library-layout--full', isScripture);
 
+    const bcpCard = document.getElementById('bcpCompanionCard');
+    if (bcpCard) bcpCard.classList.toggle('is-active', isBcp);
+
     if (isScripture) {
-      if (countBadge) countBadge.textContent = '6 Books · CPDV';
+      if (countBadge) countBadge.textContent = `6 Books · ${getBibleVersion().toUpperCase()}`;
       if (indexEl) indexEl.innerHTML = '';
       scriptureView.render(readerEl);
+      return;
+    }
+
+    if (isBcp) {
+      if (countBadge) countBadge.textContent = `${getBcpEdition()} BCP`;
+      bcpView.render(indexEl, readerEl);
       return;
     }
 
@@ -316,10 +353,7 @@ export function initLibrary() {
 
   catPills.forEach(btn => {
     btn.addEventListener('click', () => {
-      activeCat = btn.getAttribute('data-lib-cat');
-      activeColId = null;
-      catPills.forEach(b => b.classList.toggle('active', b === btn));
-      render();
+      openCategory(btn.getAttribute('data-lib-cat'));
     });
   });
 
@@ -347,6 +381,26 @@ export function initLibrary() {
     });
   }
 
+  const bcpCompanionCard = document.getElementById('bcpCompanionCard');
+  if (bcpCompanionCard) {
+    bcpCompanionCard.addEventListener('click', () => {
+      openCategory('bcp');
+      playChime(523.25, 0.28, 0.012);
+    });
+  }
+
+  window.addEventListener('abbey:bible-version-changed', () => {
+    if (activeCat === 'scripture' && countBadge) {
+      countBadge.textContent = `6 Books · ${getBibleVersion().toUpperCase()}`;
+    }
+  });
+
+  window.addEventListener('abbey:bcp-edition-changed', () => {
+    if (activeCat === 'bcp' && countBadge) {
+      countBadge.textContent = `${getBcpEdition()} BCP`;
+    }
+  });
+
   window.addEventListener('abbey:open-scripture', (e) => {
     const det = (e && e.detail) || {};
     if (!det.bookId) return;
@@ -355,9 +409,15 @@ export function initLibrary() {
     if (subPillsWrap) subPillsWrap.classList.add('hidden');
     if (searchWrap) searchWrap.classList.add('hidden');
     if (layoutEl) layoutEl.classList.add('library-layout--full');
-    if (countBadge) countBadge.textContent = '6 Books · CPDV';
+    if (countBadge) countBadge.textContent = `6 Books · ${getBibleVersion().toUpperCase()}`;
     if (indexEl) indexEl.innerHTML = '';
     scriptureView.jumpTo(det.bookId, Number(det.chapter) || 1, Number(det.verse) || 1, readerEl);
+  });
+
+  window.addEventListener('abbey:open-bcp', (e) => {
+    const det = (e && e.detail) || {};
+    if (det.section) bcpView.setSection(det.section);
+    openCategory('bcp');
   });
 
   const shelfEl = document.getElementById('libraryBookshelf');

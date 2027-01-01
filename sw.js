@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v68';
-const MEDIA_CACHE = 'abbey-of-light-media-v11';
+const CODE_CACHE = 'abbey-of-light-code-v69';
+const MEDIA_CACHE = 'abbey-of-light-media-v12';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -49,6 +49,7 @@ const CODE_ASSETS = [
   './js/core/dropcap.js',
   './js/core/coastal-scenes.js',
   './js/core/garden-events.js',
+  './js/core/psalm-map.js',
   './js/data/windows-data.js',
   './js/data/plates-data.js',
   './js/data/loom-data.js',
@@ -74,11 +75,21 @@ const CODE_ASSETS = [
   './js/tabs/library.js',
   './js/tabs/library-collections.js',
   './js/tabs/scripture.js',
+  './js/tabs/bcp.js',
   './js/tabs/lectio-divina.js',
   './js/tabs/rosary.js'
 ];
 
 const MEDIA_ASSETS = [
+  './assets/data/library/kjv_books.json',
+  './assets/data/library/kjv_psalms.json',
+  './assets/data/library/kjv_matthew.json',
+  './assets/data/library/kjv_mark.json',
+  './assets/data/library/kjv_luke.json',
+  './assets/data/library/kjv_john.json',
+  './assets/data/library/kjv_acts.json',
+  './assets/data/library/bcp_1928.json',
+  './assets/data/library/bcp_1979.json',
   './assets/illuminated/apiary/apiary_base.webp',
   './assets/illuminated/belfry/belfry_bell_aged_bronze.webp',
   './assets/illuminated/belfry/belfry_bell_cathedral_bourdon.webp',
@@ -309,13 +320,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static JSON datasets under /assets/data/ fall back cleanly to CODE_CACHE even on non-200
+  // Static JSON datasets under /assets/data/ serve Cache-First (KJV & BCP live in MEDIA_CACHE; others in CODE_CACHE)
   const isStaticData = /\/assets\/data\/.*\.json$/i.test(url.pathname);
   if (isStaticData) {
+    const isLargeLibraryPack = /\/assets\/data\/library\/(?:kjv_|bcp_).*\.json$/i.test(url.pathname);
+    const targetCacheName = isLargeLibraryPack ? MEDIA_CACHE : CODE_CACHE;
     event.respondWith(
-      caches.open(CODE_CACHE).then(async (cache) => {
-        const cached = await cache.match(req);
-        if (cached) return cached;
+      caches.match(req).then(async (anyCached) => {
+        if (anyCached) return anyCached;
+        const cache = await caches.open(targetCacheName);
         const res = await fetch(req);
         if (res && res.status === 200 && res.type === 'basic') {
           cache.put(req, res.clone());

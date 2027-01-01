@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="./css/illuminated.css">
 <link rel="stylesheet" href="./css/loom.css">
 <link rel="stylesheet" href="./css/grounds.css">
+<link rel="stylesheet" href="./css/garden.css">
 <script>(function(){var m='classic';try{var v=localStorage.getItem('abbey_visual_mode_v1');if(v==='illuminated')m='illuminated';}catch(e){}document.documentElement.setAttribute('data-visual',m);})();</script>
 </head>
 <body>
@@ -1800,6 +1801,51 @@
  </section>
 
  <!-- ============================================================ -->
+ <!-- TAB: THE MARIAN GARDEN (WAVE 11 — GROUNDS WING) -->
+ <!-- ============================================================ -->
+ <section id="tab-garden" class="tab-panel">
+ <div class="sanctuary-card">
+ <div class="card-head flex-between">
+ <div>
+ <h2>The Marian Garden <button type="button" class="tab-info-btn" data-info-tab="garden" aria-label="About The Marian Garden" title="Origin &amp; features">i</button></h2>
+ <p>Coastal stone grotto, swappable Celtic statues, and thirteen non-withering Marian plants.</p>
+ </div>
+ <span id="gardenProgressBadge" class="badge">0/13 blooms · 1/11 statues</span>
+ </div>
+
+ <div id="gardenUnlockBanner" class="garden-unlock-banner hidden" role="status">
+ <span id="gardenUnlockBannerText"></span>
+ <button id="gardenUnlockDismissBtn" type="button" class="pill-btn" style="padding:3px 10px;">Dismiss</button>
+ </div>
+
+ <div id="gardenSceneStage" class="garden-scene-stage" aria-label="The Marian Garden Grotto">
+ <div id="gardenClassicView" class="garden-classic-view"></div>
+ <div id="gardenIllumSky" class="garden-illum-sky"></div>
+ <img class="garden-illum-base" src="./assets/illuminated/garden/garden_base.webp" alt="" decoding="async" loading="lazy" aria-hidden="true" />
+ <img id="gardenActiveStatueImg" class="garden-illum-statue layout-standing" src="./assets/illuminated/garden/statue_our_lady_of_grace.webp" alt="Our Lady of Grace" decoding="async" />
+ <div id="gardenSlotsLayer" class="garden-slots-layer"></div>
+ <button id="gardenWateringHit" type="button" class="garden-watering-hit" aria-label="Watering Can — water all ready garden beds" title="Water All Ready"></button>
+ <canvas id="gardenFxCanvas" class="garden-fx-canvas" aria-hidden="true"></canvas>
+ </div>
+
+ <div class="garden-action-bar">
+ <button id="gardenWaterAllBtn" type="button" class="calm-btn active">💧 Water All Ready</button>
+ <span id="gardenStatusNote" class="garden-status-note">Tap any empty stone planter to sow a seed.</span>
+ </div>
+
+ <div id="gardenPlanterDrawer" class="garden-drawer hidden" role="region" aria-label="Selected Garden Planter"></div>
+
+ <div class="garden-subtabs" role="tablist" aria-label="Garden collections">
+ <button type="button" class="pace-btn active" data-garden-subtab="statues">Grotto Statues (11)</button>
+ <button type="button" class="pace-btn" data-garden-subtab="plants">Seed Satchel &amp; Herbal (13)</button>
+ </div>
+
+ <div id="gardenStatuesGrid" class="garden-collection-grid"></div>
+ <div id="gardenPlantsGrid" class="garden-collection-grid hidden"></div>
+ </div>
+ </section>
+
+ <!-- ============================================================ -->
  <!-- ============================================================ -->
  <!-- TAB 10: THE CELL (VELLUM COMMONPLACE BOOK & JOURNAL) -->
  <!-- ============================================================ -->
@@ -1940,7 +1986,8 @@
  <button type="button" class="stat-chip" data-jump-tab="stations" title="Jump to Stations of the Cross">✠ Stations: <strong id="statStations">0</strong></button>
  <button type="button" class="stat-chip" data-jump-tab="belfry" title="Jump to The Belfry">🔔 Vigils: <strong id="statVigils">0</strong> (<span id="statSilenceMin">0</span>m)</button>
  <button type="button" class="stat-chip" data-jump-tab="loom" title="Jump to The Abbey Loom">▦ Loom: <strong id="statLoom">0</strong>/16</button>
- <!-- Future milestone slots: Garden blooms, Lectio Divina entries, Hearth games -->
+ <button type="button" class="stat-chip" data-jump-tab="garden" title="Jump to The Marian Garden">✿ Garden: <strong id="statGarden">0</strong>/13</button>
+ <!-- Future milestone slots: Lectio Divina entries, Hearth games -->
  </div>
  </div>
  </div>

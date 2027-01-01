@@ -19,6 +19,7 @@ import { initRosary } from './tabs/rosary.js';
 import { initLectioDivina } from './tabs/lectio-divina.js';
 import { initCourtyard } from './tabs/courtyard.js';
 import { initApiary } from './tabs/apiary.js';
+import { initGarden } from './tabs/garden.js';
 import { initCoastalScenes } from './core/coastal-scenes.js';
 import { initVisualMode } from './core/visual-mode.js';
 
@@ -217,6 +218,7 @@ function bootAbbey() {
  try { initComputus(); } catch (err) { console.error('Computus init error:', err); }
  try { initCourtyard(); } catch (err) { console.error('Courtyard init error:', err); }
  try { initApiary(); } catch (err) { console.error('Apiary init error:', err); }
+ try { initGarden(); } catch (err) { console.error('Garden init error:', err); }
  try { initCell(); } catch (err) { console.error('Cell init error:', err); }
  try { initLibrary(); } catch (err) { console.error('Library init error:', err); }
  try { initRosary(); } catch (err) { console.error('Rosary init error:', err); }
@@ -322,6 +324,17 @@ function bootAbbey() {
  'Four touch-first Canvas minigames: Beeswax Taper Dipping, 19-Cell Honeycomb Capping, The Waggle Dance, and Tending the Skeps.',
  'Offline lore cards on St. Gobnait, St. Modomnoc, Bechbretha, and Beeswax & the Paschal Flame.',
  'Read-only Chapel beeswax taper sync and local persistence under abbey_apiary_state.'
+ ]
+ },
+ garden: {
+ title: 'The Marian Garden',
+ subtitle: 'Grounds Wing · Coastal Grotto, Statues & Herbal',
+ origin: 'Medieval monastic gardens honored Mary through living symbols—Madonna Lily, Mystical Rose, Marigold, Rosemary, and Snowdrops—paired with carved stone grottos sheltered beside the abbey wall.',
+ features: [
+ '11 swappable Insular Celtic stone statues sized cleanly to the grotto alcove.',
+ '9 interactive non-withering planter beds and 13 Marian plants driven by marian_garden.json.',
+ 'Grace refresh clears 4-hour rest timers after a Rosary decade, Labyrinth walk, Chapel candle, or new Canonical Hour.',
+ 'Organic Abbey-wide unlocks, live petals/bees/fireflies, and forage links to The Apiary.'
  ]
  },
  loom: {

@@ -4,6 +4,7 @@ import { playChord, playLabyrinthBell, setWakeLock, AbbeyShared } from '../core/
 import { showToast } from '../core/unlocks.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '../core/textures.js';
+import { emitGardenEvent } from '../core/garden-events.js';
 
  /* ============================================================
  * 3. TAB 1 — AUTHENTIC 11-CIRCUIT CHARTRES LABYRINTH
@@ -236,6 +237,7 @@ import { getLoadedTextureImage, getStoneTexture, loadIlluminatedImages } from '.
  document.getElementById('labAutoBtn').classList.remove('active');
  document.getElementById('labAutoBtn').textContent = 'Auto-Walk';
  appState.walks += 1;
+ emitGardenEvent('labyrinth_walk_complete');
  saveState();
  playChord();
  document.getElementById('blessingModal').classList.remove('hidden');

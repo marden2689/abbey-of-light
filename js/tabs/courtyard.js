@@ -334,15 +334,10 @@ export function initCourtyard() {
   function triggerGardenArch() {
     state.archVisits += 1;
     saveCourtyardState(state);
+    if (archNoticeEl) archNoticeEl.classList.add('hidden');
     if (AbbeyNav.tabs.includes('garden') && document.getElementById('tab-garden')) {
       switchTab('garden');
-      return;
     }
-    if (archNoticeEl) {
-      archNoticeEl.classList.remove('hidden');
-      archNoticeEl.textContent = 'The carved oak gate opens gently toward the cloister path — The Marian Garden gate opens in Wave 11.';
-    }
-    showToast('The Marian Garden gate opens in Wave 11');
   }
 
   // Wire hotspots & quick-action pills

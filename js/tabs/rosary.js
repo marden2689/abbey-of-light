@@ -2,6 +2,7 @@ import { onEnter } from '../core/nav.js';
 import { isChimesEnabled, getActiveBellProfile, synthesizeBell } from '../core/audio.js';
 import { ROSARY_PRAYERS, MYSTERY_SETS, getTodaysMysteryKey } from '../data/rosary-data.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
+import { emitGardenEvent } from '../core/garden-events.js';
 
 function playRosaryBell(strength = 0.45) {
   if (!isChimesEnabled()) return;
@@ -749,9 +750,16 @@ export function initRosary() {
     }
     stepIdx++;
     const cur = steps[stepIdx];
-    if (cur.chime === 'decade') playRosaryBell(0.5);
-    else if (cur.chime === 'end') playRosaryBell(0.62);
-    else if (cur.chime === 'start') playRosaryBell(0.45);
+    if (cur.chime === 'decade') {
+      playRosaryBell(0.5);
+      emitGardenEvent('rosary_decade_complete');
+    } else if (cur.chime === 'end') {
+      playRosaryBell(0.62);
+      emitGardenEvent('rosary_decade_complete');
+      emitGardenEvent('rosary_complete');
+    } else if (cur.chime === 'start') {
+      playRosaryBell(0.45);
+    }
     render();
     if (!fromAuto && autoTimer) {
       clearTimeout(autoTimer);

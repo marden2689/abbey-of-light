@@ -1496,50 +1496,90 @@
   display: none !important;
 }
 
-/* Seamless full-leaf impact recoil + subtle warm amber micro-shockwave sheen (zero circular cutout over wood grain) */
-[data-visual="illuminated"] .entry-door-leaf::before {
-  content: "";
+/* Hide Classic/legacy knocker overlays; real forged iron rings animate directly over the inpainted studs */
+.entry-ring-knocker {
+  display: none;
+}
+
+[data-visual="illuminated"] .entry-ring-knocker {
+  display: block;
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(circle at 79% 61%, rgba(246, 198, 112, 0.34) 0%, rgba(214, 148, 62, 0.14) 24%, rgba(0, 0, 0, 0) 56%);
-  mix-blend-mode: screen;
+  top: 56.09%;
+  width: 23.26%;
+  height: 6.86%;
+  object-fit: contain;
+  transform-origin: 50% 6%;
   pointer-events: none;
-  z-index: 3;
-  opacity: 0;
-  will-change: transform, opacity;
+  z-index: 4;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.72));
+  will-change: transform, filter;
 }
 
-[data-visual="illuminated"] .entry-door-leaf.right::before {
-  background: radial-gradient(circle at 21% 61%, rgba(246, 198, 112, 0.34) 0%, rgba(214, 148, 62, 0.14) 24%, rgba(0, 0, 0, 0) 56%);
+[data-visual="illuminated"] .entry-ring-knocker.left {
+  left: 67.73%;
 }
 
-[data-visual="illuminated"] .entry-door-stage.knock-thud .entry-door-leaf::before {
-  animation: illumKnockShockwave 0.42s cubic-bezier(0.22, 0.72, 0.32, 1) forwards;
+[data-visual="illuminated"] .entry-ring-knocker.right {
+  left: 8.72%;
+}
+
+/* Pure physical oak-leaf recoil (NO amber glow, flash, or shockwave ring) */
+[data-visual="illuminated"] .entry-door-leaf::before {
+  content: none;
+}
+
+[data-visual="illuminated"] .entry-door-stage.knock-left .entry-ring-knocker.left,
+[data-visual="illuminated"] .entry-door-stage.knock-right .entry-ring-knocker.right {
+  animation: illumRingStrike 0.44s cubic-bezier(0.26, 0.72, 0.34, 1) forwards;
 }
 
 [data-visual="illuminated"] .entry-door-stage.knock-thud .entry-doors-wrap {
   animation: illumOakRecoil 0.32s cubic-bezier(0.24, 0.8, 0.34, 1);
 }
 
-@keyframes illumOakRecoil {
-  0%   { transform: translateZ(0) scale(1); }
-  22%  { transform: translateZ(-14px) scale(0.986) translateY(1px); }
-  46%  { transform: translateZ(-4px) scale(0.996) translateY(-0.5px); }
-  68%  { transform: translateZ(-8px) scale(0.993); }
-  100% { transform: translateZ(0) scale(1); }
+@keyframes illumRingStrike {
+  0% {
+    transform: perspective(240px) rotateX(0deg) translateY(0);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.72));
+  }
+  20% {
+    transform: perspective(240px) rotateX(48deg) translateY(-1px);
+    filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.68));
+  }
+  42% {
+    transform: perspective(240px) rotateX(0deg) translateY(0);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.80));
+  }
+  58% {
+    transform: perspective(240px) rotateX(17deg) translateY(-0.5px);
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.68));
+  }
+  74% {
+    transform: perspective(240px) rotateX(0deg) translateY(0);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.76));
+  }
+  87% {
+    transform: perspective(240px) rotateX(6deg);
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.72));
+  }
+  100% {
+    transform: perspective(240px) rotateX(0deg) translateY(0);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.72));
+  }
 }
 
-@keyframes illumKnockShockwave {
-  0%   { opacity: 0; transform: scale(0.92); }
-  18%  { opacity: 0.75; transform: scale(1.0); }
-  55%  { opacity: 0.28; transform: scale(1.06); }
-  100% { opacity: 0; transform: scale(1.1); }
+@keyframes illumOakRecoil {
+  0%   { transform: translateZ(0) scale(1); }
+  22%  { transform: translateZ(-12px) scale(0.989) translateY(1px); }
+  46%  { transform: translateZ(-4px) scale(0.996) translateY(-0.5px); }
+  68%  { transform: translateZ(-6px) scale(0.994); }
+  100% { transform: translateZ(0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-visual="illuminated"] .entry-door-stage.knock-thud .entry-doors-wrap,
-  [data-visual="illuminated"] .entry-door-stage.knock-thud .entry-door-leaf::before {
+  [data-visual="illuminated"] .entry-door-stage.knock-left .entry-ring-knocker.left,
+  [data-visual="illuminated"] .entry-door-stage.knock-right .entry-ring-knocker.right {
     animation: none;
   }
 }
@@ -2068,9 +2108,9 @@
 
 [data-visual="illuminated"] .illum-lantern-glow {
   position: absolute;
-  left: 19%;
-  top: 40%;
-  width: 34%;
+  left: 31.67%;
+  top: 52.78%;
+  width: 28%;
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -2078,7 +2118,7 @@
   z-index: 5;
   opacity: 0;
   mix-blend-mode: screen;
-  background: radial-gradient(circle, rgba(255, 206, 118, 0.58) 0%, rgba(242, 138, 44, 0.24) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 224, 148, 0.72) 0%, rgba(255, 192, 92, 0.34) 22%, rgba(242, 138, 44, 0.14) 48%, transparent 74%);
   transition: opacity 0.4s ease;
 }
 [data-visual="illuminated"] .illum-lantern-glow.is-active {

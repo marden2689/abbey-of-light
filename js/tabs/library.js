@@ -8,6 +8,7 @@ import { createIlluminationsGalleryView } from './illuminations-gallery.js';
 import { createCollectionsView, loadCollection } from './library-collections.js';
 import { renderDropCapParagraph } from '../core/dropcap.js';
 import { getBibleVersion, getBcpEdition } from '../core/psalm-map.js';
+import { onVisualModeChange } from '../core/visual-mode.js';
 
 const CELL_KEY = 'abbey_cell_entries_v1';
 
@@ -465,9 +466,123 @@ export function initLibrary() {
     });
   }
 
+  function buildBalancedTwoLineText(raw) {
+    const words = raw.trim().split(/\s+/).filter(Boolean);
+    if (words.length < 2) return raw.trim();
+    let bestIdx = 1;
+    let bestDiff = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const a = words.slice(0, i).join(' ').length;
+      const b = words.slice(i).join(' ').length;
+      const diff = Math.abs(a - b);
+      if (diff <= bestDiff) { bestDiff = diff; bestIdx = i; }
+    }
+    return `${words.slice(0, bestIdx).join(' ')}\n${words.slice(bestIdx).join(' ')}`;
+  }
+
+  function fitBookcaseSpineTitles() {
+    if (!shelfEl) return;
+    const shelfW = shelfEl.clientWidth;
+    if (shelfW < 40) return; // tab hidden
+    const illum = document.documentElement.getAttribute('data-visual') === 'illuminated';
+    const basePx = Math.min(11.5, Math.max(illum ? 6.4 : 7.4, shelfW * (illum ? 0.0195 : 0.0185)));
+    const minPx = 4.0;
+
+    const fitWithContent = (btn, span, maxH, maxW, isTwoLine) => {
+      span.style.maxHeight = 'none';
+      span.style.maxWidth = 'none';
+      const lsSteps = ['0.025em', '0.01em', '0em'];
+      let chosen = minPx;
+      let chosenLs = '0em';
+      for (let li = 0; li < lsSteps.length; li++) {
+        span.style.letterSpacing = lsSteps[li];
+        const start = isTwoLine ? Math.min(basePx * 1.08, maxW * 0.44) : basePx;
+        for (let fs = start; fs >= minPx; fs -= 0.25) {
+          span.style.fontSize = `${fs.toFixed(2)}px`;
+          if (span.scrollHeight <= maxH + 0.5 && span.scrollWidth <= maxW + 0.5) {
+            chosen = fs;
+            chosenLs = lsSteps[li];
+            span.style.maxHeight = '';
+            span.style.maxWidth = '';
+            return { fs: chosen, ls: chosenLs, fits: true };
+          }
+        }
+      }
+      span.style.fontSize = `${minPx.toFixed(2)}px`;
+      span.style.letterSpacing = '0em';
+      span.style.maxHeight = '';
+      span.style.maxWidth = '';
+      return { fs: minPx, ls: '0em', fits: false };
+    };
+
+    shelfEl.querySelectorAll('.lib-spine-btn').forEach(btn => {
+      const span = btn.querySelector('span');
+      if (!span) return;
+      const btnH = btn.clientHeight;
+      const btnW = btn.clientWidth;
+      if (btnH < 12 || btnW < 6) return;
+
+      if (!span.dataset.rawTitle) {
+        span.dataset.rawTitle = span.textContent.trim();
+      }
+      const raw = span.dataset.rawTitle;
+      const maxH = btnH * 0.88;
+      const maxW = btnW * 0.86;
+      const isMulti = /\s+/.test(raw);
+
+      if (isMulti) {
+        // Measure single-line vs balanced 2-line vertical wrapping and pick whichever reads larger
+        span.classList.remove('is-multi');
+        span.textContent = raw;
+        const single = fitWithContent(btn, span, maxH, maxW, false);
+
+        span.classList.add('is-multi');
+        span.textContent = buildBalancedTwoLineText(raw);
+        const two = fitWithContent(btn, span, maxH, maxW, true);
+
+        if (single.fits && (!two.fits || single.fs >= two.fs - 0.1)) {
+          span.classList.remove('is-multi');
+          span.textContent = raw;
+          span.style.fontSize = `${single.fs.toFixed(2)}px`;
+          span.style.letterSpacing = single.ls;
+        } else {
+          span.style.fontSize = `${two.fs.toFixed(2)}px`;
+          span.style.letterSpacing = two.ls;
+        }
+      } else {
+        span.classList.remove('is-multi');
+        span.textContent = raw;
+        const res = fitWithContent(btn, span, maxH, maxW, false);
+        span.style.fontSize = `${res.fs.toFixed(2)}px`;
+        span.style.letterSpacing = res.ls;
+      }
+    });
+  }
+
+  let spineFitRaf = null;
+  function scheduleSpineFit() {
+    if (spineFitRaf !== null) cancelAnimationFrame(spineFitRaf);
+    spineFitRaf = requestAnimationFrame(() => {
+      spineFitRaf = null;
+      fitBookcaseSpineTitles();
+    });
+  }
+
+  if (shelfEl && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(scheduleSpineFit).observe(shelfEl);
+  } else {
+    window.addEventListener('resize', scheduleSpineFit);
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(scheduleSpineFit).catch(() => {});
+  }
+  onVisualModeChange(() => scheduleSpineFit());
+
   onEnter.library = () => {
     render();
+    scheduleSpineFit();
   };
 
   render();
+  scheduleSpineFit();
 }

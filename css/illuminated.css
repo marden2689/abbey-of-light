@@ -1516,7 +1516,9 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  width: 100%;
   max-width: 680px;
+  box-sizing: border-box;
   margin: 0 auto 14px;
   padding: 16px 12px 18px;
   border-radius: 14px;
@@ -1789,17 +1791,18 @@
   writing-mode: vertical-rl;
   text-orientation: mixed;
   z-index: 3;
-  max-height: 82%;
-  padding: 2px 0;
+  max-height: 88%;
+  max-width: 86%;
+  padding: 0;
   font-family: var(--font-title);
-  font-size: clamp(0.56rem, 1.85vw, 0.72rem);
+  font-size: clamp(0.46rem, 1.7vw, 0.72rem);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.08em;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow: visible;
   color: #f6e1a4;
   text-shadow:
     0 1px 1px rgba(0, 0, 0, 0.92),
@@ -1811,10 +1814,17 @@
   transition: color 0.2s ease, text-shadow 0.2s ease;
 }
 
+.lib-spine-btn span.is-multi {
+  white-space: pre;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
 [data-visual="illuminated"] .lib-spine-btn span {
-  max-height: 76%;
-  font-size: clamp(0.38rem, 1.82cqw, 0.72rem);
-  letter-spacing: 0.06em;
+  max-height: 88%;
+  max-width: 86%;
+  font-size: clamp(0.38rem, 1.85cqw, 0.72rem);
+  letter-spacing: 0.025em;
 }
 
 /* Darker engraved sepia-gold ink on pale vellum spines for crisp legibility */

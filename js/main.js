@@ -269,12 +269,12 @@ function bootAbbey() {
  },
  rosary: {
  title: 'The Rosary',
- subtitle: 'Contemplative Bead Crown · Five-Decade & Short-Form Penal Rosary',
- origin: 'Rooted in the monastic custom of praying 150 Psalms, the Rosary weaves Scripture meditation into steady vocal prayer. During Ireland’s penal centuries, a traditional Irish Penal Rosary was still five full decades—carried discreetly in a pocket or sleeve. Here, the Irish Penal Rosary mode is offered as a single decade for those who wish to pray a short-form Rosary.',
+ subtitle: 'Contemplative Bead Crown · Five-Decade & An Paidrín Beag',
+ origin: 'Rooted in the monastic custom of praying 150 Psalms, the Rosary weaves Scripture meditation into steady vocal prayer. Historically in Ireland, An Paidrín Beag (“the little rosary”) was carried discreetly with a thumb ring and Celtic cross as a quiet pocket prayer companion. Here, the An Paidrín Beag mode is offered as a single decade for those who wish to pray a short-form Rosary.',
  features: [
  'Full Rosary (5 Decades) pendant layout with all four Mystery sets: Joyful, Sorrowful, Glorious, and Luminous.',
  'Automatically selects today’s traditional weekday Mystery on load, with manual override pills.',
- 'Irish Penal Rosary mode (short-form single decade) with any mystery or a quiet open decade.',
+ 'An Paidrín Beag mode (single decade) with any mystery or a quiet open decade.',
  'Soft Belfry bell chimes on start, decade transitions, and close; completely un-gamified.'
  ]
  },

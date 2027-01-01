@@ -20,7 +20,7 @@ export const WINGS = [
       { id: 'labyrinth', icon: '✦', svgIcon: 'icon-labyrinth', label: 'Labyrinth', title: 'Chartres Prayer Labyrinth', desc: 'Walk the 11-circuit unicursal stone path inward and home.' },
       { id: 'chapel', icon: '🕯', svgIcon: 'icon-candle', label: 'Chapel', title: 'The Chapel', desc: 'Kindle beeswax votive candles beneath the lit rose window.' },
       { id: 'stations', icon: '✠', svgIcon: 'icon-stations', label: 'Stations', title: 'Stations of the Cross', desc: 'Fourteen quiet pauses along the Way of the Cross.' },
-      { id: 'rosary', icon: '📿', svgIcon: 'icon-rosary', label: 'Rosary', title: 'The Rosary', desc: 'Pray the five-decade crown or single-decade Irish Penal Rosary.' }
+      { id: 'rosary', icon: '📿', svgIcon: 'icon-rosary', label: 'Rosary', title: 'The Rosary', desc: 'Pray the five-decade crown or single-decade An Paidrín Beag.' }
     ]
   },
   {

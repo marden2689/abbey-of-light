@@ -1888,7 +1888,7 @@
 
 @media (min-width: 720px) {
   .rosary-stage {
-    grid-template-columns: minmax(280px, 0.48fr) minmax(0, 0.52fr);
+    grid-template-columns: minmax(310px, 0.5fr) minmax(0, 0.5fr);
   }
 }
 
@@ -2062,16 +2062,25 @@
   color: #f4ece0;
 }
 
-/* Pendant aspect ratio & center text anchored in upper oval loop */
+/* Pendant teardrop & An Paidrín Beag aspect ratios and centered readouts */
 .rosary-crown-wrap {
-  width: min(330px, 84vw);
-  aspect-ratio: 360 / 400;
+  width: min(370px, 90vw);
+  aspect-ratio: 420 / 600;
   border-radius: 26px;
-  background: radial-gradient(circle at 50% 35%, rgba(224, 168, 38, 0.08) 0%, rgba(20, 15, 30, 0.3) 62%, transparent 74%);
+  touch-action: manipulation;
+  background: radial-gradient(circle at 50% 34%, rgba(224, 168, 38, 0.08) 0%, rgba(20, 15, 30, 0.28) 62%, transparent 74%);
+}
+
+.rosary-crown-wrap.is-penal {
+  aspect-ratio: 420 / 462;
 }
 
 .rosary-crown-center {
-  inset: 13% 19% 42% 19%;
+  inset: 14% 20% 47% 20%;
+}
+
+.rosary-crown-wrap.is-penal .rosary-crown-center {
+  inset: 28% 24% 34% 16%;
 }
 
 .rosary-prayer-text {

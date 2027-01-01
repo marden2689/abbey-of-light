@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-visual="illuminated">
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="./css/loom.css">
 <link rel="stylesheet" href="./css/grounds.css">
 <link rel="stylesheet" href="./css/garden.css">
-<script>(function(){var m='classic';try{var v=localStorage.getItem('abbey_visual_mode_v1');if(v==='illuminated')m='illuminated';}catch(e){}document.documentElement.setAttribute('data-visual',m);})();</script>
+<script>(function(){var m='illuminated';try{var v=localStorage.getItem('abbey_visual_mode_v1');if(v==='classic')m='classic';}catch(e){}document.documentElement.setAttribute('data-visual',m);})();</script>
 </head>
 <body>
  <!-- OPENING SEQUENCE: DOUBLE-DOOR LANDING OVERLAY -->
@@ -368,10 +368,10 @@
  <div class="brand-menu-divider"></div>
  <div class="brand-menu-label">Visual Mode</div>
  <div class="visual-mode-row" role="group" aria-label="Visual Mode">
- <button type="button" class="visual-mode-btn active" data-visual-mode-btn="classic" aria-pressed="true">Classic</button>
- <button type="button" class="visual-mode-btn" data-visual-mode-btn="illuminated" aria-pressed="false">✦ Illuminated</button>
+ <button type="button" class="visual-mode-btn" data-visual-mode-btn="classic" aria-pressed="false">Classic</button>
+ <button type="button" class="visual-mode-btn active" data-visual-mode-btn="illuminated" aria-pressed="true">✦ Illuminated</button>
  </div>
- <div class="visual-mode-caption" data-visual-mode-caption>Classic: clean minimal sanctuary</div>
+ <div class="visual-mode-caption" data-visual-mode-caption>Illuminated: Celtic monastic stone, vellum &amp; candlelight</div>
  <div class="brand-menu-divider"></div>
  <button type="button" class="brand-menu-item" role="menuitem" data-brand-action="toggle-doors"><span id="brandMenuDoorsLabel">🚪 Entry Doors: On</span></button>
  <button type="button" class="brand-menu-item" role="menuitem" data-brand-action="export-backup"><span>💾 Export Sanctuary Backup</span></button>
@@ -2187,11 +2187,11 @@
  <div class="dir-visual-footer">
  <div class="dir-visual-copy">
  <span class="dir-visual-label">Visual Mode</span>
- <span class="visual-mode-caption" data-visual-mode-caption>Classic: clean minimal sanctuary</span>
+ <span class="visual-mode-caption" data-visual-mode-caption>Illuminated: Celtic monastic stone, vellum &amp; candlelight</span>
  </div>
  <div class="visual-mode-row" role="group" aria-label="Visual Mode">
- <button type="button" class="visual-mode-btn active" data-visual-mode-btn="classic" aria-pressed="true">Classic</button>
- <button type="button" class="visual-mode-btn" data-visual-mode-btn="illuminated" aria-pressed="false">✦ Illuminated</button>
+ <button type="button" class="visual-mode-btn" data-visual-mode-btn="classic" aria-pressed="false">Classic</button>
+ <button type="button" class="visual-mode-btn active" data-visual-mode-btn="illuminated" aria-pressed="true">✦ Illuminated</button>
  </div>
  </div>
  </div>

@@ -9,7 +9,7 @@ const CAPTIONS = {
 const listeners = [];
 
 function normalizeMode(val) {
-  return val === 'illuminated' ? 'illuminated' : 'classic';
+  return val === 'classic' ? 'classic' : 'illuminated';
 }
 
 export function getVisualMode() {
@@ -21,7 +21,7 @@ export function getVisualMode() {
     const attr = document.documentElement.getAttribute('data-visual');
     if (attr === 'illuminated' || attr === 'classic') return attr;
   }
-  return 'classic';
+  return 'illuminated';
 }
 
 export function isIlluminated() {
@@ -36,7 +36,7 @@ function syncToggleUI(mode) {
     btn.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
   document.querySelectorAll('[data-visual-mode-caption]').forEach(el => {
-    el.textContent = CAPTIONS[mode] || CAPTIONS.classic;
+    el.textContent = CAPTIONS[mode] || CAPTIONS.illuminated;
   });
 }
 

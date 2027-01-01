@@ -243,7 +243,7 @@ const SPRITE_FILL = {
   crossBailTop: 0.141
 };
 
-function buildRosaryBeadSvg(cx, cy, r, role, active, done, illum, classicFill, stroke, sw) {
+function buildRosaryBeadSvg(cx, cy, r, role, active, done, illum, classicFill, stroke, sw, capAngleDeg = 0) {
   const aura = active
     ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 2.15).toFixed(1)}" fill="url(#rosaryActiveAura)" pointer-events="none" />`
     : '';
@@ -261,7 +261,10 @@ function buildRosaryBeadSvg(cx, cy, r, role, active, done, illum, classicFill, s
     ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 1.1).toFixed(1)}" fill="none" stroke="rgba(244,205,112,0.58)" stroke-width="1.3" pointer-events="none" />`
     : '';
   const opacity = (!active && !done) ? '0.96' : '1';
-  return `<g opacity="${opacity}">${aura}${doneRing}<image href="${sprite}" x="${(cx - size / 2).toFixed(1)}" y="${(cy - size / 2).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${filterAttr} /></g>`;
+  const rotateAttr = Math.abs(capAngleDeg) > 0.05
+    ? ` transform="rotate(${capAngleDeg.toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})"`
+    : '';
+  return `<g opacity="${opacity}">${aura}${doneRing}<image href="${sprite}" x="${(cx - size / 2).toFixed(1)}" y="${(cy - size / 2).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" preserveAspectRatio="xMidYMid meet"${rotateAttr}${filterAttr} /></g>`;
 }
 
 // targetHeight = visible height from top bail to cross foot (same scale in Classic & Illuminated)
@@ -407,6 +410,19 @@ const FULL_R_HM = 7.0;
 const FULL_R_DIV = 10.4;
 const FULL_R_MED = 13.5;
 
+function computeCapAngleDeg(curve, cursor, wrap = false) {
+  const eps = 2.0;
+  const prevPt = pointAtCurveArc(curve, cursor - eps, wrap);
+  const nextPt = pointAtCurveArc(curve, cursor + eps, wrap);
+  const dx = nextPt.x - prevPt.x;
+  const dy = nextPt.y - prevPt.y;
+  let angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
+  // Normalize to [-90, 90] since top/bottom filigree caps are symmetrical, keeping top-down lighting consistent
+  while (angleDeg > 90) angleDeg -= 180;
+  while (angleDeg < -90) angleDeg += 180;
+  return angleDeg;
+}
+
 const FULL_TEARDROP_COORDS = (() => {
   const L = FULL_TEARDROP_CURVE.totalLen;
   const pads = [FULL_R_MED];
@@ -424,7 +440,9 @@ const FULL_TEARDROP_COORDS = (() => {
       cursor += pads[s - 1] + baseGap + (isFlank ? extraDivGap : 0) + pads[s];
     }
     const p = pointAtCurveArc(FULL_TEARDROP_CURVE, cursor, true);
-    coords.push({ slot: s, x: p.x, y: p.y, isDivider: s > 0 && (s % 11 === 0) });
+    const isDivider = s > 0 && (s % 11 === 0);
+    const capAngleDeg = isDivider ? computeCapAngleDeg(FULL_TEARDROP_CURVE, cursor, true) : 0;
+    coords.push({ slot: s, x: p.x, y: p.y, isDivider, capAngleDeg });
   }
   return coords;
 })();
@@ -475,7 +493,8 @@ const PENAL_BEAD_COORDS = (() => {
       cursor += radii[i - 1] + (i === 1 ? gap + 2 : gap) + radii[i];
     }
     const p = pointAtCurveArc(PENAL_STRAND_CURVE, cursor, false);
-    out.push({ idx: i, x: p.x, y: p.y, r: radii[i] });
+    const capAngleDeg = (i === 0) ? computeCapAngleDeg(PENAL_STRAND_CURVE, cursor, false) : 0;
+    out.push({ idx: i, x: p.x, y: p.y, r: radii[i], capAngleDeg });
   }
   return out;
 })();
@@ -513,7 +532,7 @@ function renderBeadSvg(svg, mode, stepObj) {
         ? (done ? 'url(#beadDone)' : (isOpener ? 'url(#beadBrass)' : 'url(#beadOlive)'))
         : (active ? '#fae08a' : (done ? '#d9a441' : (isOpener ? '#856233' : '#3a3048')));
       const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.48)' : 'rgba(224,168,38,0.48)'));
-      const markup = buildRosaryBeadSvg(pt.x, pt.y, r, role, active, done, illum, fill, stroke, active ? 2.2 : 1.35);
+      const markup = buildRosaryBeadSvg(pt.x, pt.y, r, role, active, done, illum, fill, stroke, active ? 2.2 : 1.35, pt.capAngleDeg);
       if (active) activeBeadSvg = markup;
       else passiveBeads += markup;
     });
@@ -551,7 +570,7 @@ function renderBeadSvg(svg, mode, stepObj) {
       ? (done ? 'url(#beadDone)' : (isLarge ? 'url(#beadBrass)' : 'url(#beadOlive)'))
       : (active ? '#fae08a' : (done ? '#d9a441' : (isLarge ? '#634a31' : '#372e45')));
     const stroke = active ? '#fff4cc' : (done ? '#f7d682' : (illum ? 'rgba(201,157,66,0.44)' : 'rgba(224,168,38,0.4)'));
-    const markup = buildRosaryBeadSvg(pt.x, pt.y, r, isLarge ? 'pater' : 'ave', active, done, illum, fill, stroke, active ? 2.0 : 1.05);
+    const markup = buildRosaryBeadSvg(pt.x, pt.y, r, isLarge ? 'pater' : 'ave', active, done, illum, fill, stroke, active ? 2.0 : 1.05, pt.capAngleDeg);
     if (active) activeBeadSvg = markup;
     else passiveBeads += markup;
   }

@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v64';
-const MEDIA_CACHE = 'abbey-of-light-media-v7';
+const CODE_CACHE = 'abbey-of-light-code-v65';
+const MEDIA_CACHE = 'abbey-of-light-media-v8';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -34,6 +34,7 @@ const CODE_ASSETS = [
   './css/sanctuary.css',
   './css/illuminated.css',
   './css/loom.css',
+  './css/grounds.css',
   './js/main.js',
   './js/core/nav.js',
   './js/core/state.js',
@@ -48,6 +49,7 @@ const CODE_ASSETS = [
   './js/data/windows-data.js',
   './js/data/plates-data.js',
   './js/data/loom-data.js',
+  './js/data/grounds-data.js',
   './js/data/airs-data.js',
   './js/data/library-data.js',
   './js/data/rosary-data.js',
@@ -62,6 +64,8 @@ const CODE_ASSETS = [
   './js/tabs/hearth.js',
   './js/tabs/games-table.js',
   './js/tabs/computus.js',
+  './js/tabs/courtyard.js',
+  './js/tabs/apiary.js',
   './js/tabs/cell.js',
   './js/tabs/library.js',
   './js/tabs/library-collections.js',

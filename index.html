@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="./css/layout.css">
 <link rel="stylesheet" href="./css/illuminated.css">
 <link rel="stylesheet" href="./css/loom.css">
+<link rel="stylesheet" href="./css/grounds.css">
 <script>(function(){var m='classic';try{var v=localStorage.getItem('abbey_visual_mode_v1');if(v==='illuminated')m='illuminated';}catch(e){}document.documentElement.setAttribute('data-visual',m);})();</script>
 </head>
 <body>
@@ -1629,6 +1630,171 @@
  <button id="compSendCellBtn" type="button" class="pill-btn" style="background:#3a2415; color:#f7d682; border-color:#7d5b34;">📜 Send Blessing to Cell</button>
  </div>
  </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ============================================================ -->
+ <!-- TAB: THE COURTYARD (WAVE 10 — GROUNDS WING) -->
+ <!-- ============================================================ -->
+ <section id="tab-courtyard" class="tab-panel">
+ <div class="sanctuary-card">
+ <div class="card-head flex-between">
+ <div>
+ <h2>The Courtyard <button type="button" class="tab-info-btn" data-info-tab="courtyard" aria-label="About The Courtyard" title="Origin &amp; features">i</button></h2>
+ <p>Open-air monastic garth with a Celtic sundial, wishing well, stone dovecote, and garden gate.</p>
+ </div>
+ <span id="courtyardHourBadge" class="badge">Hour</span>
+ </div>
+
+ <div id="courtyardSceneStage" class="grounds-scene-stage" aria-label="The Abbey Courtyard">
+ <div id="courtyardClassicHost" class="grounds-classic-svg"></div>
+ <div id="courtyardIllumSky" class="grounds-illum-sky"></div>
+ <img class="grounds-illum-base" src="./assets/illuminated/courtyard/courtyard_base.webp" alt="" decoding="async" loading="lazy" aria-hidden="true" />
+ <canvas id="courtyardSceneCanvas" class="grounds-fx-canvas" aria-hidden="true"></canvas>
+ <div class="grounds-hotspots">
+ <button type="button" class="courtyard-hotspot" data-courtyard-action="well" style="left:6%; top:46%; width:19%; height:44%;" aria-label="Wishing Well — draw a reflection" title="Wishing Well"></button>
+ <button type="button" class="courtyard-hotspot" data-courtyard-action="dovecote" style="left:34%; top:40%; width:15%; height:28%;" aria-label="Stone Dovecote — release white doves" title="Stone Dovecote"></button>
+ <button type="button" class="courtyard-hotspot" data-courtyard-action="sundial" style="left:54%; top:58%; width:16%; height:26%;" aria-label="Celtic Stone Sundial — read solar time" title="Celtic Stone Sundial"></button>
+ <button type="button" class="courtyard-hotspot" data-courtyard-action="arch" style="left:69%; top:31%; width:19%; height:47%;" aria-label="Garden Archway — gateway to The Marian Garden" title="Garden Archway"></button>
+ </div>
+ </div>
+
+ <div class="grounds-action-pills" role="group" aria-label="Courtyard landmarks">
+ <button type="button" class="calm-btn" data-courtyard-action="sundial">☀ Sundial</button>
+ <button type="button" class="calm-btn" data-courtyard-action="well">💧 Wishing Well</button>
+ <button type="button" class="calm-btn" data-courtyard-action="dovecote">🕊 Release Doves</button>
+ <button type="button" class="calm-btn" data-courtyard-action="arch">🌿 Garden Gate</button>
+ </div>
+
+ <div class="courtyard-panels-grid">
+ <div class="grounds-card">
+ <div class="grounds-card-eyebrow">Carved Celtic Stone Sundial</div>
+ <div class="courtyard-sundial-row">
+ <div id="courtyardSundialTime" class="sundial-time-readout">--:--</div>
+ <span id="courtyardSundialHour" class="badge">Canonical Hour</span>
+ </div>
+ <div id="courtyardSundialNote" class="grounds-card-meta"></div>
+ </div>
+
+ <div class="grounds-card">
+ <div class="grounds-card-eyebrow">Wishing Well · Sayings of the Elders</div>
+ <p id="courtyardWellText" class="grounds-card-quote"></p>
+ <div class="flex-between">
+ <span id="courtyardWellSource" class="grounds-card-meta"></span>
+ <button type="button" class="pill-btn" data-courtyard-action="well">Draw Another</button>
+ </div>
+ </div>
+
+ <div class="grounds-card">
+ <div class="grounds-card-eyebrow">Corner Stone Dovecote · Daily Verse</div>
+ <p id="courtyardDoveText" class="grounds-card-quote"></p>
+ <div class="flex-between">
+ <span id="courtyardDoveRef" class="grounds-card-meta"></span>
+ <button type="button" class="pill-btn" data-courtyard-action="dovecote">Release Doves</button>
+ </div>
+ </div>
+
+ <div class="grounds-card">
+ <div class="grounds-card-eyebrow">Carved Stone Garden Archway</div>
+ <h3 class="grounds-card-title">Threshold of the Marian Garden</h3>
+ <p class="grounds-card-meta">Through the open oak gate lies the abbey’s herb and Marian flower sanctuary.</p>
+ <div id="courtyardArchNotice" class="courtyard-arch-preview hidden"></div>
+ <button type="button" class="calm-btn" data-courtyard-action="arch" style="align-self:flex-start;">Approach Garden Gate →</button>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ============================================================ -->
+ <!-- TAB: THE APIARY (WAVE 10 — GROUNDS WING) -->
+ <!-- ============================================================ -->
+ <section id="tab-apiary" class="tab-panel">
+ <div class="sanctuary-card">
+ <div class="card-head flex-between">
+ <div>
+ <h2>The Apiary <button type="button" class="tab-info-btn" data-info-tab="apiary" aria-label="About The Apiary" title="Origin &amp; features">i</button></h2>
+ <p>Four arched stone bee boles, woven straw skeps, coastal wildflowers, and quiet craft games.</p>
+ </div>
+ <span id="apiaryStatsBadge" class="badge">0 tapers · 0 combs</span>
+ </div>
+
+ <div class="grounds-scene-stage" aria-label="The Abbey Apiary">
+ <div id="apiaryClassicHost" class="grounds-classic-svg"></div>
+ <div id="apiaryIllumSky" class="grounds-illum-sky"></div>
+ <img class="grounds-illum-base" src="./assets/illuminated/apiary/apiary_base.webp" alt="" decoding="async" loading="lazy" aria-hidden="true" />
+ <canvas id="apiarySceneCanvas" class="grounds-fx-canvas" aria-hidden="true"></canvas>
+ <div class="grounds-hotspots">
+ <button type="button" class="apiary-hotspot" data-apiary-hotspot="dip" style="left:19%; top:55%; width:14%; height:22%;" aria-label="First bee bole — Beeswax Taper Dipping" title="Taper Dipping"></button>
+ <button type="button" class="apiary-hotspot" data-apiary-hotspot="comb" style="left:35%; top:55%; width:14%; height:22%;" aria-label="Second bee bole — Honeycomb Capping" title="Honeycomb Capping"></button>
+ <button type="button" class="apiary-hotspot" data-apiary-hotspot="waggle" style="left:51%; top:55%; width:14%; height:22%;" aria-label="Third bee bole — The Waggle Dance" title="Waggle Dance"></button>
+ <button type="button" class="apiary-hotspot" data-apiary-hotspot="smoke" style="left:66%; top:55%; width:14%; height:22%;" aria-label="Fourth bee bole — Tending the Skeps" title="Tending the Skeps"></button>
+ <button type="button" class="apiary-hotspot" data-apiary-hotspot="smoker" style="left:82%; top:64%; width:15%; height:23%;" aria-label="Clay smoker bench — puff calm smoke" title="Clay Smoker"></button>
+ </div>
+ </div>
+
+ <div class="apiary-ambient-strip">
+ <span id="apiaryChapelSyncText">Chapel sanctuary beeswax tapers synced read-only.</span>
+ <button id="apiaryFullscreenBtn" type="button" class="pill-btn" aria-pressed="false" title="Toggle Full Screen workspace">⛶ Full Screen</button>
+ </div>
+
+ <div id="apiaryWorkspace" class="abbey-workspace apiary-workspace">
+ <div class="abbey-fs-header" aria-label="Apiary full-screen header">
+ <div class="abbey-fs-title-wrap">
+ <span class="font-title abbey-fs-title">THE APIARY</span>
+ </div>
+ <div class="abbey-fs-actions">
+ <button id="apiaryFsExitBtn" type="button" class="calm-btn abbey-fs-exit" aria-label="Exit Full Screen">✕ Exit Full Screen</button>
+ </div>
+ </div>
+
+ <div class="apiary-game-tabs" role="tablist" aria-label="Apiary craft games">
+ <button type="button" class="pace-btn active" data-apiary-game="dip">🕯 Taper Dipping</button>
+ <button type="button" class="pace-btn" data-apiary-game="comb">⬡ Honeycomb</button>
+ <button type="button" class="pace-btn" data-apiary-game="waggle">✿ Waggle Dance</button>
+ <button type="button" class="pace-btn" data-apiary-game="smoke">☁ Tend Skeps</button>
+ </div>
+
+ <div id="apiaryGame-dip" class="apiary-game-panel active">
+ <canvas id="apiaryDipCanvas" class="apiary-game-canvas" aria-label="Beeswax Taper Dipping Canvas"></canvas>
+ <div id="apiaryDipStatus" class="apiary-game-status">Hold the canvas to dip the linen wick; lift and pause to cool between coats.</div>
+ <div class="apiary-game-controls">
+ <button id="apiaryDipResetBtn" type="button" class="pill-btn">Fresh Wick</button>
+ </div>
+ </div>
+
+ <div id="apiaryGame-comb" class="apiary-game-panel">
+ <canvas id="apiaryCombCanvas" class="apiary-game-canvas" aria-label="19-cell Honeycomb Capping Canvas"></canvas>
+ <div id="apiaryCombStatus" class="apiary-game-status">Tap hexagonal cells to seal them in warm golden wax.</div>
+ <div class="apiary-game-controls">
+ <button id="apiaryCombModeBtn" type="button" class="calm-btn">Pattern: Abbey Rosette</button>
+ <button id="apiaryCombNextBtn" type="button" class="pill-btn">Next Pattern</button>
+ <button id="apiaryCombClearBtn" type="button" class="pill-btn">Clear</button>
+ </div>
+ </div>
+
+ <div id="apiaryGame-waggle" class="apiary-game-panel">
+ <canvas id="apiaryWaggleCanvas" class="apiary-game-canvas" aria-label="The Waggle Dance Memory Canvas"></canvas>
+ <div id="apiaryWaggleStatus" class="apiary-game-status">Watch the scout bee’s figure-eight dance pointing across coastal blooms, then follow the path.</div>
+ <div id="apiaryWaggleBloomBtns" class="apiary-bloom-btns"></div>
+ <div class="apiary-game-controls">
+ <button id="apiaryWaggleStartBtn" type="button" class="calm-btn active">Start Dance</button>
+ </div>
+ </div>
+
+ <div id="apiaryGame-smoke" class="apiary-game-panel">
+ <canvas id="apiarySmokeCanvas" class="apiary-game-canvas" aria-label="Tending the Skeps Breathing Canvas"></canvas>
+ <div id="apiarySmokeStatus" class="apiary-game-status">Follow 4 calm clay-smoker breaths to settle the bees peacefully before harvest.</div>
+ <div class="apiary-game-controls">
+ <button id="apiarySmokeStartBtn" type="button" class="calm-btn active">Begin Tending</button>
+ </div>
+ </div>
+ </div>
+
+ <div class="grounds-card" style="margin-bottom:4px;">
+ <div class="grounds-card-eyebrow">Offline Monastic Bee Lore</div>
+ <h3 class="grounds-card-title">Saints, Law &amp; the Paschal Flame</h3>
+ <div id="apiaryLoreGrid" class="apiary-lore-grid"></div>
  </div>
  </div>
  </section>

@@ -223,8 +223,9 @@ function buildClassicGardenSvg(data, st, phase) {
       const bx = x - pw / 2;
       const by = baseY - boxH;
       const strapW = Math.max(8, pw * 0.14);
+      const pScale = pw / 80;
       return `
-        <g>
+        <g data-slot-id="${slot.id}">
           <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${pw.toFixed(1)}" height="${boxH.toFixed(1)}" rx="2" fill="#2c1d13" stroke="#18100a" stroke-width="1.6" />
           <rect x="${(bx + 3).toFixed(1)}" y="${(by + 3).toFixed(1)}" width="${(pw - 6).toFixed(1)}" height="${(boxH * 0.36).toFixed(1)}" fill="#261910" />
           <rect x="${bx.toFixed(1)}" y="${(by + boxH * 0.34).toFixed(1)}" width="${pw.toFixed(1)}" height="${(boxH * 0.66).toFixed(1)}" rx="1" fill="#6b5642" stroke="#2c2015" stroke-width="1.4" />
@@ -233,7 +234,7 @@ function buildClassicGardenSvg(data, st, phase) {
           <rect x="${(bx + pw - strapW).toFixed(1)}" y="${(by + boxH * 0.42).toFixed(1)}" width="${strapW.toFixed(1)}" height="5" fill="#2f2926" />
           <rect x="${bx.toFixed(1)}" y="${(by + boxH * 0.74).toFixed(1)}" width="${strapW.toFixed(1)}" height="5" fill="#2f2926" />
           <rect x="${(bx + pw - strapW).toFixed(1)}" y="${(by + boxH * 0.74).toFixed(1)}" width="${strapW.toFixed(1)}" height="5" fill="#2f2926" />
-          ${plantGraphic}
+          <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${pScale.toFixed(3)}) translate(${(-x).toFixed(1)}, ${(-y).toFixed(1)})">${plantGraphic}</g>
         </g>
       `;
     }
@@ -534,8 +535,11 @@ export function initGarden() {
         const label = bed
           ? `${slot.label}: ${(data.plants.find(x => x.id === bed.plantId) || {}).name || bed.plantId} (Stage ${bed.stage}/3)`
           : `${slot.label}: Empty planter — tap to plant`;
+        // Single shared wrapper anchors planter box, soil-mounted plant, and selection outline together.
+        // Box height% on the 16:9 stage = widthPct * ((1280/720) / (384/148)) ≈ widthPct * 0.6852.
+        const boxHPct = slot.widthPct * ((1280 / 720) / (384 / 148));
         const slotHeightPct = isStepBox
-          ? (!bed || bed.stage === 0 ? 6.2 : bed.stage === 1 ? 8.8 : bed.stage === 2 ? 10.8 : 14.8)
+          ? Number((boxHPct * (!bed || bed.stage === 0 ? 1.38 : bed.stage === 1 ? 1.98 : bed.stage === 2 ? 2.48 : 3.38)).toFixed(2))
           : 28;
         return `
           <div class="garden-planter-slot${isStepBox ? ' is-step-box' : ''}" style="left:${slot.anchorX}%; bottom:${slot.anchorBottom}%; width:${slot.widthPct}%; z-index:${slot.zIndex}; height:${slotHeightPct}%;">

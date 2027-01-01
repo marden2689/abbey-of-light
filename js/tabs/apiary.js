@@ -4,6 +4,7 @@ import { buildSkyMarkup, getSkyPhase, syncAllCoastalScenes } from '../core/coast
 import { isChimesEnabled, playChime, ensureAudio } from '../core/audio.js';
 import { appState } from '../core/state.js';
 import { showToast } from '../core/unlocks.js';
+import { getBloomingGardenSpeciesIds } from '../core/garden-events.js';
 import {
   getCanonicalHour,
   WAGGLE_BLOOMS,
@@ -183,19 +184,46 @@ export function initApiary() {
   }
   renderClassicSvg();
 
+  let gardenPlantMap = null;
+  fetch('./assets/data/library/marian_garden.json')
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => {
+      if (d && Array.isArray(d.plants)) {
+        gardenPlantMap = {};
+        d.plants.forEach(p => { gardenPlantMap[p.id] = p; });
+        syncAmbientCopy();
+      }
+    })
+    .catch(() => {});
+
   function syncAmbientCopy() {
     const litCount = Array.isArray(appState.candles) ? appState.candles.filter(c => c.lit).length : 0;
     const ch = getCanonicalHour(new Date());
     const phase = getSkyPhase();
+    let foragePhrase = 'heather, white clover & thyme';
+    let bonusHint = '';
+    const bloomIds = getBloomingGardenSpeciesIds();
+    if (bloomIds.length > 0 && gardenPlantMap) {
+      const names = bloomIds
+        .map(id => gardenPlantMap[id] && gardenPlantMap[id].name)
+        .filter(Boolean);
+      if (names.length > 0) {
+        const shown = names.slice(0, 3).join(', ');
+        const firstBonus = gardenPlantMap[bloomIds[0]] && gardenPlantMap[bloomIds[0]].apiaryForageBonus;
+        foragePhrase = `${shown}${names.length > 3 ? ` +${names.length - 3} more` : ''} & coastal wildflowers`;
+        if (firstBonus) bonusHint = ` · ${firstBonus}`;
+      }
+    }
     if (chapelSyncEl) {
       chapelSyncEl.textContent = phase === 'night'
         ? `Chapel sanctuary: ${litCount}/12 beeswax tapers lit · Bees rest quietly inside the four skeps (${ch.name}).`
-        : `Chapel sanctuary: ${litCount}/12 beeswax tapers lit · Bees forage heather, white clover & thyme (${ch.name}).`;
+        : `Chapel sanctuary: ${litCount}/12 beeswax tapers lit · Bees forage ${foragePhrase} (${ch.name})${bonusHint}`;
     }
     if (statsBadgeEl) {
       statsBadgeEl.textContent = `${state.tapersDipped} tapers · ${state.combCompletions} combs`;
     }
   }
+  window.addEventListener('abbey:garden-update', syncAmbientCopy);
 
   // ---------------- AMBIENT SCENE BEES & SMOKE ----------------
   const boles = [

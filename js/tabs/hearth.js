@@ -4,6 +4,7 @@ import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeySha
 import { showToast, unlockRefreshCallbacks, getUnlockMetrics, HEARTH_AIR_CATALOG, isHearthAirUnlocked } from '../core/unlocks.js';
 import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HEARTH_PRESETS } from '../data/airs-data.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
+import { emitGardenEvent } from '../core/garden-events.js';
 import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImages, getLoadedTextureImage, loadIlluminatedProps, getLoadedPropImage } from '../core/textures.js';
 
  /* ============================================================
@@ -1743,6 +1744,7 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  });
  }
  onEnter.hearth = () => {
+ emitGardenEvent('hearth_visit');
  syncAirUnlocks();
  buildStringBed();
  requestAnimationFrame(() => { resizeHearth(); updateHearthUI(); startHearthAnim(); });

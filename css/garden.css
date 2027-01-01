@@ -1,0 +1,392 @@
+/* ============================================================
+ * WAVE 11: THE MARIAN GARDEN (Classic & Illuminated)
+ * ============================================================ */
+
+.garden-scene-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(224, 168, 38, 0.3);
+  background: #14111d;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.44);
+  margin-bottom: 12px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.garden-classic-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.garden-classic-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.garden-illum-sky,
+.garden-illum-base,
+.garden-illum-statue,
+.garden-planter-sprite {
+  display: none;
+}
+
+.garden-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Illuminated 1:1 Layered Grotto Stack */
+[data-visual="illuminated"] .garden-classic-view {
+  display: none;
+}
+
+[data-visual="illuminated"] .garden-illum-sky {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+[data-visual="illuminated"] .garden-illum-sky .illum-sky-layer {
+  z-index: 1;
+}
+
+[data-visual="illuminated"] .garden-illum-base {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+[data-visual="illuminated"] .garden-scene-stage {
+  border-color: rgba(201, 157, 66, 0.44);
+  background: #0d0b0a;
+}
+
+/* Active Grotto Statue positioned directly from marian_garden.json */
+[data-visual="illuminated"] .garden-illum-statue {
+  display: block;
+  position: absolute;
+  transform: translateX(-50%);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  z-index: 3;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+  transition: opacity 0.3s ease;
+}
+
+[data-visual="illuminated"] .garden-illum-statue.layout-standing {
+  max-width: 24%;
+}
+
+[data-visual="illuminated"] .garden-illum-statue.layout-seated {
+  max-width: 28%;
+}
+
+[data-visual="illuminated"] .garden-illum-statue.layout-group_wide {
+  max-width: 34%;
+}
+
+/* Planter Sprites & Interactive Hotspots (shared positions across modes) */
+.garden-slots-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.garden-planter-slot {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+[data-visual="illuminated"] .garden-planter-sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.48));
+}
+
+.garden-planter-hit {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82%;
+  min-width: 28px;
+  height: 100%;
+  min-height: 36px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  pointer-events: auto;
+  padding: 0;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.garden-planter-hit:hover,
+.garden-planter-hit:focus-visible,
+.garden-planter-hit.is-selected {
+  outline: none;
+  border-color: rgba(247, 214, 130, 0.78);
+  background: rgba(247, 214, 130, 0.14);
+  box-shadow: 0 0 14px rgba(240, 184, 72, 0.34);
+}
+
+.garden-seed-dot {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #4f3a29 0%, #241910 85%);
+  border: 1px solid rgba(201, 157, 66, 0.42);
+  pointer-events: none;
+}
+
+.garden-ready-pip {
+  position: absolute;
+  top: 2px;
+  right: 8%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #88d8f7;
+  border: 1px solid #fff;
+  box-shadow: 0 0 8px rgba(136, 216, 247, 0.85);
+  pointer-events: none;
+}
+
+.garden-watering-hit {
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 5;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.garden-watering-hit:hover,
+.garden-watering-hit:focus-visible {
+  outline: none;
+  border-color: rgba(154, 218, 248, 0.8);
+  background: rgba(154, 218, 248, 0.14);
+}
+
+/* Action Bar & Unlock Banner */
+.garden-unlock-banner {
+  border: 1px solid rgba(247, 214, 130, 0.56);
+  background: linear-gradient(90deg, rgba(224, 168, 38, 0.16), rgba(32, 24, 18, 0.86));
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: #fff3d2;
+  font-size: 0.84rem;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.garden-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.garden-action-bar .calm-btn {
+  min-height: 40px;
+}
+
+.garden-status-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-left: auto;
+}
+
+/* Active Planter Inspector Sheet */
+.garden-drawer {
+  border: 1px solid rgba(224, 168, 38, 0.34);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: rgba(18, 14, 26, 0.84);
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+[data-visual="illuminated"] .garden-drawer {
+  border-color: rgba(201, 157, 66, 0.42);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(218, 170, 82, 0.1), transparent 65%),
+    rgba(22, 18, 22, 0.9);
+}
+
+.garden-seed-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Collection Drawers (Grotto Statues & Seed Satchel) */
+.garden-subtabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.garden-subtabs .pace-btn {
+  flex: 1 1 140px;
+  min-height: 38px;
+}
+
+.garden-collection-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 660px) {
+  .garden-collection-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.garden-item-card {
+  border: 1px solid rgba(224, 168, 38, 0.22);
+  border-radius: 13px;
+  padding: 12px 14px;
+  background: rgba(16, 13, 24, 0.58);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.garden-item-card.is-active {
+  border-color: rgba(247, 214, 130, 0.72);
+  background: rgba(44, 34, 22, 0.72);
+}
+
+.garden-item-card.is-locked {
+  opacity: 0.78;
+}
+
+.garden-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.garden-item-thumb {
+  width: 48px;
+  height: 60px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: rgba(10, 8, 12, 0.55);
+  border: 1px solid rgba(201, 157, 66, 0.24);
+  flex: 0 0 auto;
+  display: none;
+}
+
+[data-visual="illuminated"] .garden-item-thumb {
+  display: block;
+}
+
+.garden-item-card.is-locked .garden-item-thumb {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.garden-item-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 0.96rem;
+  color: #fff3d2;
+}
+
+.garden-item-sub {
+  font-size: 0.75rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.garden-item-lore {
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #efe4ce;
+  margin: 2px 0 0;
+}
+
+.garden-item-prayer {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-style: italic;
+  color: #f4d892;
+  padding: 5px 9px;
+  border-left: 2px solid rgba(224, 168, 38, 0.5);
+  background: rgba(224, 168, 38, 0.06);
+  border-radius: 0 8px 8px 0;
+  margin: 2px 0 0;
+}
+
+.garden-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.garden-forage-note {
+  font-size: 0.74rem;
+  color: #d8c89e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-planter-hit,
+  .garden-watering-hit,
+  .garden-illum-statue,
+  .garden-item-card {
+    transition: none;
+  }
+}

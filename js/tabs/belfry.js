@@ -2,6 +2,7 @@ import { onEnter } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
 import { playChime, BELL_PROFILES, BELL_ORDER, getActiveBellProfile, synthesizeBell, playBronzeBell, setWakeLock, AbbeyShared } from '../core/audio.js';
 import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlocks.js';
+import { emitGardenEvent } from '../core/garden-events.js';
 
  /* ============================================================
  * 9. TAB 7 — THE BELFRY (CANONICAL HOURS, BELL & VIGIL TIMER)
@@ -55,6 +56,7 @@ import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlo
  let bellSwingTimer = null;
  function triggerBell(strength = 1.0) {
  playBronzeBell(strength);
+ emitGardenEvent('belfry_ring');
  const pivot = document.getElementById('bellPivotGroup');
  const waves = ['bellWave1', 'bellWave2', 'bellWave3'].map(id => document.getElementById(id));
  if (bellSwingTimer) { clearTimeout(bellSwingTimer); bellSwingTimer = null; }

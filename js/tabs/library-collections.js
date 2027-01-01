@@ -3,6 +3,7 @@ import { playChime } from '../core/audio.js';
 import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { renderDropCapParagraph } from '../core/dropcap.js';
 import { dayOfYear } from '../core/computus-math.js';
+import { emitGardenEvent } from '../core/garden-events.js';
 
 const CELL_KEY = 'abbey_cell_entries_v1';
 const dataCache = new Map();
@@ -54,6 +55,7 @@ function sendEntryToCell(title, body, tags = ['library']) {
 }
 
 export async function loadCollection(name) {
+  emitGardenEvent('library_read', { collection: name });
   if (dataCache.has(name)) return dataCache.get(name);
   const res = await fetch(`./assets/data/library/${name}.json`);
   if (!res.ok) throw new Error(`Could not load ${name}`);

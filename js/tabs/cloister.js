@@ -3,6 +3,7 @@ import { appState, saveState } from '../core/state.js';
 import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeyShared } from '../core/audio.js';
 import { showToast, CLOISTER_SIGHTINGS_KEY, getCloisterSightings, checkAllUnlocks } from '../core/unlocks.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
+import { emitGardenEvent } from '../core/garden-events.js';
 
 /* ============================================================
  * 8. TAB 6 — THE CLOISTER (LIVING COURTYARD SOUNDSCAPE)
@@ -755,6 +756,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  document.getElementById('volMaster').value = String(appState.cloisterLevels.master);
  document.getElementById('valMaster').textContent = `${appState.cloisterLevels.master}%`;
  document.getElementById('cloisterActiveBadge').textContent = count === 0 ? 'Silence' : `${count} Layer${count > 1 ? 's' : ''} Active`;
+ if (count > 0 && !window._cloisterGardenNotified) { window._cloisterGardenNotified = true; emitGardenEvent('cloister_ambient_play'); }
  document.getElementById('cloisterStatusPill').classList.toggle('hidden', count === 0);
  if (isIlluminated()) renderIlluminatedCloisterScene();
  }

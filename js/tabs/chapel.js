@@ -4,6 +4,7 @@ import { audioCtx, chimesEnabled, ensureAudio, playChime, getActiveBellProfile, 
 import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvgStoneEmbrasure, LEAD_DARK, LEAD_HI } from '../core/stained-glass.js';
+import { emitGardenEvent } from '../core/garden-events.js';
 
  /* ============================================================
  * 4. TAB 2 — THE CHAPEL (12 BEESWAX CANDLES & ROSE WINDOW)
@@ -1032,6 +1033,7 @@ import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvg
  c.litAt = Date.now();
  const cs = ensureChapelSettings();
  cs.totalKindled = (Number(cs.totalKindled) || 0) + 1;
+ emitGardenEvent('chapel_candle_lit');
  draftPulseActive = true;
  playCandleLightSound();
  } else {

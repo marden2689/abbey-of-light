@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v65';
-const MEDIA_CACHE = 'abbey-of-light-media-v8';
+const CODE_CACHE = 'abbey-of-light-code-v66';
+const MEDIA_CACHE = 'abbey-of-light-media-v9';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -29,12 +29,14 @@ const CODE_ASSETS = [
   './assets/data/library/sayings_of_the_elders.json',
   './assets/data/library/lectionary_index.json',
   './assets/data/library/lectio_divina_daily.json',
+  './assets/data/library/marian_garden.json',
   './css/tokens.css',
   './css/layout.css',
   './css/sanctuary.css',
   './css/illuminated.css',
   './css/loom.css',
   './css/grounds.css',
+  './css/garden.css',
   './js/main.js',
   './js/core/nav.js',
   './js/core/state.js',
@@ -46,6 +48,7 @@ const CODE_ASSETS = [
   './js/core/stained-glass.js',
   './js/core/dropcap.js',
   './js/core/coastal-scenes.js',
+  './js/core/garden-events.js',
   './js/data/windows-data.js',
   './js/data/plates-data.js',
   './js/data/loom-data.js',
@@ -66,6 +69,7 @@ const CODE_ASSETS = [
   './js/tabs/computus.js',
   './js/tabs/courtyard.js',
   './js/tabs/apiary.js',
+  './js/tabs/garden.js',
   './js/tabs/cell.js',
   './js/tabs/library.js',
   './js/tabs/library-collections.js',

@@ -1,0 +1,663 @@
+{
+  "version": "1.0.0",
+  "tabTitle": "Garden",
+  "storageKey": "abbey_garden_state",
+  "assetBasePath": "assets/illuminated/garden/",
+  "baseScene": "assets/illuminated/garden/garden_base.webp",
+  "pacing": {
+    "witherEnabled": false,
+    "wateringsPerStage": 1,
+    "stagesToBloom": 3,
+    "cooldownHours": 4,
+    "graceRefreshTriggers": [
+      "rosary_decade_complete",
+      "labyrinth_walk_complete",
+      "chapel_candle_lit",
+      "canonical_hour_change"
+    ],
+    "notes": "Plants never wither or die. Each stage advances after 1 watering plus a 4-hour rest interval (or immediately refreshed when the player completes a Rosary decade, Labyrinth walk, Chapel prayer, or enters a new Canonical Hour)."
+  },
+  "slots": {
+    "statue": {
+      "id": "grotto_center",
+      "label": "Grotto Alcove",
+      "anchorX": 50.0,
+      "anchorBottom": 16.5,
+      "maxHeightPct": 50.0,
+      "zIndex": 3
+    },
+    "planters": [
+      {
+        "id": "left_1",
+        "label": "West Bed I",
+        "zone": "side_left",
+        "anchorX": 4.5,
+        "anchorBottom": 17.5,
+        "widthPct": 11.5,
+        "zIndex": 3
+      },
+      {
+        "id": "left_2",
+        "label": "West Bed II",
+        "zone": "side_left",
+        "anchorX": 11.8,
+        "anchorBottom": 17.5,
+        "widthPct": 11.5,
+        "zIndex": 3
+      },
+      {
+        "id": "left_3",
+        "label": "West Bed III",
+        "zone": "side_left",
+        "anchorX": 19.2,
+        "anchorBottom": 17.5,
+        "widthPct": 11.5,
+        "zIndex": 3
+      },
+      {
+        "id": "foot_left",
+        "label": "Grotto Foot (West)",
+        "zone": "grotto_foot",
+        "anchorX": 40.5,
+        "anchorBottom": 14.5,
+        "widthPct": 10.5,
+        "zIndex": 4
+      },
+      {
+        "id": "foot_center",
+        "label": "Grotto Threshold",
+        "zone": "grotto_foot",
+        "anchorX": 50.0,
+        "anchorBottom": 12.0,
+        "widthPct": 11.5,
+        "zIndex": 5
+      },
+      {
+        "id": "foot_right",
+        "label": "Grotto Foot (East)",
+        "zone": "grotto_foot",
+        "anchorX": 59.5,
+        "anchorBottom": 14.5,
+        "widthPct": 10.5,
+        "zIndex": 4
+      },
+      {
+        "id": "right_1",
+        "label": "East Bed I",
+        "zone": "side_right",
+        "anchorX": 80.8,
+        "anchorBottom": 17.5,
+        "widthPct": 11.5,
+        "zIndex": 3
+      },
+      {
+        "id": "right_2",
+        "label": "East Bed II",
+        "zone": "side_right",
+        "anchorX": 88.2,
+        "anchorBottom": 17.5,
+        "widthPct": 11.5,
+        "zIndex": 3
+      },
+      {
+        "id": "right_3",
+        "label": "East Bed III",
+        "zone": "side_right",
+        "anchorX": 95.5,
+        "anchorBottom": 17.5,
+        "widthPct": 11.5,
+        "zIndex": 3
+      }
+    ],
+    "wateringCanHotspot": {
+      "id": "watering_can",
+      "label": "Watering Can",
+      "anchorX": 20.4,
+      "anchorBottom": 5.5,
+      "widthPct": 6.5,
+      "heightPct": 12.0
+    }
+  },
+  "growthStages": [
+    {
+      "stage": 0,
+      "key": "seeded",
+      "label": "Seeded Soil",
+      "asset": null,
+      "description": "Seeds rest quietly beneath the dark coastal loam, awaiting gentle rain and tending."
+    },
+    {
+      "stage": 1,
+      "key": "sprout",
+      "label": "Tender Sprouts",
+      "asset": "assets/illuminated/garden/plant_stage_sprout.webp",
+      "description": "First green shoots break through the damp earth toward the morning light."
+    },
+    {
+      "stage": 2,
+      "key": "budding",
+      "label": "Budding Foliage",
+      "asset": "assets/illuminated/garden/plant_stage_budding.webp",
+      "description": "Strong leaves gather dew and hold tight buds ready to open."
+    },
+    {
+      "stage": 3,
+      "key": "bloom",
+      "label": "Full Bloom",
+      "asset": null,
+      "description": "In full blossom—offering color, fragrance, and forage for the Abbey's bees."
+    }
+  ],
+  "statues": [
+    {
+      "id": "our_lady_of_grace",
+      "name": "Our Lady of Grace",
+      "subtitle": "Gratia Plena — Full of Grace",
+      "asset": "assets/illuminated/garden/statue_our_lady_of_grace.webp",
+      "layoutClass": "standing",
+      "feastDay": "November 27",
+      "defaultUnlocked": true,
+      "unlockCondition": {
+        "type": "default"
+      },
+      "unlockHint": "Placed in the grotto from the beginning.",
+      "lore": "Carved in weathered coastal stone with Celtic interlace along her mantle, Our Lady stands with open hands angled downward—a quiet sign that grace is poured out freely upon all who pause in stillness.",
+      "prayer": "Hail Mary, full of grace, the Lord is with thee; bless this quiet ground and all who seek peace within its walls.",
+      "scriptureRef": "Luke 1:28"
+    },
+    {
+      "id": "stella_maris",
+      "name": "Star of the Sea",
+      "subtitle": "Stella Maris — Réalt na Mara",
+      "asset": "assets/illuminated/garden/statue_stella_maris.webp",
+      "layoutClass": "standing",
+      "feastDay": "September 27",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "any",
+        "rules": [
+          {
+            "event": "sky_dusk_or_night_visit"
+          },
+          {
+            "event": "labyrinth_walk_complete",
+            "count": 1
+          }
+        ]
+      },
+      "unlockHint": "Keep watch at Dusk or Compline by the sea, or complete one Labyrinth walk.",
+      "lore": "Beloved by Insular island monks who crossed the Irish Sea and North Atlantic in skin-covered curraghs, Mary as Star of the Sea is the steady North Star guiding storm-tossed travelers safely to harbor.",
+      "prayer": "Bright Star of the Sea, shine upon our dark waters and guide our little vessel home to the harbor of peace.",
+      "scriptureRef": "Psalm 107:29–30"
+    },
+    {
+      "id": "our_lady_of_knock",
+      "name": "Our Lady of Knock",
+      "subtitle": "Queen of Ireland — Banríon na hÉireann",
+      "asset": "assets/illuminated/garden/statue_our_lady_of_knock.webp",
+      "layoutClass": "standing",
+      "feastDay": "August 21",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "library_read",
+        "collection": [
+          "apostles_of_ireland",
+          "patrons_of_ireland"
+        ],
+        "count": 1
+      },
+      "unlockHint": "Read any Irish saint's folio in the Library.",
+      "lore": "Depicting the quiet 1879 apparition on the rain-swept gable of County Mayo, Mary stands crowned in the ancient orans posture of prayer beside the Lamb and Cross—speaking no words, offering only silent intercession.",
+      "prayer": "Our Lady of Knock, who stood in silent prayer beneath the Irish rain, lift our unspoken intentions to the Lamb upon the altar.",
+      "scriptureRef": "Revelation 5:6"
+    },
+    {
+      "id": "our_lady_of_walsingham",
+      "name": "Our Lady of Walsingham",
+      "subtitle": "England's Nazareth",
+      "asset": "assets/illuminated/garden/statue_our_lady_of_walsingham.webp",
+      "layoutClass": "seated",
+      "feastDay": "September 24",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "windows_complete",
+        "count": 1
+      },
+      "unlockHint": "Restore one stained-glass window in the Windows workshop.",
+      "lore": "Inspired by the medieval shrine founded in Norfolk in 1061, Our Lady sits enthroned holding a flowering lily scepter while the Christ Child offers a blessing and holds the Gospel book—recalling the humble Holy House of Nazareth.",
+      "prayer": "O Mary of Walsingham, teach us the quiet joy of Nazareth, where ordinary daily work becomes a dwelling place for God.",
+      "scriptureRef": "Luke 2:51"
+    },
+    {
+      "id": "seat_of_wisdom",
+      "name": "Seat of Wisdom",
+      "subtitle": "Sedes Sapientiae — Cathaoir na hEagna",
+      "asset": "assets/illuminated/garden/statue_seat_of_wisdom.webp",
+      "layoutClass": "seated",
+      "feastDay": "June 8",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "library_read",
+        "collection": [
+          "scripture",
+          "sayings_of_the_elders"
+        ],
+        "count": 3
+      },
+      "unlockHint": "Read three chapters of Scripture or Sayings of the Elders in the Library.",
+      "lore": "One of the oldest sculptural forms in Western Christendom—echoed in the Book of Kells—showing Mary as the living throne upon which Eternal Wisdom rests, holding open the Book of Life.",
+      "prayer": "Seat of Wisdom, quiet our restless thoughts that we may listen with humble hearts to the living Word.",
+      "scriptureRef": "Proverbs 8:22–31"
+    },
+    {
+      "id": "madonna_and_child",
+      "name": "Madonna and Child",
+      "subtitle": "Mother of Tenderness — Máthair Dé",
+      "asset": "assets/illuminated/garden/statue_madonna_and_child.webp",
+      "layoutClass": "standing",
+      "feastDay": "January 1",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "any",
+        "rules": [
+          {
+            "event": "chapel_candle_lit",
+            "count": 1
+          },
+          {
+            "event": "apiary_taper_crafted",
+            "count": 1
+          }
+        ]
+      },
+      "unlockHint": "Light a votive taper in the Chapel, or dip a beeswax taper in the Apiary.",
+      "lore": "Warm and intimate in its Insular carving, Mary presses her cheek gently beside the sleeping Christ Child—recalling the ancient Irish devotion to Mary as the tender guardian of hearth and household.",
+      "prayer": "Holy Mother of God, keep watch over those we love tonight, and fold every weary heart in peace.",
+      "scriptureRef": "Luke 2:19"
+    },
+    {
+      "id": "pieta",
+      "name": "The Pietà",
+      "subtitle": "Our Lady of Sorrows — Mater Dolorosa",
+      "asset": "assets/illuminated/garden/statue_pieta.webp",
+      "layoutClass": "group_wide",
+      "feastDay": "September 15",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "any",
+        "rules": [
+          {
+            "event": "rosary_complete",
+            "count": 1
+          },
+          {
+            "event": "liturgical_season",
+            "season": "lent"
+          }
+        ]
+      },
+      "unlockHint": "Complete one Rosary (Full or Penal), or visit the Garden during Lent.",
+      "lore": "Seated upon a knotwork-carved stone bench, Mary cradles her Son after the descent from the Cross—an enduring image of steadfast compassion for all who carry grief or keep vigil beside suffering.",
+      "prayer": "Mother of Sorrows, stay beside all who weep today, and turn every shadow of grief toward the dawn of mercy.",
+      "scriptureRef": "Luke 2:35"
+    },
+    {
+      "id": "nativity",
+      "name": "The Nativity",
+      "subtitle": "The Light Shines in Darkness — Nollaig",
+      "asset": "assets/illuminated/garden/statue_nativity.webp",
+      "layoutClass": "group_wide",
+      "feastDay": "December 25",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "any",
+        "rules": [
+          {
+            "event": "hearth_visit",
+            "count": 3
+          },
+          {
+            "event": "liturgical_season",
+            "season": "christmas"
+          }
+        ]
+      },
+      "unlockHint": "Rest by the Hearth three times, or visit during Advent and Christmas.",
+      "lore": "Framed beneath a carved Celtic stone arch and the eight-pointed Star of Bethlehem, Mary and Joseph kneel beside the swaddled Child—reminding the Abbey that God enters the world in quiet poverty and warmth.",
+      "prayer": "O Light born in the stillness of winter, warm this humble abbey and grant peace to all people of good will.",
+      "scriptureRef": "John 1:5"
+    },
+    {
+      "id": "assumption",
+      "name": "The Assumption",
+      "subtitle": "Taken Up Into Glory",
+      "asset": "assets/illuminated/garden/statue_assumption.webp",
+      "layoutClass": "standing",
+      "feastDay": "August 15",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "garden_blooms",
+        "distinctSpecies": 3
+      },
+      "unlockHint": "Bring three different Marian plants to Full Bloom in the Garden.",
+      "lore": "Rising upon spiraling Insular clouds supported by cherubim, Mary lifts her gaze heavenward—celebrated in medieval lore as the Feast of Our Lady of the Harvest, when her tomb was found filled with fragrant lilies and herbs.",
+      "prayer": "Lift our eyes beyond passing anxieties, O Lord, to the hope prepared for all who walk in faithfulness.",
+      "scriptureRef": "Luke 1:46–49"
+    },
+    {
+      "id": "coronation",
+      "name": "The Coronation",
+      "subtitle": "Queen of Heaven — Regina Caeli",
+      "asset": "assets/illuminated/garden/statue_coronation.webp",
+      "layoutClass": "seated",
+      "feastDay": "August 22",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "any",
+        "rules": [
+          {
+            "event": "rosary_decades",
+            "count": 5
+          },
+          {
+            "event": "scriptorium_complete",
+            "count": 3
+          }
+        ]
+      },
+      "unlockHint": "Pray five Rosary decades, or illuminate three plates in the Scriptorium.",
+      "lore": "Enthroned in quiet humility with folded hands and a blooming lily, Mary receives a Celtic knotwork crown from an attendant angel—the Fifth Glorious Mystery honoring faithfulness rewarded in eternal light.",
+      "prayer": "Queen of Peace, intercede for a troubled world, and teach us that true greatness is found in humble service.",
+      "scriptureRef": "Revelation 12:1"
+    },
+    {
+      "id": "annunciation",
+      "name": "The Annunciation",
+      "subtitle": "Fiat Mihi — Be It Done Unto Me",
+      "asset": "assets/illuminated/garden/statue_annunciation.webp",
+      "layoutClass": "group_wide",
+      "feastDay": "March 25",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "any",
+        "rules": [
+          {
+            "event": "belfry_ring",
+            "count": 3
+          },
+          {
+            "event": "garden_species_bloom",
+            "species": "madonna_lily"
+          }
+        ]
+      },
+      "unlockHint": "Ring the Belfry bells three times, or grow a Madonna Lily to Full Bloom.",
+      "lore": "Beneath the descending Dove of the Spirit, Archangel Gabriel offers a white lily to Mary kneeling at her lectern—commemorating the quiet 'yes' rung three times each day by the monastic Angelus bell.",
+      "prayer": "Behold the handmaid of the Lord; be it done unto me according to thy word.",
+      "scriptureRef": "Luke 1:38"
+    }
+  ],
+  "plants": [
+    {
+      "id": "madonna_lily",
+      "name": "Madonna Lily",
+      "folkName": "Mary's Lily · Annunciation Lily",
+      "botanicalName": "Lilium candidum",
+      "asset": "assets/illuminated/garden/plant_madonna_lily.webp",
+      "apiaryForageBonus": "Fragrant white summer nectar prized for pale altar wax.",
+      "defaultUnlocked": true,
+      "unlockCondition": {
+        "type": "default"
+      },
+      "unlockHint": "Included in your starter Seed Satchel.",
+      "symbolism": "Purity, humility, and the Annunciation",
+      "lore": "Tall, luminous, and sweet-scented, the Madonna Lily has graced cloister garths since early Christian centuries as the preeminent emblem of Mary's purity and Gabriel's greeting.",
+      "prayer": "Create in me a clean heart, O God, and renew a steadfast spirit within me.",
+      "scriptureRef": "Song of Songs 2:1–2"
+    },
+    {
+      "id": "mystical_rose",
+      "name": "Mystical Rose",
+      "folkName": "Rosa Mystica · Mary's Rose",
+      "botanicalName": "Rosa alba & Rosa gallica",
+      "asset": "assets/illuminated/garden/plant_mystical_rose.webp",
+      "apiaryForageBonus": "Open single petals welcome coastal honeybees at midday.",
+      "defaultUnlocked": true,
+      "unlockCondition": {
+        "type": "default"
+      },
+      "unlockHint": "Included in your starter Seed Satchel.",
+      "symbolism": "Joy, sacrifice, and the prayer of the Rosary",
+      "lore": "White roses signify the Joyful Mysteries and crimson roses the Sorrowful Mysteries; medieval monks called the Rosary a 'rosarium'—a living garland of roses woven in prayer.",
+      "prayer": "May every bead we pray blossom like a quiet rose of gratitude in thy presence.",
+      "scriptureRef": "Sirach 24:14"
+    },
+    {
+      "id": "marigold",
+      "name": "Marigold",
+      "folkName": "Mary's Gold",
+      "botanicalName": "Calendula officinalis",
+      "asset": "assets/illuminated/garden/plant_marigold.webp",
+      "apiaryForageBonus": "Golden pollen yields rich amber autumn honey.",
+      "defaultUnlocked": true,
+      "unlockCondition": {
+        "type": "default"
+      },
+      "unlockHint": "Included in your starter Seed Satchel.",
+      "symbolism": "Humble offerings and steady golden light",
+      "lore": "Medieval peasants who had no coins to place at the altar brought bright blossoms of Calendula instead, naming them 'Mary's Gold'—blooming faithfully from spring until the first frost.",
+      "prayer": "Accept our small, ordinary gifts today as gold offered with a willing heart.",
+      "scriptureRef": "Mark 12:43–44"
+    },
+    {
+      "id": "iris",
+      "name": "Iris",
+      "folkName": "Our Lady's Sword · Sword Lily",
+      "botanicalName": "Iris germanica",
+      "asset": "assets/illuminated/garden/plant_iris.webp",
+      "apiaryForageBonus": "Deep violet falls shelter early bumblebees and honeybees.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "rosary_decades",
+        "count": 1
+      },
+      "unlockHint": "Pray one decade of the Rosary.",
+      "symbolism": "Royal compassion and Simeon's prophecy",
+      "lore": "With sword-shaped leaves and regal purple petals, the iris recalled both the royal lineage of David and the sorrow that pierced Mary's heart beside the Cross.",
+      "prayer": "Grant us courage to stand faithfully beside those in sorrow, never turning away in fear.",
+      "scriptureRef": "Luke 2:35"
+    },
+    {
+      "id": "rosemary",
+      "name": "Rosemary",
+      "folkName": "Rose of Mary · Dew of the Sea",
+      "botanicalName": "Salvia rosmarinus",
+      "asset": "assets/illuminated/garden/plant_rosemary.webp",
+      "apiaryForageBonus": "One of the finest coastal bee-forage shrubs for pale, aromatic honey.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "apiary_activity",
+        "count": 1
+      },
+      "unlockHint": "Tend the hives or play any minigame once in the Apiary.",
+      "lore": "Old legend tells that rosemary's pale flowers turned sky-blue when Mary draped her cloak across a bush while resting on the flight into Egypt; its Latin name, Ros Maris, also means 'Dew of the Sea.'",
+      "symbolism": "Remembrance, fidelity, and coastal shelter",
+      "prayer": "Keep us mindful of thy mercies along every road we walk today.",
+      "scriptureRef": "Psalm 63:6"
+    },
+    {
+      "id": "lavender",
+      "name": "Lavender",
+      "folkName": "Mary's Drying Plant",
+      "botanicalName": "Lavandula angustifolia",
+      "asset": "assets/illuminated/garden/plant_lavender.webp",
+      "apiaryForageBonus": "Beloved by the Abbey's bees for calm, floral summer honey.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "any",
+        "rules": [
+          {
+            "event": "hearth_visit",
+            "count": 1
+          },
+          {
+            "event": "cloister_ambient_play",
+            "count": 1
+          }
+        ]
+      },
+      "unlockHint": "Rest by the Hearth or listen to the Cloister soundscape.",
+      "symbolism": "Stillness, clean linen, and quiet peace",
+      "lore": "Monastic infirmaries and vestries prized lavender for scenting altar linens and calming restless nights; folk tradition says its sweet fragrance lingered after Mary laid the Child's swaddling cloths upon it to dry.",
+      "prayer": "Pour quietness over our hurried minds and bless the rest of this house tonight.",
+      "scriptureRef": "Psalm 4:8"
+    },
+    {
+      "id": "ladys_mantle",
+      "name": "Our Lady's Mantle",
+      "folkName": "Mary's Cloak · Dew Cup",
+      "botanicalName": "Alchemilla mollis",
+      "asset": "assets/illuminated/garden/plant_ladys_mantle.webp",
+      "apiaryForageBonus": "Chartreuse star-clusters provide gentle late-spring pollen.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "courtyard_well",
+        "count": 1
+      },
+      "unlockHint": "Draw water once from the Courtyard Well.",
+      "symbolism": "Shelter, healing, and morning dew",
+      "lore": "Its softly scalloped leaves resemble the folds of a medieval cloak and catch crystal beads of morning dew—treasured in abbey herbals as a sign of heavenly grace resting lightly on the earth.",
+      "prayer": "Gather us beneath thy sheltering mantle when the coastal winds rise.",
+      "scriptureRef": "Psalm 91:4"
+    },
+    {
+      "id": "snowdrops",
+      "name": "Snowdrops",
+      "folkName": "Candlemas Bells · Fair Maids of February",
+      "botanicalName": "Galanthus nivalis",
+      "asset": "assets/illuminated/garden/plant_snowdrops.webp",
+      "apiaryForageBonus": "Vital first pollen for waking honeybees after winter.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "any",
+        "rules": [
+          {
+            "event": "apiary_taper_crafted",
+            "count": 1
+          },
+          {
+            "event": "celtic_festival",
+            "festival": "imbolc"
+          }
+        ]
+      },
+      "unlockHint": "Dip one pure beeswax taper in the Apiary, or visit near Candlemas/Imbolc.",
+      "symbolism": "Hope in winter and the Presentation at Candlemas",
+      "lore": "Blooming through late-winter frost right around St. Brigid's Day and Candlemas (February 2), nodding white snowdrops were carried into medieval abbey churches alongside blessed beeswax tapers.",
+      "prayer": "Even in the coldest season, let a quiet sign of hope break through the frost.",
+      "scriptureRef": "Luke 2:32"
+    },
+    {
+      "id": "sweet_violet",
+      "name": "Sweet Violet",
+      "folkName": "Our Lady's Modesty",
+      "botanicalName": "Viola odorata",
+      "asset": "assets/illuminated/garden/plant_sweet_violet.webp",
+      "apiaryForageBonus": "Early spring nectar along sheltered stone walls.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "library_read",
+        "collection": [
+          "sayings_of_the_elders"
+        ],
+        "count": 1
+      },
+      "unlockHint": "Read one entry in Sayings of the Elders in the Library.",
+      "symbolism": "Humility and hidden goodness",
+      "lore": "Growing low in the shadow of stone walls yet filling the spring air with unmistakable sweetness, St. Bernard of Clairvaux called Mary 'the violet of humility'—quietly fragrant without seeking notice.",
+      "prayer": "Teach us to do good quietly, without seeking praise or prominence.",
+      "scriptureRef": "Luke 1:48"
+    },
+    {
+      "id": "lily_of_the_valley",
+      "name": "Lily of the Valley",
+      "folkName": "Our Lady's Tears · Ladder to Heaven",
+      "botanicalName": "Convallaria majalis",
+      "asset": "assets/illuminated/garden/plant_lily_of_the_valley.webp",
+      "apiaryForageBonus": "Sweet May bells thriving in the cool shade of the grotto wall.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "garden_blooms",
+        "distinctSpecies": 2
+      },
+      "unlockHint": "Bring two Marian plants to Full Bloom in the Garden.",
+      "symbolism": "Return of happiness and tears turned to joy",
+      "lore": "Medieval stories say these tiny white bell-shaped blossoms sprang up where Mary's tears fell beneath the Cross, blooming every May as a gentle promise that sorrow does not have the final word.",
+      "prayer": "Those who sow in tears shall reap with songs of joy.",
+      "scriptureRef": "Psalm 126:5"
+    },
+    {
+      "id": "forget_me_not",
+      "name": "Forget-Me-Not",
+      "folkName": "Eyes of Mary",
+      "botanicalName": "Myosotis sylvatica",
+      "asset": "assets/illuminated/garden/plant_forget_me_not.webp",
+      "apiaryForageBonus": "Sky-blue clusters visited steadily by coastal bees.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "courtyard_dovecote",
+        "count": 1
+      },
+      "unlockHint": "Release the white doves once from the Courtyard Dovecote.",
+      "symbolism": "Faithful memory and loving intercession",
+      "lore": "Named for their clear sky-blue petals and tiny golden centers, forget-me-nots were planted near abbey shrines as a quiet plea to remember absent family, travelers, and the faithful departed in prayer.",
+      "prayer": "Remember, O Lord, all those we carry in our hearts, both near and far away.",
+      "scriptureRef": "Isaiah 49:15–16"
+    },
+    {
+      "id": "hosta",
+      "name": "Hosta",
+      "folkName": "Assumption Lily · August Lily",
+      "botanicalName": "Hosta plantaginea",
+      "asset": "assets/illuminated/garden/plant_hosta.webp",
+      "apiaryForageBonus": "Late-summer tubular blooms visited at Dusk.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "garden_blooms",
+        "distinctSpecies": 5
+      },
+      "unlockHint": "Bring five Marian plants to Full Bloom in the Garden.",
+      "symbolism": "Shade-loving resilience and late-summer grace",
+      "lore": "Flourishing in cool stone shade where other flowers falter, variegated hostas send up fragrant pale-lavender and white lily spikes right around the Feast of the Assumption in mid-August.",
+      "prayer": "Even in shaded and quiet corners of life, let thy grace bring forth steady fruit.",
+      "scriptureRef": "Psalm 1:3"
+    },
+    {
+      "id": "columbine",
+      "name": "Columbine",
+      "folkName": "Our Lady's Shoes · Dove Flower",
+      "botanicalName": "Aquilegia vulgaris",
+      "asset": "assets/illuminated/garden/plant_columbine.webp",
+      "apiaryForageBonus": "Nectar-rich spurred bells frequented by long-tongued bees.",
+      "defaultUnlocked": false,
+      "unlockCondition": {
+        "type": "any",
+        "rules": [
+          {
+            "event": "labyrinth_walk_complete",
+            "count": 1
+          },
+          {
+            "event": "scriptorium_complete",
+            "count": 1
+          }
+        ]
+      },
+      "unlockHint": "Complete one Labyrinth walk, or illuminate one Scriptorium plate.",
+      "symbolism": "The Holy Spirit and the Visitation journey",
+      "lore": "Its Latin name comes from columba ('dove'), because its five curved violet petals resemble a ring of tiny doves—and old folklore calls it 'Our Lady's Shoes,' springing up along the hill path when Mary walked to visit Elizabeth.",
+      "prayer": "Send forth thy Spirit to walk beside us on every journey of friendship and mercy.",
+      "scriptureRef": "Luke 1:39–40"
+    }
+  ]
+}

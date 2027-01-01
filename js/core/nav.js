@@ -34,7 +34,8 @@ export const WINGS = [
       { id: 'hearth', icon: '🔥', svgIcon: 'icon-sunburst', label: 'Hearth', title: 'The Hearth', desc: 'Warm stone fire, wind hush, and traditional Clàrsach airs.' },
       { id: 'computus', icon: '☾', svgIcon: 'icon-moon', label: 'Computus', title: 'The Computus', desc: 'Lunar phases, Easter reckoning, and the eightfold Celtic wheel.' },
       { id: 'courtyard', icon: '☀', svgIcon: 'icon-sunburst', label: 'Courtyard', title: 'The Courtyard', desc: 'Open-air abbey garth with sundial, wishing well, dovecote, and garden gate.' },
-      { id: 'apiary', icon: '⬡', svgIcon: 'icon-leaf-frame', label: 'Apiary', title: 'The Apiary', desc: 'Coastal bee boles, straw skeps, honeybee lore, and four calm craft games.' }
+      { id: 'apiary', icon: '⬡', svgIcon: 'icon-leaf-frame', label: 'Apiary', title: 'The Apiary', desc: 'Coastal bee boles, straw skeps, honeybee lore, and four calm craft games.' },
+      { id: 'garden', icon: '✿', svgIcon: 'icon-rose', label: 'Garden', title: 'The Marian Garden', desc: 'Coastal stone grotto, swappable statues, and thirteen traditional Marian plants.' }
     ]
   },
   {
@@ -243,6 +244,12 @@ const SWIPE_EXCLUDE_SELECTOR = [
   '#apiaryCombCanvas',
   '#apiaryWaggleCanvas',
   '#apiarySmokeCanvas',
+  '.garden-scene-stage',
+  '#gardenFxCanvas',
+  '.garden-planter-hit',
+  '.garden-watering-hit',
+  '.garden-drawer',
+  '.garden-modal-card',
   '.modal-backdrop',
   '#lectioOverlay',
   '.brand-menu',

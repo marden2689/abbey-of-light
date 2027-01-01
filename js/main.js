@@ -22,11 +22,13 @@ import { initApiary } from './tabs/apiary.js';
 import { initGarden } from './tabs/garden.js';
 import { initCoastalScenes } from './core/coastal-scenes.js';
 import { initVisualMode } from './core/visual-mode.js';
+import { renderDevVersionBadge } from './core/version.js';
 
 function bootAbbey() {
   initVisualMode();
   initNav();
   initSoundToggle();
+  renderDevVersionBadge();
 
  /* ============================================================
  * 2B. OPENING SEQUENCE — DOUBLE-DOOR KNOCK LANDING OVERLAY

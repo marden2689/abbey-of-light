@@ -1,5 +1,6 @@
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
-import { isChimesEnabled, playChime } from '../core/audio.js';
+import { isChimesEnabled, playChime, playWoodPlace, playWoodMove, playWoodCapture } from '../core/audio.js';
+import { showToast } from '../core/unlocks.js';
 
 const GAMES_STATS_KEY = 'abbey_games_stats_v1';
 
@@ -56,6 +57,44 @@ const GAME_META = [
     rules: 'Place 3 stones each on the 9 intersections, then slide along any connected line into the open space. Align 3 in a row horizontally, vertically, or diagonally to win.'
   }
 ];
+
+const SIDE_OPTIONS = {
+  morris: {
+    defaultSide: 'W',
+    options: [
+      { id: 'W', label: 'First (Ivory)', badge: 'Ivory · 1st' },
+      { id: 'B', label: 'Second (Oak)', badge: 'Oak · 2nd' }
+    ]
+  },
+  fox: {
+    defaultSide: 'F',
+    options: [
+      { id: 'F', label: 'Fox', badge: 'Fox · 1st' },
+      { id: 'G', label: 'Geese', badge: 'Geese · 2nd' }
+    ]
+  },
+  hnefatafl: {
+    defaultSide: 'D',
+    options: [
+      { id: 'D', label: 'Defenders', badge: 'Defenders · 2nd' },
+      { id: 'A', label: 'Attackers', badge: 'Attackers · 1st' }
+    ]
+  },
+  draughts: {
+    defaultSide: 'w',
+    options: [
+      { id: 'w', label: 'First (Ivory)', badge: 'Ivory · 1st' },
+      { id: 'b', label: 'Second (Oak)', badge: 'Oak · 2nd' }
+    ]
+  },
+  achi: {
+    defaultSide: 'W',
+    options: [
+      { id: 'W', label: 'First (Ivory)', badge: 'Ivory · 1st' },
+      { id: 'B', label: 'Second (Oak)', badge: 'Oak · 2nd' }
+    ]
+  }
+};
 
 function loadStats() {
   try {
@@ -611,7 +650,20 @@ export function initGamesTable() {
   let activeGame = 'morris';
   let vsAI = true;
   let aiTimer = null;
+  let gtIdleTimer = null;
+  let gtFullscreen = false;
+  let slideAnim = null;
+  let slideRaf = null;
+  const GT_IDLE_MS = 15000;
   let stats = loadStats();
+
+  const playerSide = {
+    morris: SIDE_OPTIONS.morris.defaultSide,
+    fox: SIDE_OPTIONS.fox.defaultSide,
+    hnefatafl: SIDE_OPTIONS.hnefatafl.defaultSide,
+    draughts: SIDE_OPTIONS.draughts.defaultSide,
+    achi: SIDE_OPTIONS.achi.defaultSide
+  };
 
   const states = {
     morris: morrisInit(),
@@ -648,21 +700,44 @@ export function initGamesTable() {
           <button type="button" id="gtAiToggle" class="pill-btn active" title="Toggle Abbey AI opponent">vs. Abbey AI</button>
           <button type="button" id="gtUndoBtn" class="pill-btn" title="Undo last move">Undo</button>
           <button type="button" id="gtResetBtn" class="pill-btn" title="Start a new game">New Game</button>
+          <button type="button" id="gtFullscreenBtn" class="pill-btn" title="Open board in Full Screen">⛶ Full Screen</button>
         </div>
         <button type="button" id="gtRulesBtn" class="pill-btn" aria-expanded="false">Rules</button>
       </div>
+
+      <div id="gtSideBar" class="gt-side-bar" aria-label="Choose your side"></div>
 
       <div id="gtRulesBox" class="gt-rules hidden"></div>
 
       <div id="gtStatus" class="gt-status" role="status" aria-live="polite"></div>
 
-      <div class="gt-board-stage" id="gtBoardStage">
-        <svg id="gtBoardSvg" viewBox="0 0 400 400" class="gt-board-svg" role="application" aria-label="Abbey Games Table board"></svg>
+      <div id="gtWorkspace" class="abbey-workspace gt-workspace">
+        <div id="gtFsHeader" class="abbey-fs-header" aria-label="Games full-screen header">
+          <div class="abbey-fs-title-wrap">
+            <span id="gtFsTitle" class="font-title abbey-fs-title">NINE MEN'S MORRIS</span>
+            <span id="gtFsSideBadge" class="badge abbey-fs-badge">Ivory · 1st</span>
+            <span id="gtFsTurnBadge" class="badge abbey-fs-badge">Your Turn</span>
+          </div>
+          <button id="gtFsExitBtn" type="button" class="calm-btn abbey-fs-exit" aria-label="Exit Full Screen">✕ Exit Full Screen</button>
+        </div>
+        <div class="abbey-fs-stage">
+          <div class="gt-board-stage" id="gtBoardStage">
+            <svg id="gtBoardSvg" viewBox="0 0 400 400" class="gt-board-svg" role="application" aria-label="Abbey Games Table board"></svg>
+          </div>
+        </div>
+        <div id="gtFsDock" class="abbey-fs-dock gt-fs-dock" aria-label="Games full-screen controls">
+          <div id="gtFsSideBar" class="gt-fs-dock-group"></div>
+          <div class="gt-fs-dock-group">
+            <button type="button" id="gtFsUndoBtn" class="pill-btn">Undo</button>
+            <button type="button" id="gtFsResetBtn" class="pill-btn">New Game</button>
+          </div>
+        </div>
       </div>
     </div>
   `;
 
   const svg = mount.querySelector('#gtBoardSvg');
+  const workspace = mount.querySelector('#gtWorkspace');
   const statusEl = mount.querySelector('#gtStatus');
   const metaLineEl = mount.querySelector('#gtMetaLine');
   const statsBadge = mount.querySelector('#gtStatsBadge');
@@ -671,25 +746,243 @@ export function initGamesTable() {
   const aiToggle = mount.querySelector('#gtAiToggle');
   const undoBtn = mount.querySelector('#gtUndoBtn');
   const resetBtn = mount.querySelector('#gtResetBtn');
+  const fsBtn = mount.querySelector('#gtFullscreenBtn');
+  const fsExitBtn = mount.querySelector('#gtFsExitBtn');
+  const fsTitleEl = mount.querySelector('#gtFsTitle');
+  const fsSideBadge = mount.querySelector('#gtFsSideBadge');
+  const fsTurnBadge = mount.querySelector('#gtFsTurnBadge');
+  const fsUndoBtn = mount.querySelector('#gtFsUndoBtn');
+  const fsResetBtn = mount.querySelector('#gtFsResetBtn');
+  const sideBar = mount.querySelector('#gtSideBar');
+  const fsSideBar = mount.querySelector('#gtFsSideBar');
+
+  function prefersReducedMotion() {
+    try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+    catch { return false; }
+  }
 
   function pushHistory(gameId) {
     histories[gameId].push(deepClone(states[gameId]));
     if (histories[gameId].length > 60) histories[gameId].shift();
   }
 
-  function recordWinIfNeeded(gameId, winner) {
-    if (!winner) return;
-    stats.played++;
-    if (winner === 'W' || winner === 'F' || winner === 'D' || winner === 'w' || !vsAI) {
-      stats.wins++;
-    }
-    stats.byGame[gameId] = (stats.byGame[gameId] || 0) + 1;
-    saveStats(stats);
-    statsBadge.textContent = `Wins: ${stats.wins}`;
-  }
-
   function getMeta() {
     return GAME_META.find(g => g.id === activeGame) || GAME_META[0];
+  }
+
+  function getWinnerLabel(gameId, winner) {
+    if (gameId === 'fox') return winner === 'F' ? 'Fox' : 'Geese';
+    if (gameId === 'hnefatafl') return winner === 'D' ? 'Defenders' : 'Attackers';
+    if (gameId === 'draughts') return winner === 'w' ? 'Ivory' : 'Bog Oak';
+    return winner === 'W' ? 'Ivory' : 'Bog Oak';
+  }
+
+  function recordWinIfNeeded(gameId, winner) {
+    if (!winner) return;
+    const meta = GAME_META.find(g => g.id === gameId) || getMeta();
+    const humanWon = !vsAI || winner === playerSide[gameId];
+    stats.played++;
+    if (humanWon) {
+      stats.wins++;
+      stats.byGame[gameId] = (stats.byGame[gameId] || 0) + 1;
+    }
+    saveStats(stats);
+    statsBadge.textContent = `Wins: ${stats.wins}`;
+
+    if (!vsAI) {
+      showToast(`✦ ${getWinnerLabel(gameId, winner)} wins ${meta.label}!`, false, 3000);
+    } else if (humanWon) {
+      let msg = `✦ Victory in ${meta.label}!`;
+      if (gameId === 'hnefatafl' && winner === 'D') msg = '✦ The King escaped! Defenders win!';
+      else if (gameId === 'hnefatafl' && winner === 'A') msg = '✦ The King is captured! Attackers win!';
+      else if (gameId === 'fox' && winner === 'F') msg = '✦ The Fox triumphs!';
+      else if (gameId === 'fox' && winner === 'G') msg = '✦ The Geese trapped the Fox!';
+      showToast(msg, false, 3000);
+    } else {
+      showToast('Better luck next time!', false, 2800);
+    }
+  }
+
+  function clearGtIdleHint() {
+    if (gtIdleTimer) { clearTimeout(gtIdleTimer); gtIdleTimer = null; }
+    svg.querySelectorAll('.gt-idle-hint').forEach(el => el.remove());
+  }
+
+  function drawIdleRing(cx, cy, r, isTarget = false) {
+    svg.appendChild(svgEl('circle', {
+      cx, cy, r,
+      fill: isTarget ? 'rgba(247, 214, 130, 0.24)' : 'none',
+      stroke: isTarget ? '#ffe89c' : '#f7d682',
+      'stroke-width': isTarget ? 2.4 : 2.8,
+      'stroke-dasharray': isTarget ? 'none' : '5 3',
+      class: 'gt-idle-hint'
+    }));
+  }
+
+  function showGtIdleHint() {
+    const hearthTab = document.getElementById('tab-hearth');
+    if (!gtFullscreen && hearthTab && !hearthTab.classList.contains('active')) return;
+    const s = states[activeGame];
+    if (!s || s.winner || isAITurn()) return;
+    clearGtIdleHint();
+
+    if (activeGame === 'morris') {
+      if (s.removing) {
+        const opp = s.turn === 'W' ? 'B' : 'W';
+        morrisRemovable(s.board, opp).forEach(i => {
+          const [x, y] = MORRIS_COORDS[i];
+          drawIdleRing(x, y, 21, true);
+        });
+      } else if (s.placed[s.turn] < 9) {
+        MORRIS_COORDS.forEach(([x, y], i) => {
+          if (!s.board[i]) drawIdleRing(x, y, 13, true);
+        });
+      } else if (s.selected !== null) {
+        morrisTargetsFor(s, s.selected).forEach(i => {
+          const [x, y] = MORRIS_COORDS[i];
+          drawIdleRing(x, y, 14, true);
+        });
+      } else {
+        MORRIS_COORDS.forEach(([x, y], i) => {
+          if (s.board[i] === s.turn && morrisTargetsFor(s, i).length > 0) drawIdleRing(x, y, 20, false);
+        });
+      }
+    } else if (activeGame === 'fox') {
+      if (s.selected !== null) {
+        foxMovesFor(s, s.selected).forEach(m => {
+          const n = FOX_GRID.nodes[m.to];
+          drawIdleRing(n.x, n.y, 14, true);
+        });
+      } else {
+        FOX_GRID.nodes.forEach(n => {
+          if (s.board[n.id] === s.turn && foxMovesFor(s, n.id).length > 0) drawIdleRing(n.x, n.y, 20, false);
+        });
+      }
+    } else if (activeGame === 'hnefatafl') {
+      if (s.selected) {
+        hnefMovesFor(s, s.selected[0], s.selected[1]).forEach(([r, c]) => {
+          drawIdleRing(HNEF_ORIGIN + c * HNEF_CELL + HNEF_CELL / 2, HNEF_ORIGIN + r * HNEF_CELL + HNEF_CELL / 2, 11, true);
+        });
+      } else {
+        for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+          const p = s.grid[r][c];
+          const mine = (s.turn === 'A' && p === 'A') || (s.turn === 'D' && (p === 'D' || p === 'K'));
+          if (mine && hnefMovesFor(s, r, c).length > 0) {
+            drawIdleRing(HNEF_ORIGIN + c * HNEF_CELL + HNEF_CELL / 2, HNEF_ORIGIN + r * HNEF_CELL + HNEF_CELL / 2, 18.5, false);
+          }
+        }
+      }
+    } else if (activeGame === 'draughts') {
+      if (s.selected) {
+        draughtsMovesFor(s.grid, s.selected[0], s.selected[1], Boolean(s.mustJumpFrom)).forEach(m => {
+          drawIdleRing(DR_ORIGIN + m.to[1] * DR_CELL + DR_CELL / 2, DR_ORIGIN + m.to[0] * DR_CELL + DR_CELL / 2, 10.5, true);
+        });
+      } else {
+        const seen = new Set();
+        draughtsAllMoves(s, s.turn).forEach(m => {
+          const key = `${m.from[0]},${m.from[1]}`;
+          if (seen.has(key)) return;
+          seen.add(key);
+          drawIdleRing(DR_ORIGIN + m.from[1] * DR_CELL + DR_CELL / 2, DR_ORIGIN + m.from[0] * DR_CELL + DR_CELL / 2, 16.5, false);
+        });
+      }
+    } else if (activeGame === 'achi') {
+      if (s.placed[s.turn] < 3) {
+        ACHI_COORDS.forEach(([x, y], i) => {
+          if (!s.board[i]) drawIdleRing(x, y, 18, true);
+        });
+      } else if (s.selected !== null) {
+        ACHI_ADJ[s.selected].filter(n => !s.board[n]).forEach(i => {
+          const [x, y] = ACHI_COORDS[i];
+          drawIdleRing(x, y, 19, true);
+        });
+      } else {
+        ACHI_COORDS.forEach(([x, y], i) => {
+          if (s.board[i] === s.turn && ACHI_ADJ[i].some(n => !s.board[n])) drawIdleRing(x, y, 25, false);
+        });
+      }
+    }
+  }
+
+  function scheduleGtIdleHint() {
+    clearGtIdleHint();
+    const s = states[activeGame];
+    if (!s || s.winner || isAITurn()) return;
+    gtIdleTimer = setTimeout(showGtIdleHint, GT_IDLE_MS);
+  }
+
+  function startSlide(fromX, fromY, toX, toY, kind, r) {
+    if (slideRaf) { cancelAnimationFrame(slideRaf); slideRaf = null; }
+    if (prefersReducedMotion()) { slideAnim = null; return; }
+    slideAnim = { fromX, fromY, toX, toY, kind, r, startAt: performance.now(), dur: 205 };
+  }
+
+  function renderSlideGhostIfActive(illum) {
+    if (!slideAnim) return;
+    const anim = slideAnim;
+    const ghostWrap = svgEl('g', { class: 'gt-slide-ghost' });
+    renderPiece(ghostWrap, anim.fromX, anim.fromY, anim.r, anim.kind, illum, false);
+    svg.appendChild(ghostWrap);
+    const step = (now) => {
+      if (slideAnim !== anim) return;
+      const t = Math.min(1, (now - anim.startAt) / anim.dur);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const dx = (anim.toX - anim.fromX) * ease;
+      const dy = (anim.toY - anim.fromY) * ease;
+      ghostWrap.setAttribute('transform', `translate(${dx.toFixed(2)}, ${dy.toFixed(2)})`);
+      if (t < 1) {
+        slideRaf = requestAnimationFrame(step);
+      } else {
+        slideAnim = null;
+        slideRaf = null;
+        renderBoard();
+      }
+    };
+    slideRaf = requestAnimationFrame(step);
+  }
+
+  function renderSideSelectors() {
+    const cfg = SIDE_OPTIONS[activeGame];
+    if (!cfg) return;
+    const cur = playerSide[activeGame];
+    const renderInto = (el) => {
+      if (!el) return;
+      el.innerHTML = `<span class="gt-side-label">Play as</span>` + cfg.options.map(opt =>
+        `<button type="button" class="pill-btn gt-side-btn${cur === opt.id ? ' active' : ''}" data-gt-side="${opt.id}" ${vsAI ? '' : 'title="Switch back to vs. Abbey AI to pick side"'}>${opt.label}</button>`
+      ).join('');
+      el.querySelectorAll('[data-gt-side]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-gt-side');
+          if (playerSide[activeGame] === next) return;
+          playerSide[activeGame] = next;
+          resetActiveGame(true);
+        });
+      });
+    };
+    renderInto(sideBar);
+    renderInto(fsSideBar);
+  }
+
+  function resetActiveGame(scheduleAI = true) {
+    clearTimeout(aiTimer);
+    if (slideRaf) { cancelAnimationFrame(slideRaf); slideRaf = null; }
+    slideAnim = null;
+    histories[activeGame] = [];
+    if (activeGame === 'morris') states.morris = morrisInit();
+    else if (activeGame === 'fox') states.fox = foxInit();
+    else if (activeGame === 'hnefatafl') states.hnefatafl = hnefInit();
+    else if (activeGame === 'draughts') states.draughts = draughtsInit();
+    else if (activeGame === 'achi') states.achi = achiInit();
+    renderSideSelectors();
+    renderBoard();
+    if (scheduleAI) maybeScheduleAI(500);
+  }
+
+  function setGtFullscreen(next) {
+    gtFullscreen = Boolean(next);
+    workspace.classList.toggle('is-fullscreen', gtFullscreen);
+    document.body.classList.toggle('abbey-fs-locked', gtFullscreen || Boolean(document.querySelector('.abbey-workspace.is-fullscreen')));
+    if (gtFullscreen) renderBoard();
   }
 
   function addBoardBackdrop(illuminated, boardType) {
@@ -704,13 +997,11 @@ export function initGamesTable() {
       svg.appendChild(svgEl('image', {
         href, x: 0, y: 0, width: 400, height: 400, preserveAspectRatio: 'xMidYMid slice'
       }));
-      // Subtle inner dark vignette so lines stay crisp over wood/slate grain
       svg.appendChild(svgEl('rect', {
         x: 52, y: 52, width: 296, height: 296, rx: 4,
         fill: boardType === 'slate' ? 'rgba(12, 16, 22, 0.22)' : 'rgba(18, 10, 4, 0.22)'
       }));
     } else {
-      // Crisp Classic Mode monastic vector board
       const bg = boardType === 'slate' ? '#1c2430' : '#2a1f16';
       const frame = boardType === 'slate' ? '#8ea0b5' : '#c9a04a';
       svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 400, height: 400, rx: 14, fill: bg }));
@@ -735,6 +1026,10 @@ export function initGamesTable() {
     svg.appendChild(c);
   }
 
+  function shouldHideSlideDest(x, y) {
+    return slideAnim && Math.abs(slideAnim.toX - x) < 1 && Math.abs(slideAnim.toY - y) < 1;
+  }
+
   function renderMorris(illum) {
     const s = states.morris;
     const lineColor = illum ? 'rgba(245, 222, 170, 0.78)' : '#d9b56c';
@@ -757,12 +1052,12 @@ export function initGamesTable() {
     MORRIS_COORDS.forEach(([x, y], i) => {
       svg.appendChild(svgEl('circle', { cx: x, cy: y, r: 5.5, fill: illum ? '#23160c' : '#141118', stroke: lineColor, 'stroke-width': 1.8 }));
       if (legalMoves.has(i)) addLegalDot(x, y, 11, false);
-      if (s.board[i]) {
+      if (s.board[i] && !shouldHideSlideDest(x, y)) {
         const kind = s.board[i] === 'W' ? 'ivory' : 'oak';
         renderPiece(svg, x, y, 15.5, kind, illum, s.selected === i);
         if (removable.has(i)) addLegalDot(x, y, 19, true);
       }
-      addHitCircle(x, y, 22, () => handleMorrisClick(i));
+      addHitCircle(x, y, 22, () => { if (!isAITurn()) handleMorrisClick(i); });
     });
   }
 
@@ -787,11 +1082,11 @@ export function initGamesTable() {
     FOX_GRID.nodes.forEach(n => {
       svg.appendChild(svgEl('circle', { cx: n.x, cy: n.y, r: 4.5, fill: illum ? '#23160c' : '#141118', stroke: lineColor, 'stroke-width': 1.6 }));
       if (legalMap.has(n.id)) addLegalDot(n.x, n.y, 11, legalMap.get(n.id));
-      if (s.board[n.id]) {
+      if (s.board[n.id] && !shouldHideSlideDest(n.x, n.y)) {
         const kind = s.board[n.id] === 'F' ? 'fox' : 'ivory';
         renderPiece(svg, n.x, n.y, 16, kind, illum, s.selected === n.id);
       }
-      addHitCircle(n.x, n.y, 20, () => handleFoxClick(n.id));
+      addHitCircle(n.x, n.y, 20, () => { if (!isAITurn()) handleFoxClick(n.id); });
     });
   }
 
@@ -815,13 +1110,13 @@ export function initGamesTable() {
           fill = illum ? 'rgba(0, 0, 0, 0.16)' : 'rgba(255, 255, 255, 0.04)';
         }
         const rect = svgEl('rect', { x, y, width: HNEF_CELL, height: HNEF_CELL, fill, stroke, 'stroke-width': 1.2 });
-        rect.addEventListener('click', () => handleHnefClick(r, c));
+        rect.addEventListener('click', () => { if (!isAITurn()) handleHnefClick(r, c); });
         svg.appendChild(rect);
 
         if (isCorner || isThrone) {
           svg.appendChild(svgEl('path', {
             d: `M ${x + 7} ${y + 7} L ${x + HNEF_CELL - 7} ${y + HNEF_CELL - 7} M ${x + HNEF_CELL - 7} ${y + 7} L ${x + 7} ${y + HNEF_CELL - 7}`,
-            stroke: illum ? 'rgba(247, 214, 130, 0.55)' : 'rgba(224, 178, 86, 0.5)',
+            stroke: illum ? 'rgba(247, 214, 130, 0.55)' : 'rgba(224, 182, 86, 0.5)',
             'stroke-width': 1.3,
             'pointer-events': 'none'
           }));
@@ -832,12 +1127,12 @@ export function initGamesTable() {
         if (legalSet.has(key)) addLegalDot(cx, cy, 8, false);
 
         const p = s.grid[r][c];
-        if (p) {
+        if (p && !shouldHideSlideDest(cx, cy)) {
           const kind = p === 'K' ? 'kingHnef' : (p === 'D' ? 'ivory' : 'oak');
           const sel = s.selected && s.selected[0] === r && s.selected[1] === c;
           renderPiece(svg, cx, cy, 15.5, kind, illum, sel);
         }
-        addHitCircle(cx, cy, HNEF_CELL / 2, () => handleHnefClick(r, c));
+        addHitCircle(cx, cy, HNEF_CELL / 2, () => { if (!isAITurn()) handleHnefClick(r, c); });
       }
     }
   }
@@ -862,12 +1157,12 @@ export function initGamesTable() {
         const key = `${r},${c}`;
         if (legalMap.has(key)) addLegalDot(cx, cy, 8, legalMap.get(key));
         const p = s.grid[r][c];
-        if (p) {
+        if (p && !shouldHideSlideDest(cx, cy)) {
           const kind = p === 'W' ? 'kingIvory' : (p === 'w' ? 'ivory' : (p === 'B' ? 'kingOak' : 'oak'));
           const sel = s.selected && s.selected[0] === r && s.selected[1] === c;
           renderPiece(svg, cx, cy, 13.5, kind, illum, sel);
         }
-        addHitCircle(cx, cy, DR_CELL / 2, () => handleDraughtsClick(r, c));
+        addHitCircle(cx, cy, DR_CELL / 2, () => { if (!isAITurn()) handleDraughtsClick(r, c); });
       }
     }
   }
@@ -895,20 +1190,32 @@ export function initGamesTable() {
     ACHI_COORDS.forEach(([x, y], i) => {
       svg.appendChild(svgEl('circle', { cx: x, cy: y, r: 8, fill: illum ? '#1f2329' : '#141a24', stroke: lineColor, 'stroke-width': 2.2 }));
       if (legal.has(i)) addLegalDot(x, y, 16, false);
-      if (s.board[i]) {
+      if (s.board[i] && !shouldHideSlideDest(x, y)) {
         renderPiece(svg, x, y, 22, s.board[i] === 'W' ? 'ivory' : 'oak', illum, s.selected === i);
       }
-      addHitCircle(x, y, 30, () => handleAchiClick(i));
+      addHitCircle(x, y, 30, () => { if (!isAITurn()) handleAchiClick(i); });
     });
   }
 
   function renderBoard() {
     const meta = getMeta();
     const illum = isIlluminated();
+    const s = states[activeGame];
     metaLineEl.textContent = `${meta.pieces} · ${illum ? 'Illuminated Board' : 'Classic SVG'}`;
     rulesBox.textContent = meta.rules;
-    statusEl.textContent = states[activeGame].status;
+    statusEl.textContent = s.status;
     undoBtn.disabled = histories[activeGame].length === 0;
+    if (fsUndoBtn) fsUndoBtn.disabled = undoBtn.disabled;
+    if (fsTitleEl) fsTitleEl.textContent = meta.label.toUpperCase();
+    if (fsSideBadge) {
+      const sideOpt = SIDE_OPTIONS[activeGame].options.find(o => o.id === playerSide[activeGame]);
+      fsSideBadge.textContent = vsAI && sideOpt ? sideOpt.badge : '2 Players';
+    }
+    if (fsTurnBadge) {
+      if (s.winner) fsTurnBadge.textContent = `${getWinnerLabel(activeGame, s.winner)} Wins`;
+      else if (vsAI) fsTurnBadge.textContent = isAITurn() ? 'Abbey AI…' : 'Your Turn';
+      else fsTurnBadge.textContent = `${getWinnerLabel(activeGame, s.turn)}'s Turn`;
+    }
 
     svg.innerHTML = '';
     addBoardBackdrop(illum, meta.board);
@@ -917,6 +1224,9 @@ export function initGamesTable() {
     else if (activeGame === 'hnefatafl') renderHnefatafl(illum);
     else if (activeGame === 'draughts') renderDraughts(illum);
     else if (activeGame === 'achi') renderAchi(illum);
+
+    renderSlideGhostIfActive(illum);
+    scheduleGtIdleHint();
   }
 
   /* ---------------- INTERACTION HANDLERS ---------------- */
@@ -932,6 +1242,7 @@ export function initGamesTable() {
       s.captured[opp]++;
       s.removing = false;
       s.turn = opp;
+      playWoodCapture();
       const oppName = opp === 'W' ? 'Ivory' : 'Bog Oak';
       const winName = opp === 'W' ? 'Bog Oak' : 'Ivory';
       if (s.placed[opp] >= 9 && (morrisCount(s.board, opp) <= 2 || !morrisHasLegalMove(s, opp))) {
@@ -953,6 +1264,7 @@ export function initGamesTable() {
       pushHistory('morris');
       s.board[i] = s.turn;
       s.placed[s.turn]++;
+      playWoodPlace();
       softChime(s.turn === 'W' ? 523.25 : 440, 0.2, 0.016);
       morrisAfterAction(s, i);
       if (s.winner) recordWinIfNeeded('morris', s.winner);
@@ -970,9 +1282,15 @@ export function initGamesTable() {
     if (s.selected !== null && !s.board[i]) {
       const targets = morrisTargetsFor(s, s.selected);
       if (!targets.includes(i)) return;
+      const from = s.selected;
       pushHistory('morris');
+      const [fx, fy] = MORRIS_COORDS[from];
+      const [tx, ty] = MORRIS_COORDS[i];
+      const kind = s.turn === 'W' ? 'ivory' : 'oak';
       s.board[i] = s.turn;
-      s.board[s.selected] = null;
+      s.board[from] = null;
+      startSlide(fx, fy, tx, ty, kind, 15.5);
+      playWoodMove();
       softChime(s.turn === 'W' ? 493.88 : 392, 0.2, 0.016);
       morrisAfterAction(s, i);
       if (s.winner) recordWinIfNeeded('morris', s.winner);
@@ -993,12 +1311,18 @@ export function initGamesTable() {
     const moves = foxMovesFor(s, s.selected);
     const chosen = moves.find(m => m.to === id);
     if (!chosen) return;
+    const from = s.selected;
+    const fn = FOX_GRID.nodes[from];
+    const tn = FOX_GRID.nodes[id];
+    const kind = s.board[from] === 'F' ? 'fox' : 'ivory';
     pushHistory('fox');
-    s.board[id] = s.board[s.selected];
-    s.board[s.selected] = null;
+    s.board[id] = s.board[from];
+    s.board[from] = null;
+    startSlide(fn.x, fn.y, tn.x, tn.y, kind, 16);
     if (chosen.cap !== null) {
       s.board[chosen.cap] = null;
       s.captured++;
+      playWoodCapture();
       softChime(440, 0.28, 0.02);
       const moreJumps = foxJumpsFrom(s.board, id);
       const geeseLeft = s.board.filter(x => x === 'G').length;
@@ -1020,6 +1344,7 @@ export function initGamesTable() {
         return;
       }
     } else {
+      playWoodMove();
       softChime(s.turn === 'F' ? 392 : 523.25, 0.18, 0.015);
     }
 
@@ -1052,11 +1377,26 @@ export function initGamesTable() {
       return;
     }
     if (!s.selected) return;
-    const legal = hnefMovesFor(s, s.selected[0], s.selected[1]);
+    const [fr, fc] = s.selected;
+    const legal = hnefMovesFor(s, fr, fc);
     if (!legal.some(([lr, lc]) => lr === r && lc === c)) return;
+    const movedPiece = s.grid[fr][fc];
+    const kind = movedPiece === 'K' ? 'kingHnef' : (movedPiece === 'D' ? 'ivory' : 'oak');
+    const beforeCap = s.captured.A + s.captured.D;
     pushHistory('hnefatafl');
+    startSlide(
+      HNEF_ORIGIN + fc * HNEF_CELL + HNEF_CELL / 2,
+      HNEF_ORIGIN + fr * HNEF_CELL + HNEF_CELL / 2,
+      HNEF_ORIGIN + c * HNEF_CELL + HNEF_CELL / 2,
+      HNEF_ORIGIN + r * HNEF_CELL + HNEF_CELL / 2,
+      kind,
+      15.5
+    );
+    hnefApplyMove(s, fr, fc, r, c);
+    const afterCap = s.captured.A + s.captured.D;
+    if (afterCap > beforeCap || s.winner === 'A') playWoodCapture();
+    else playWoodMove();
     softChime(s.turn === 'A' ? 329.63 : 493.88, 0.2, 0.016);
-    hnefApplyMove(s, s.selected[0], s.selected[1], r, c);
     if (s.winner) recordWinIfNeeded('hnefatafl', s.winner);
     renderBoard();
     maybeScheduleAI();
@@ -1074,18 +1414,29 @@ export function initGamesTable() {
       return;
     }
     if (!s.selected) return;
-    const moves = draughtsMovesFor(s.grid, s.selected[0], s.selected[1], Boolean(s.mustJumpFrom));
+    const [fr, fc] = s.selected;
+    const moves = draughtsMovesFor(s.grid, fr, fc, Boolean(s.mustJumpFrom));
     const chosen = moves.find(m => m.to[0] === r && m.to[1] === c);
     if (!chosen) return;
     pushHistory('draughts');
-    let piece = s.grid[s.selected[0]][s.selected[1]];
-    s.grid[s.selected[0]][s.selected[1]] = null;
+    let piece = s.grid[fr][fc];
+    s.grid[fr][fc] = null;
     if (piece === 'w' && r === 0) { piece = 'W'; softChime(659.25, 0.35, 0.022); }
     if (piece === 'b' && r === 7) { piece = 'B'; softChime(392, 0.35, 0.022); }
     s.grid[r][c] = piece;
+    const kind = piece === 'W' ? 'kingIvory' : (piece === 'w' ? 'ivory' : (piece === 'B' ? 'kingOak' : 'oak'));
+    startSlide(
+      DR_ORIGIN + fc * DR_CELL + DR_CELL / 2,
+      DR_ORIGIN + fr * DR_CELL + DR_CELL / 2,
+      DR_ORIGIN + c * DR_CELL + DR_CELL / 2,
+      DR_ORIGIN + r * DR_CELL + DR_CELL / 2,
+      kind,
+      13.5
+    );
     if (chosen.cap) {
       s.grid[chosen.cap[0]][chosen.cap[1]] = null;
       s.captured[s.turn === 'w' ? 'b' : 'w']++;
+      playWoodCapture();
       softChime(440, 0.24, 0.02);
       const more = draughtsMovesFor(s.grid, r, c, true);
       if (more.length > 0) {
@@ -1097,6 +1448,7 @@ export function initGamesTable() {
         return;
       }
     } else {
+      playWoodMove();
       softChime(s.turn === 'w' ? 523.25 : 349.23, 0.18, 0.014);
     }
 
@@ -1123,6 +1475,7 @@ export function initGamesTable() {
       pushHistory('achi');
       s.board[i] = s.turn;
       s.placed[s.turn]++;
+      playWoodPlace();
       softChime(s.turn === 'W' ? 523.25 : 392, 0.2, 0.016);
       if (achiCheckWin(s.board, s.turn)) {
         s.winner = s.turn;
@@ -1145,10 +1498,15 @@ export function initGamesTable() {
       return;
     }
     if (s.selected !== null && !s.board[i] && ACHI_ADJ[s.selected].includes(i)) {
+      const from = s.selected;
+      const [fx, fy] = ACHI_COORDS[from];
+      const [tx, ty] = ACHI_COORDS[i];
       pushHistory('achi');
       s.board[i] = s.turn;
-      s.board[s.selected] = null;
+      s.board[from] = null;
       s.selected = null;
+      startSlide(fx, fy, tx, ty, s.turn === 'W' ? 'ivory' : 'oak', 22);
+      playWoodMove();
       softChime(s.turn === 'W' ? 493.88 : 349.23, 0.2, 0.016);
       if (achiCheckWin(s.board, s.turn)) {
         s.winner = s.turn;
@@ -1163,37 +1521,34 @@ export function initGamesTable() {
     }
   }
 
-  /* ---------------- LIGHTWEIGHT CONTEMPLATIVE AI ---------------- */
+  /* ---------------- LIGHTWEIGHT CONTEMPLATIVE AI (BOTH SIDES) ---------------- */
   function isAITurn() {
     if (!vsAI) return false;
     const s = states[activeGame];
-    if (s.winner) return false;
-    if (activeGame === 'morris' || activeGame === 'achi') return s.turn === 'B';
-    if (activeGame === 'fox') return s.turn === 'G';
-    if (activeGame === 'hnefatafl') return s.turn === 'A';
-    if (activeGame === 'draughts') return s.turn === 'b';
-    return false;
+    if (!s || s.winner) return false;
+    return s.turn !== playerSide[activeGame];
   }
 
   function runAITurn() {
     if (!isAITurn()) return;
+    const s = states[activeGame];
+    const aiSide = s.turn;
     if (activeGame === 'morris') {
-      const s = states.morris;
+      const opp = aiSide === 'W' ? 'B' : 'W';
       if (s.removing) {
-        const list = morrisRemovable(s.board, 'W');
+        const list = morrisRemovable(s.board, opp);
         handleMorrisClick(list[Math.floor(Math.random() * list.length)]);
-      } else if (s.placed.B < 9) {
+      } else if (s.placed[aiSide] < 9) {
         const empties = [];
         s.board.forEach((v, i) => { if (!v) empties.push(i); });
-        // Prefer completing a mill or blocking player mill
-        let pick = empties.find(i => { const b = s.board.slice(); b[i] = 'B'; return morrisFormsMill(b, i, 'B'); });
-        if (pick === undefined) pick = empties.find(i => { const b = s.board.slice(); b[i] = 'W'; return morrisFormsMill(b, i, 'W'); });
+        let pick = empties.find(i => { const b = s.board.slice(); b[i] = aiSide; return morrisFormsMill(b, i, aiSide); });
+        if (pick === undefined) pick = empties.find(i => { const b = s.board.slice(); b[i] = opp; return morrisFormsMill(b, i, opp); });
         if (pick === undefined) pick = empties[Math.floor(Math.random() * empties.length)];
         handleMorrisClick(pick);
       } else {
         const moves = [];
         s.board.forEach((v, i) => {
-          if (v !== 'B') return;
+          if (v !== aiSide) return;
           morrisTargetsFor(s, i).forEach(t => moves.push([i, t]));
         });
         if (!moves.length) return;
@@ -1202,46 +1557,50 @@ export function initGamesTable() {
         handleMorrisClick(to);
       }
     } else if (activeGame === 'fox') {
-      const s = states.fox;
       const moves = [];
+      const jumps = [];
       s.board.forEach((v, id) => {
-        if (v !== 'G') return;
-        foxMovesFor(s, id).forEach(m => moves.push([id, m.to]));
+        if (v !== aiSide) return;
+        foxMovesFor(s, id).forEach(m => {
+          if (m.cap !== null) jumps.push([id, m.to]);
+          moves.push([id, m.to]);
+        });
       });
-      if (!moves.length) return;
-      const [from, to] = moves[Math.floor(Math.random() * moves.length)];
+      const pool = jumps.length ? jumps : moves;
+      if (!pool.length) return;
+      const [from, to] = pool[Math.floor(Math.random() * pool.length)];
       s.selected = from;
       handleFoxClick(to);
     } else if (activeGame === 'hnefatafl') {
-      const s = states.hnefatafl;
       const moves = [];
       for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
-        if (s.grid[r][c] === 'A') hnefMovesFor(s, r, c).forEach(([tr, tc]) => moves.push([r, c, tr, tc]));
+        const p = s.grid[r][c];
+        const mine = (aiSide === 'A' && p === 'A') || (aiSide === 'D' && (p === 'D' || p === 'K'));
+        if (mine) hnefMovesFor(s, r, c).forEach(([tr, tc]) => moves.push([r, c, tr, tc]));
       }
       if (!moves.length) return;
       const [fr, fc, tr, tc] = moves[Math.floor(Math.random() * moves.length)];
       s.selected = [fr, fc];
       handleHnefClick(tr, tc);
     } else if (activeGame === 'draughts') {
-      const s = states.draughts;
-      const all = draughtsAllMoves(s, 'b');
+      const all = draughtsAllMoves(s, aiSide);
       if (!all.length) return;
       const m = all[Math.floor(Math.random() * all.length)];
       s.selected = m.from;
       handleDraughtsClick(m.to[0], m.to[1]);
     } else if (activeGame === 'achi') {
-      const s = states.achi;
-      if (s.placed.B < 3) {
+      const opp = aiSide === 'W' ? 'B' : 'W';
+      if (s.placed[aiSide] < 3) {
         const empties = [];
         s.board.forEach((v, i) => { if (!v) empties.push(i); });
-        let pick = empties.find(i => { const b = s.board.slice(); b[i] = 'B'; return achiCheckWin(b, 'B'); });
-        if (pick === undefined) pick = empties.find(i => { const b = s.board.slice(); b[i] = 'W'; return achiCheckWin(b, 'W'); });
+        let pick = empties.find(i => { const b = s.board.slice(); b[i] = aiSide; return achiCheckWin(b, aiSide); });
+        if (pick === undefined) pick = empties.find(i => { const b = s.board.slice(); b[i] = opp; return achiCheckWin(b, opp); });
         if (pick === undefined) pick = empties.includes(4) ? 4 : empties[Math.floor(Math.random() * empties.length)];
         handleAchiClick(pick);
       } else {
         const moves = [];
         s.board.forEach((v, i) => {
-          if (v !== 'B') return;
+          if (v !== aiSide) return;
           ACHI_ADJ[i].filter(n => !s.board[n]).forEach(t => moves.push([i, t]));
         });
         if (!moves.length) return;
@@ -1252,10 +1611,10 @@ export function initGamesTable() {
     }
   }
 
-  function maybeScheduleAI() {
+  function maybeScheduleAI(delay = 380) {
     clearTimeout(aiTimer);
     if (isAITurn()) {
-      aiTimer = setTimeout(runAITurn, 360);
+      aiTimer = setTimeout(runAITurn, delay);
     }
   }
 
@@ -1263,10 +1622,12 @@ export function initGamesTable() {
   mount.querySelectorAll('[data-gt-game]').forEach(btn => {
     btn.addEventListener('click', () => {
       clearTimeout(aiTimer);
+      clearGtIdleHint();
       activeGame = btn.getAttribute('data-gt-game');
       mount.querySelectorAll('[data-gt-game]').forEach(b => b.classList.toggle('active', b === btn));
+      renderSideSelectors();
       renderBoard();
-      maybeScheduleAI();
+      maybeScheduleAI(500);
     });
   });
 
@@ -1274,26 +1635,29 @@ export function initGamesTable() {
     vsAI = !vsAI;
     aiToggle.classList.toggle('active', vsAI);
     aiToggle.textContent = vsAI ? 'vs. Abbey AI' : '2 Players';
-    maybeScheduleAI();
+    renderSideSelectors();
+    renderBoard();
+    maybeScheduleAI(420);
   });
 
-  undoBtn.addEventListener('click', () => {
+  function doUndo() {
     clearTimeout(aiTimer);
+    if (slideRaf) { cancelAnimationFrame(slideRaf); slideRaf = null; }
+    slideAnim = null;
     if (histories[activeGame].length === 0) return;
     states[activeGame] = histories[activeGame].pop();
     renderBoard();
-  });
+  }
 
-  resetBtn.addEventListener('click', () => {
-    clearTimeout(aiTimer);
-    histories[activeGame] = [];
-    if (activeGame === 'morris') states.morris = morrisInit();
-    else if (activeGame === 'fox') states.fox = foxInit();
-    else if (activeGame === 'hnefatafl') states.hnefatafl = hnefInit();
-    else if (activeGame === 'draughts') states.draughts = draughtsInit();
-    else if (activeGame === 'achi') states.achi = achiInit();
-    renderBoard();
-    maybeScheduleAI();
+  undoBtn.addEventListener('click', doUndo);
+  fsUndoBtn?.addEventListener('click', doUndo);
+  resetBtn.addEventListener('click', () => resetActiveGame(true));
+  fsResetBtn?.addEventListener('click', () => resetActiveGame(true));
+  fsBtn?.addEventListener('click', () => setGtFullscreen(true));
+  fsExitBtn?.addEventListener('click', () => setGtFullscreen(false));
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && gtFullscreen) setGtFullscreen(false);
   });
 
   rulesBtn.addEventListener('click', () => {
@@ -1301,10 +1665,18 @@ export function initGamesTable() {
     rulesBtn.setAttribute('aria-expanded', String(open));
   });
 
+  const hearthTabEl = document.getElementById('tab-hearth');
+  if (hearthTabEl && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => {
+      if (!hearthTabEl.classList.contains('active') && !gtFullscreen) clearGtIdleHint();
+    }).observe(hearthTabEl, { attributes: true, attributeFilter: ['class'] });
+  }
+
   // Mid-game mode switching swaps ONLY visuals, never resetting board state!
   onVisualModeChange(() => {
     renderBoard();
   });
 
+  renderSideSelectors();
   renderBoard();
 }

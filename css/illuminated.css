@@ -2433,22 +2433,87 @@
 [data-visual="illuminated"] .illum-hearth-stack .illum-sun-img {
   width: clamp(32px, 7.2%, 58px);
 }
+[data-visual="illuminated"] .illum-cell-stack .illum-sun-img {
+  width: clamp(26px, 5.4%, 44px);
+  z-index: 1;
+}
 [data-visual="illuminated"] .illum-moon-wrap {
   position: absolute;
-  top: 14%;
-  right: 22%;
-  width: clamp(36px, 8.2%, 68px);
+  top: 9%;
+  right: 12%;
+  width: clamp(22px, 4.9%, 40px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 0.9s ease;
+  transition: opacity 0.9s ease, left 1.2s ease, top 1.2s ease;
   pointer-events: none;
 }
 [data-visual="illuminated"] .illum-hearth-stack .illum-moon-wrap {
   right: auto;
   width: clamp(22px, 5.2%, 44px);
 }
+[data-visual="illuminated"] .illum-cell-stack .illum-moon-wrap {
+  right: auto;
+  transform: translate(-50%, -50%);
+  width: clamp(20px, 4.2%, 34px);
+  z-index: 1;
+}
+/* Ensure Cell sky sits cleanly behind cell_base.webp transparent window cutout */
+[data-visual="illuminated"] .illum-cell-stack .illum-sky-layer {
+  z-index: 1;
+}
+/* Canonical Hour Foreground Lighting Grades (Excludes Chapel & keeps Hearth interior warm/firelit) */
+.illum-cloister-stack .illum-cloister-base,
+.illum-cell-stack .illum-cell-base,
+#courtyardSceneStage .courtyard-illum-base,
+#apiarySceneStage .apiary-illum-base,
+#gardenSceneStage .garden-illum-base,
+#gardenSceneStage .garden-illum-statue,
+#gardenSceneStage .garden-planter-sprite,
+#belfryCanvasWrap {
+  transition: filter 1.1s ease;
+}
+[data-sky-phase="dawn"] .illum-cloister-base,
+[data-sky-phase="dawn"] .courtyard-illum-base,
+[data-sky-phase="dawn"] .apiary-illum-base,
+[data-sky-phase="dawn"] .garden-illum-base,
+[data-sky-phase="dawn"] .garden-illum-statue,
+[data-sky-phase="dawn"] .garden-planter-sprite,
+[data-sky-phase="dawn"] .illum-cell-base {
+  filter: brightness(0.96) saturate(1.05) sepia(0.10);
+}
+[data-sky-phase="day"] .illum-cloister-base,
+[data-sky-phase="day"] .courtyard-illum-base,
+[data-sky-phase="day"] .apiary-illum-base,
+[data-sky-phase="day"] .garden-illum-base,
+[data-sky-phase="day"] .garden-illum-statue,
+[data-sky-phase="day"] .garden-planter-sprite,
+[data-sky-phase="day"] .illum-cell-base {
+  filter: brightness(1.02) saturate(1.02);
+}
+[data-sky-phase="dusk"] .illum-cloister-base,
+[data-sky-phase="dusk"] .courtyard-illum-base,
+[data-sky-phase="dusk"] .apiary-illum-base,
+[data-sky-phase="dusk"] .garden-illum-base,
+[data-sky-phase="dusk"] .garden-illum-statue,
+[data-sky-phase="dusk"] .garden-planter-sprite,
+[data-sky-phase="dusk"] .illum-cell-base {
+  filter: brightness(0.84) saturate(1.08) sepia(0.08) hue-rotate(-6deg);
+}
+[data-sky-phase="night"] .illum-cloister-base,
+[data-sky-phase="night"] .courtyard-illum-base,
+[data-sky-phase="night"] .apiary-illum-base,
+[data-sky-phase="night"] .garden-illum-base,
+[data-sky-phase="night"] .garden-illum-statue,
+[data-sky-phase="night"] .garden-planter-sprite {
+  filter: brightness(0.70) saturate(0.84) contrast(1.04) hue-rotate(8deg);
+}
+/* Cell stone walls dim softly at night while keeping desk candle glow/flame warm & bright */
+[data-sky-phase="night"] .illum-cell-base {
+  filter: brightness(0.78) saturate(0.90) contrast(1.03);
+}
+/* Subtle atmospheric wash on open-sky scenes only (never over UI buttons or Hearth interior) */
 [data-visual="illuminated"] .illum-moon-wrap .illum-moon-img {
   position: absolute;
   inset: 0;

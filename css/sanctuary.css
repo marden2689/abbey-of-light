@@ -2635,6 +2635,111 @@ body.abbey-fs-locked #soundToggle {
   gap: 6px;
 }
 
+/* Windows Workshop full-screen progress bar & 15s idle hint */
+.win-fs-progress {
+  width: clamp(48px, 14vw, 88px);
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.win-fs-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c9942a 0%, #f7d682 100%);
+  transition: width 0.28s ease;
+}
+@keyframes abbeyIdleHintPulse {
+  0%, 100% {
+    box-shadow: inset 0 0 0 2px rgba(247, 214, 130, 0.35), 0 0 0 rgba(247, 214, 130, 0);
+  }
+  50% {
+    box-shadow: inset 0 0 0 2.5px rgba(255, 232, 160, 0.96), 0 0 12px rgba(247, 214, 130, 0.72);
+  }
+}
+.glass-tile.win-idle-hint {
+  z-index: 3;
+  animation: abbeyIdleHintPulse 1.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-tile.win-idle-hint {
+    animation: none;
+    box-shadow: inset 0 0 0 2.5px rgba(255, 232, 160, 0.92);
+  }
+}
+
+/* Games Table side selector, idle hint, piece-slide & Full-Screen mode */
+.gt-side-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.gt-side-label {
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-right: 2px;
+}
+.gt-workspace.is-fullscreen .gt-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  gap: 0;
+}
+.gt-workspace.is-fullscreen .gt-head,
+.gt-workspace.is-fullscreen .gt-pills,
+.gt-workspace.is-fullscreen .gt-toolbar,
+.gt-workspace.is-fullscreen .gt-side-bar,
+.gt-workspace.is-fullscreen .gt-rules,
+.gt-workspace.is-fullscreen .gt-status {
+  display: none !important;
+}
+.gt-workspace.is-fullscreen .gt-board-stage {
+  width: min(calc(100vw - 20px), calc(100dvh - 160px));
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+}
+.gt-fs-dock {
+  justify-content: space-between;
+  gap: 8px;
+}
+.gt-fs-dock-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+@keyframes gtIdlePulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+.gt-idle-hint {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gtIdlePulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt-idle-hint {
+    animation: none;
+    opacity: 0.9;
+  }
+}
+.gt-slide-ghost {
+  pointer-events: none;
+}
+
 /* ============================================================
  * LIBRARY EXPANSION — CPDV | KJV Toggle & Book of Common Prayer
  * ============================================================ */

@@ -1,6 +1,6 @@
 import { onEnter } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
-import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeyShared } from '../core/audio.js';
+import { audioCtx, chimesEnabled, ensureAudio, playChime, playClarsachPluck, onMuteChange, AbbeyShared } from '../core/audio.js';
 import { showToast, unlockRefreshCallbacks, getUnlockMetrics, HEARTH_AIR_CATALOG, isHearthAirUnlocked } from '../core/unlocks.js';
 import { NOTE_NAMES, midiToFreq, midiToName, midiClass, REPERTOIRE, PACE_BPM, HEARTH_PRESETS } from '../data/airs-data.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
@@ -169,7 +169,14 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  if (!hearthMaster) {
  hearthMaster = ctx.createGain();
  hearthMaster.gain.setValueAtTime(getTargetHearthMaster(), ctx.currentTime);
- hearthMaster.connect(ctx.destination);
+ const masterComp = ctx.createDynamicsCompressor();
+ masterComp.threshold.value = -16;
+ masterComp.knee.value = 18;
+ masterComp.ratio.value = 3.0;
+ masterComp.attack.value = 0.01;
+ masterComp.release.value = 0.2;
+ hearthMaster.connect(masterComp);
+ masterComp.connect(ctx.destination);
 
  reverbNode = ctx.createConvolver();
  reverbNode.buffer = buildStoneHallImpulse(ctx, 2.6);
@@ -312,16 +319,10 @@ import { getStoneTexture, getOakTexture, clearTextureCache, loadIlluminatedImage
  function pluckMidi(midi, vel = 0.78, delaySec = 0, visual = true, allowWhenPaused = false) {
  if (!allowWhenPaused && !harpPlaying) return;
  if (!ensureHearthAudio() || !harpBus || !audioCtx) return;
- const now = audioCtx.currentTime;
- const startAt = now + Math.max(0, delaySec);
- const src = audioCtx.createBufferSource();
- src.buffer = getKarplusBuffer(midiToFreq(midi));
- const g = audioCtx.createGain();
- const v = Math.max(0.05, Math.min(1.0, vel)) * 0.42;
- g.gain.setValueAtTime(v, startAt);
- src.connect(g);
- g.connect(harpBus);
- src.start(startAt);
+ const freq = midiToFreq(midi);
+ const dur = Math.max(2.2, Math.min(4.0, 4.0 - (freq - 110.0) * 0.0032));
+ const v = Math.max(0.08, Math.min(1.0, vel));
+ playClarsachPluck(freq, v, dur, { delaySec: Math.max(0, delaySec), destination: harpBus });
 
  if (visual) {
  if (delaySec <= 0.015) { triggerStringVisualByMidi(midi, vel); updateChordReadout(null, midi); }

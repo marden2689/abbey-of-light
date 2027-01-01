@@ -354,6 +354,9 @@ import { emitGardenEvent } from '../core/garden-events.js';
  const len = echoSeq.length;
  if (len > gStats.echoBest) { gStats.echoBest = len; saveStats(); }
  setStatus(`Round ${len} echoed cleanly! Listen for the next chime...`);
+ if (len === 1 || len % 3 === 0) {
+ showToast(`✦ Carillon Echo — Round ${len} complete!`);
+ }
  echoBusy = true;
  setTimeout(() => {
  echoSeq.push(Math.floor(Math.random() * 5));
@@ -365,6 +368,7 @@ import { emitGardenEvent } from '../core/garden-events.js';
  softMiss();
  flashEl(b, 'miss', 520);
  setStatus(`Gentle miss on chime ${echoStep + 1}. Tap Replay to hear it again, or Start anew.`);
+ showToast('Better luck next time!');
  echoStep = 0;
  }
  });
@@ -421,11 +425,13 @@ import { emitGardenEvent } from '../core/garden-events.js';
  ringSlot(chAlt[i], 1.8, 0.78);
  flashEl(b);
  setStatus(`Correct — Beat ${i + 1} changed! Tap New Phrase to listen again.`);
+ showToast(`✦ Spot the Change — Beat ${i + 1} found!`);
  chTarget = -1;
  } else {
  softMiss();
  flashEl(b, 'miss', 500);
  setStatus(`Not Beat ${i + 1}. Tap Hear Again to compare the two phrases.`);
+ showToast('Better luck next time!');
  }
  });
  changesWrap.appendChild(b);

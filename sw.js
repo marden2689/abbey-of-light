@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v84';
-const MEDIA_CACHE = 'abbey-of-light-media-v17';
+const CODE_CACHE = 'abbey-of-light-code-v85';
+const MEDIA_CACHE = 'abbey-of-light-media-v18';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -149,6 +149,7 @@ const MEDIA_ASSETS = [
   './assets/illuminated/computus/computus_sun_handle.webp',
   './assets/illuminated/courtyard/courtyard_base.webp',
   './assets/illuminated/door/door-arch-chapel-reveal.webp',
+  './assets/illuminated/door/door-edge-grain.webp',
   './assets/illuminated/door/door-entrance.webp',
   './assets/illuminated/door/door-knocker-ring.webp',
   './assets/illuminated/door/door-leaf-left-closed.webp',

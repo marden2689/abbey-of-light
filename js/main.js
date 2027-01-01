@@ -200,18 +200,22 @@ function bootAbbey() {
  }, 2950);
  }
 
+ let lastRingSide = 'right';
  function handleKnock(e) {
  if (opening) return;
  knocks += 1;
- let sideClass = knocks % 2 === 1 ? 'knock-right' : 'knock-left';
- if (e && typeof e.clientX === 'number' && stage.getBoundingClientRect) {
- const rect = stage.getBoundingClientRect();
+ const doorsEl = stage.querySelector('.entry-doors-wrap') || stage;
+ let side = lastRingSide === 'left' ? 'right' : 'left';
+ if (e && typeof e.clientX === 'number' && doorsEl.getBoundingClientRect) {
+ const rect = doorsEl.getBoundingClientRect();
  if (rect.width > 0) {
  const relX = (e.clientX - rect.left) / rect.width;
- if (relX < 0.46) sideClass = 'knock-left';
- else if (relX > 0.54) sideClass = 'knock-right';
+ if (relX < 0.44) side = 'left';
+ else if (relX > 0.56) side = 'right';
  }
  }
+ lastRingSide = side;
+ const sideClass = side === 'left' ? 'knock-left' : 'knock-right';
  playOakKnock(knocks);
  if (navigator.vibrate) {
  try { navigator.vibrate(25); } catch (err) {}

@@ -809,7 +809,9 @@ import { getTaperCount, consumeTaper, onTaperChange, setPendingApiaryGame } from
  saveState();
  }
  const isBuiltin = ['rose', 'wheel', 'oculus', 'chalice', 'chirho', 'livesky', 'liturgical'].includes(mountedId);
- const winCanvas = (!isBuiltin && window.AbbeyShared && window.AbbeyShared.getWindowCanvasById)
+ const winObj = !isBuiltin ? WINS.find(w => w.id === mountedId) : null;
+ const useCircularOculusWebp = Boolean(isIlluminated() && winObj && winObj.asset);
+ const winCanvas = (!isBuiltin && !useCircularOculusWebp && window.AbbeyShared && window.AbbeyShared.getWindowCanvasById)
  ? window.AbbeyShared.getWindowCanvasById(mountedId) : null;
 
  const BUILTIN_WINDOW_ASSETS = {
@@ -845,14 +847,28 @@ import { getTaperCount, consumeTaper, onTaperChange, setPendingApiaryGame } from
  const plateWrap = document.getElementById('chapelPlateWrap');
  const builtinImg = document.getElementById('chapelBuiltinImg');
  const glintEl = document.getElementById('chapelGlassGlint');
- const palette = (!isBuiltin && window.AbbeyShared && window.AbbeyShared.getWindowPaletteById)
- ? window.AbbeyShared.getWindowPaletteById(mountedId) : null;
+ const palette = winObj ? { bg: winObj.bg, c1: winObj.c1, c2: winObj.c2, c3: winObj.c3 }
+ : ((!isBuiltin && window.AbbeyShared && window.AbbeyShared.getWindowPaletteById)
+ ? window.AbbeyShared.getWindowPaletteById(mountedId) : null);
  const tintHex = palette ? palette.c1 : (astro ? astro.seasonHex : '#e0a826');
  const tintSec = palette ? palette.c2 : (astro ? astro.skyBot : '#244b8f');
 
- if (winCanvas && mountedCanvas && mountedWrap) {
+ if (useCircularOculusWebp && builtinImg) {
+ // Illuminated Mode: dedicated circular rose window (never square 4x4 puzzle pane)
+ const oculusSrc = `./assets/illuminated/chapel_oculus/${winObj.asset}`;
  roseSvg.classList.add('hidden');
- if (builtinImg) builtinImg.classList.add('hidden');
+ if (mountedWrap) mountedWrap.classList.add('hidden');
+ if (plateWrap) plateWrap.classList.add('hidden');
+ if (builtinImg.getAttribute('src') !== oculusSrc) builtinImg.setAttribute('src', oculusSrc);
+ builtinImg.alt = `${winObj.name} circular stained-glass window`;
+ builtinImg.classList.add('is-oculus-disc');
+ builtinImg.classList.remove('hidden');
+ } else if (winCanvas && mountedCanvas && mountedWrap) {
+ roseSvg.classList.add('hidden');
+ if (builtinImg) {
+ builtinImg.classList.remove('is-oculus-disc');
+ builtinImg.classList.add('hidden');
+ }
  if (plateWrap) plateWrap.classList.add('hidden');
  mountedWrap.classList.remove('hidden');
  const mctx = mountedCanvas.getContext('2d');
@@ -891,7 +907,6 @@ import { getTaperCount, consumeTaper, onTaperChange, setPendingApiaryGame } from
  }
  mctx.restore();
  }
- // Illuminated Mode: crisp, unobstructed artwork — zero milky haze wash & zero horizontal saddle bars
  } else {
  const builtinKey = isBuiltin ? mountedId : 'rose';
  const webpSrc = (isIlluminated() && builtinImg) ? resolveBuiltinWindowWebp(builtinKey, astro) : null;
@@ -899,11 +914,15 @@ import { getTaperCount, consumeTaper, onTaperChange, setPendingApiaryGame } from
  if (plateWrap) plateWrap.classList.add('hidden');
  if (webpSrc && builtinImg) {
  roseSvg.classList.add('hidden');
+ builtinImg.classList.remove('is-oculus-disc');
  if (builtinImg.getAttribute('src') !== webpSrc) builtinImg.setAttribute('src', webpSrc);
  builtinImg.alt = `${builtinKey === 'liturgical' ? ((astro && astro.seasonName) || 'Liturgical') : builtinKey} stained-glass window`;
  builtinImg.classList.remove('hidden');
  } else {
- if (builtinImg) builtinImg.classList.add('hidden');
+ if (builtinImg) {
+ builtinImg.classList.remove('is-oculus-disc');
+ builtinImg.classList.add('hidden');
+ }
  roseSvg.classList.remove('hidden');
  renderRoseSvg(ratio, astro, builtinKey);
  }

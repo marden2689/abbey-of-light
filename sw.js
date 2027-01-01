@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v88';
-const MEDIA_CACHE = 'abbey-of-light-media-v20';
+const CODE_CACHE = 'abbey-of-light-code-v89';
+const MEDIA_CACHE = 'abbey-of-light-media-v21';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -143,6 +143,42 @@ const MEDIA_ASSETS = [
   './assets/illuminated/chapel/chapel-ribbon-purple.webp',
   './assets/illuminated/chapel/chapel-ribbon-red.webp',
   './assets/illuminated/chapel/chapel-sanctuary-lamp.webp',
+  './assets/illuminated/chapel_oculus/ch1_01_rose_of_iona.webp',
+  './assets/illuminated/chapel_oculus/ch1_02_celtic_cross.webp',
+  './assets/illuminated/chapel_oculus/ch1_03_trinity_knot.webp',
+  './assets/illuminated/chapel_oculus/ch1_04_star_of_iona.webp',
+  './assets/illuminated/chapel_oculus/ch1_05_abbey_lancet.webp',
+  './assets/illuminated/chapel_oculus/ch1_06_chi_rho_light.webp',
+  './assets/illuminated/chapel_oculus/ch1_07_chalice_rose.webp',
+  './assets/illuminated/chapel_oculus/ch1_08_rose_of_light.webp',
+  './assets/illuminated/chapel_oculus/ch1_09_vespers_star.webp',
+  './assets/illuminated/chapel_oculus/ch1_10_tree_of_life.webp',
+  './assets/illuminated/chapel_oculus/ch1_11_lindisfarne_shield.webp',
+  './assets/illuminated/chapel_oculus/ch1_12_crown_of_dawn.webp',
+  './assets/illuminated/chapel_oculus/ch2_13_wheel_of_durham.webp',
+  './assets/illuminated/chapel_oculus/ch2_14_abbey_nave_rose.webp',
+  './assets/illuminated/chapel_oculus/ch2_15_st_brigids_cross.webp',
+  './assets/illuminated/chapel_oculus/ch2_16_golden_vesica.webp',
+  './assets/illuminated/chapel_oculus/ch2_17_twin_lancets.webp',
+  './assets/illuminated/chapel_oculus/ch2_18_royal_chi_rho.webp',
+  './assets/illuminated/chapel_oculus/ch2_19_chalice_of_light.webp',
+  './assets/illuminated/chapel_oculus/ch2_20_compline_oculus.webp',
+  './assets/illuminated/chapel_oculus/ch2_21_solar_compass.webp',
+  './assets/illuminated/chapel_oculus/ch2_22_cloister_vine.webp',
+  './assets/illuminated/chapel_oculus/ch2_23_high_altar_shield.webp',
+  './assets/illuminated/chapel_oculus/ch2_24_cathedral_crown.webp',
+  './assets/illuminated/chapel_oculus/ch3_25_rose_of_chartres.webp',
+  './assets/illuminated/chapel_oculus/ch3_26_imperial_star.webp',
+  './assets/illuminated/chapel_oculus/ch3_27_jeweled_high_cross.webp',
+  './assets/illuminated/chapel_oculus/ch3_28_triple_glory.webp',
+  './assets/illuminated/chapel_oculus/ch3_29_sanctuary_archway.webp',
+  './assets/illuminated/chapel_oculus/ch3_30_aureate_chi_rho.webp',
+  './assets/illuminated/chapel_oculus/ch3_31_grail_of_iona.webp',
+  './assets/illuminated/chapel_oculus/ch3_32_midnight_galaxy.webp',
+  './assets/illuminated/chapel_oculus/ch3_33_radiant_compass.webp',
+  './assets/illuminated/chapel_oculus/ch3_34_garden_of_paradise.webp',
+  './assets/illuminated/chapel_oculus/ch3_35_banner_of_peace.webp',
+  './assets/illuminated/chapel_oculus/ch3_36_abbey_of_light_rose.webp',
   './assets/illuminated/cloister/cloister_base.webp',
   './assets/illuminated/cloister/cloister_basin_flowing.webp',
   './assets/illuminated/cloister/cloister_lantern_lit.webp',

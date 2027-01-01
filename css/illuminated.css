@@ -206,6 +206,8 @@
   background-position: center;
   background-size: 100% 100%;
   overflow: hidden;
+  transform: scale(1.06);
+  transform-origin: center center;
 }
 
 @media (min-aspect-ratio: 756 / 1344) and (max-aspect-ratio: 5 / 6) {
@@ -213,6 +215,7 @@
     width: 100%;
     height: auto;
     aspect-ratio: 756 / 1344;
+    transform: scale(1.05);
   }
 }
 
@@ -221,8 +224,9 @@
     width: auto;
     height: 100%;
     aspect-ratio: 756 / 1344;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    transform: scale(1.08);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
   }
 }
 
@@ -309,23 +313,35 @@
     inset 0 0 24px rgba(0, 0, 0, 0.65);
 }
 
-/* 3D inner slab thickness edge visible along meeting edge as doors swing open */
+/* 3D inner oak-slab thickness edge visible along meeting stile as doors swing open */
 [data-visual="illuminated"] .entry-door-leaf::after {
   content: "";
   position: absolute;
   top: 2%;
   bottom: 0;
-  width: 10px;
+  width: clamp(14px, 3.8vw, 20px);
   pointer-events: none;
   backface-visibility: visible;
-  background: linear-gradient(
-    90deg,
-    #1c1109 0%,
-    #362213 38%,
-    #52351e 72%,
-    rgba(244, 184, 88, 0.52) 100%
-  );
-  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.62);
+  transform-style: preserve-3d;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(12, 7, 4, 0.28) 0px,
+      rgba(12, 7, 4, 0.28) 1px,
+      rgba(92, 60, 32, 0.08) 2px,
+      transparent 7px
+    ),
+    linear-gradient(
+      90deg,
+      #140c06 0%,
+      #2b1b10 30%,
+      #4a301b 66%,
+      #6a4626 86%,
+      rgba(248, 194, 98, 0.62) 100%
+    );
+  box-shadow:
+    inset 0 0 8px rgba(0, 0, 0, 0.72),
+    inset -1px 0 0 rgba(255, 214, 132, 0.28);
 }
 
 [data-visual="illuminated"] .entry-door-leaf.left::after {
@@ -338,24 +354,33 @@
   left: 0;
   transform-origin: left center;
   transform: rotateY(-90deg);
-  background: linear-gradient(
-    270deg,
-    #1c1109 0%,
-    #362213 38%,
-    #52351e 72%,
-    rgba(244, 184, 88, 0.52) 100%
-  );
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(12, 7, 4, 0.28) 0px,
+      rgba(12, 7, 4, 0.28) 1px,
+      rgba(92, 60, 32, 0.08) 2px,
+      transparent 7px
+    ),
+    linear-gradient(
+      270deg,
+      #140c06 0%,
+      #2b1b10 30%,
+      #4a301b 66%,
+      #6a4626 86%,
+      rgba(248, 194, 98, 0.62) 100%
+    );
 }
 
-/* Slightly pull open angle so thick inner timber edge reads clearly with foreshortening shadow */
+/* Heavy inward timber pivot revealing solid beveled inner stile edge with deep jamb shadow */
 [data-visual="illuminated"] .abbey-entry-overlay.opening .entry-door-leaf.left {
-  transform: perspective(900px) rotateY(-76deg);
-  box-shadow: inset -10px 0 18px rgba(0, 0, 0, 0.72), 10px 0 28px rgba(0, 0, 0, 0.62);
+  transform: rotateY(-74deg);
+  box-shadow: inset -12px 0 22px rgba(0, 0, 0, 0.76), 14px 0 32px rgba(0, 0, 0, 0.68);
 }
 
 [data-visual="illuminated"] .abbey-entry-overlay.opening .entry-door-leaf.right {
-  transform: perspective(900px) rotateY(76deg);
-  box-shadow: inset 10px 0 18px rgba(0, 0, 0, 0.72), -10px 0 28px rgba(0, 0, 0, 0.62);
+  transform: rotateY(74deg);
+  box-shadow: inset 12px 0 22px rgba(0, 0, 0, 0.76), -14px 0 32px rgba(0, 0, 0, 0.68);
 }
 
 /* Swap flat yellow knocker circles for forged brass ring knockers with backplates */
@@ -1436,10 +1461,13 @@
   height: 43.38%;
   border-radius: 50% 50% 2px 2px / 29.5% 29.5% 2px 2px;
   z-index: 2;
+  perspective: 1200px;
+  transform-style: preserve-3d;
 }
 
 [data-visual="illuminated"] .entry-door-leaf {
-  overflow: hidden;
+  overflow: visible;
+  transform-style: preserve-3d;
   z-index: 1;
   background-color: #1c120b;
   background-image: url("../assets/illuminated/door/door-entrance.webp");
@@ -1451,11 +1479,13 @@
 [data-visual="illuminated"] .entry-door-leaf.left {
   background-position: 35.27% 57.03%;
   border-right: 1px solid rgba(10, 6, 4, 0.75);
+  border-top-left-radius: 100% 29.5%;
 }
 
 [data-visual="illuminated"] .entry-door-leaf.right {
   background-position: 64.73% 57.03%;
   border-left: 1px solid rgba(10, 6, 4, 0.75);
+  border-top-right-radius: 100% 29.5%;
 }
 
 /* Hide redundant mismatched strap/knocker overlays — door-entrance.webp includes real forged iron knockers & hinges */
@@ -1466,64 +1496,51 @@
   display: none !important;
 }
 
-/* Photorealistic baked-knocker strike patch (same door-entrance.webp pixels, zero glow/vector seam).
- * Knocker centers inside each 172x583 leaf: Left (79.1%, 61.4%), Right (20.9%, 61.4%). */
+/* Seamless full-leaf impact recoil + subtle warm amber micro-shockwave sheen (zero circular cutout over wood grain) */
 [data-visual="illuminated"] .entry-door-leaf::before {
   content: "";
   position: absolute;
-  top: 56.5%;
-  width: 30%;
-  height: 9.8%;
-  border-radius: 50%;
-  background-image: url("../assets/illuminated/door/door-entrance.webp");
-  background-repeat: no-repeat;
-  background-size: 1465% 2352%;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 79% 61%, rgba(246, 198, 112, 0.34) 0%, rgba(214, 148, 62, 0.14) 24%, rgba(0, 0, 0, 0) 56%);
+  mix-blend-mode: screen;
   pointer-events: none;
   z-index: 3;
-  transform-origin: 50% 18%;
   opacity: 0;
-  will-change: transform, opacity, filter;
-}
-
-[data-visual="illuminated"] .entry-door-leaf.left::before {
-  left: 64.1%;
-  background-position: 45.2% 59.0%;
+  will-change: transform, opacity;
 }
 
 [data-visual="illuminated"] .entry-door-leaf.right::before {
-  left: 5.9%;
-  background-position: 54.8% 59.0%;
+  background: radial-gradient(circle at 21% 61%, rgba(246, 198, 112, 0.34) 0%, rgba(214, 148, 62, 0.14) 24%, rgba(0, 0, 0, 0) 56%);
 }
 
 [data-visual="illuminated"] .entry-door-stage.knock-thud .entry-door-leaf::before {
-  animation: illumKnockerStrike 0.30s cubic-bezier(0.25, 0.72, 0.34, 1) forwards;
+  animation: illumKnockShockwave 0.42s cubic-bezier(0.22, 0.72, 0.32, 1) forwards;
 }
 
-@keyframes illumKnockerStrike {
-  0% {
-    opacity: 0.96;
-    transform: translateY(0) scale(1) rotateX(0deg);
-    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
-  }
-  28% {
-    opacity: 1;
-    transform: translateY(-10%) scale(1.10) rotateX(22deg);
-    filter: drop-shadow(0 9px 7px rgba(0, 0, 0, 0.78));
-  }
-  58% {
-    opacity: 1;
-    transform: translateY(3%) scale(0.95) rotateX(-5deg);
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85)) brightness(0.94);
-  }
-  80% {
-    opacity: 0.92;
-    transform: translateY(-1.5%) scale(1.02) rotateX(3deg);
-    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.52));
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(0) scale(1) rotateX(0deg);
-    filter: none;
+[data-visual="illuminated"] .entry-door-stage.knock-thud .entry-doors-wrap {
+  animation: illumOakRecoil 0.32s cubic-bezier(0.24, 0.8, 0.34, 1);
+}
+
+@keyframes illumOakRecoil {
+  0%   { transform: translateZ(0) scale(1); }
+  22%  { transform: translateZ(-14px) scale(0.986) translateY(1px); }
+  46%  { transform: translateZ(-4px) scale(0.996) translateY(-0.5px); }
+  68%  { transform: translateZ(-8px) scale(0.993); }
+  100% { transform: translateZ(0) scale(1); }
+}
+
+@keyframes illumKnockShockwave {
+  0%   { opacity: 0; transform: scale(0.92); }
+  18%  { opacity: 0.75; transform: scale(1.0); }
+  55%  { opacity: 0.28; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-visual="illuminated"] .entry-door-stage.knock-thud .entry-doors-wrap,
+  [data-visual="illuminated"] .entry-door-stage.knock-thud .entry-door-leaf::before {
+    animation: none;
   }
 }
 
@@ -2928,4 +2945,388 @@
   background: #e9d9b7;
   border-color: rgba(201, 157, 66, 0.62);
 }
+
+/* ============================================================
+ * WAVE 14: BELFRY LIVE-SKY HERO, OCEAN VISTA & ANIMATED HEARTH
+ * ============================================================ */
+
+/* --- Belfry 16:9 Live-Sky Hero Plate & Swinging Bell Sprite --- */
+.belfry-hero-card {
+  width: 100%;
+}
+.belfry-hero-stage {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #14111d;
+  border: 1px solid rgba(224, 168, 38, 0.28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  -webkit-tap-highlight-color: transparent;
+}
+.belfry-hero-stage:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+.belfry-illum-sky,
+.belfry-swing-pivot,
+.belfry-illum-base,
+.belfry-hero-waves {
+  display: none;
+}
+.belfry-classic-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+[data-visual="illuminated"] .belfry-classic-svg {
+  display: none;
+}
+[data-visual="illuminated"] .belfry-hero-stage {
+  border-color: rgba(201, 157, 66, 0.44);
+  background: #0d0b0a;
+}
+[data-visual="illuminated"] .belfry-illum-sky {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+[data-visual="illuminated"] .belfry-illum-sky .illum-moon-wrap {
+  width: clamp(20px, 4.4%, 36px);
+}
+[data-visual="illuminated"] .belfry-swing-pivot {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 27.8%;
+  height: 42%;
+  aspect-ratio: 420 / 500;
+  transform: translateX(-50%) rotate(0deg);
+  transform-origin: 50% 4%;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+[data-visual="illuminated"] .belfry-swing-pivot.bell-swinging {
+  animation: belfrySpriteSwing 4.6s cubic-bezier(0.22, 0.72, 0.30, 1) 1 both;
+}
+@keyframes belfrySpriteSwing {
+  0%   { transform: translateX(-50%) rotate(0deg); }
+  13%  { transform: translateX(-50%) rotate(26deg); }
+  30%  { transform: translateX(-50%) rotate(-22deg); }
+  48%  { transform: translateX(-50%) rotate(16deg); }
+  66%  { transform: translateX(-50%) rotate(-11deg); }
+  82%  { transform: translateX(-50%) rotate(6deg); }
+  93%  { transform: translateX(-50%) rotate(-2.5deg); }
+  100% { transform: translateX(-50%) rotate(0deg); }
+}
+[data-visual="illuminated"] .belfry-swing-bell-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+[data-visual="illuminated"] .belfry-illum-base {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 3;
+  pointer-events: none;
+  transition: filter 0.6s ease;
+}
+/* Synced Day/Night atmospheric grading matching Grounds scenes */
+[data-visual="illuminated"] [data-sky-phase="dawn"] .belfry-illum-base {
+  filter: brightness(0.92) saturate(0.98) sepia(0.08);
+}
+[data-visual="illuminated"] [data-sky-phase="day"] .belfry-illum-base {
+  filter: brightness(1.0) saturate(1.0);
+}
+[data-visual="illuminated"] [data-sky-phase="dusk"] .belfry-illum-base {
+  filter: brightness(0.76) saturate(0.94) sepia(0.16) hue-rotate(-8deg);
+}
+[data-visual="illuminated"] [data-sky-phase="night"] .belfry-illum-base {
+  filter: brightness(0.56) saturate(0.78) hue-rotate(-14deg);
+}
+
+[data-visual="illuminated"] .belfry-hero-waves {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: 18%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: none;
+}
+.belfry-hero-wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(247, 214, 130, 0.72);
+  opacity: 0;
+}
+.belfry-hero-wave.radiate {
+  animation: belfryHeroWave 2.1s ease-out forwards;
+}
+.belfry-hero-wave.w2 { animation-delay: 0.28s; }
+.belfry-hero-wave.w3 { animation-delay: 0.56s; }
+@keyframes belfryHeroWave {
+  0%   { transform: scale(0.75); opacity: 0.72; }
+  100% { transform: scale(2.85); opacity: 0; }
+}
+
+/* 6 Bell Medallion Voice Picker Cards */
+.belfry-bell-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (min-width: 560px) {
+  .belfry-bell-selector {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.belfry-medallion-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(224, 168, 38, 0.22);
+  background: rgba(18, 14, 28, 0.68);
+  color: var(--ivory);
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-size: 0.68rem;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+.belfry-medallion-btn:hover:not(:disabled) {
+  border-color: rgba(247, 214, 130, 0.55);
+  transform: translateY(-1px);
+}
+.belfry-medallion-btn.active {
+  border-color: rgba(247, 214, 130, 0.85);
+  background: rgba(224, 168, 38, 0.2);
+  box-shadow: 0 0 12px rgba(224, 168, 38, 0.25);
+}
+.belfry-medallion-btn.is-locked {
+  opacity: 0.56;
+  cursor: default;
+}
+.belfry-medallion-thumb {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(214, 174, 92, 0.55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+[data-visual="illuminated"] .belfry-medallion-thumb {
+  display: block;
+}
+.belfry-medallion-btn.is-locked .belfry-medallion-thumb {
+  filter: grayscale(0.85) brightness(0.65);
+}
+.belfry-medallion-swatch {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(247, 214, 130, 0.55);
+  box-shadow: inset 0 -4px 6px rgba(0, 0, 0, 0.35);
+}
+[data-visual="illuminated"] .belfry-medallion-swatch {
+  display: none;
+}
+.belfry-medallion-name {
+  text-align: center;
+  line-height: 1.2;
+}
+.belfry-medallion-lock {
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+
+/* --- Cloister Full-Screen Unobstructed Ocean Vista Takeover --- */
+.ocean-vista-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: #0a111e;
+  touch-action: manipulation;
+  user-select: none;
+}
+.ocean-vista-overlay.hidden {
+  display: none !important;
+}
+.vista-illum-sky,
+.vista-illum-base,
+.vista-water-tint {
+  display: none;
+}
+.vista-classic-view {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.vista-classic-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+[data-visual="illuminated"] .vista-classic-view {
+  display: none;
+}
+[data-visual="illuminated"] .vista-illum-sky {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+[data-visual="illuminated"] .vista-illum-sky .illum-sky-layer {
+  z-index: 1;
+}
+[data-visual="illuminated"] .vista-illum-sky .illum-moon-wrap {
+  width: clamp(28px, 4.9%, 44px);
+}
+[data-visual="illuminated"] .vista-illum-base {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 2;
+  pointer-events: none;
+  transition: filter 0.6s ease;
+}
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="dawn"] .vista-illum-base {
+  filter: brightness(0.88) saturate(0.95) sepia(0.12);
+}
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="day"] .vista-illum-base {
+  filter: brightness(1.0) saturate(1.02);
+}
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="dusk"] .vista-illum-base {
+  filter: brightness(0.76) saturate(0.92) sepia(0.18) hue-rotate(-10deg);
+}
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="night"] .vista-illum-base {
+  filter: brightness(0.52) saturate(0.74) hue-rotate(-14deg);
+}
+.vista-shimmer-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+[data-visual="illuminated"] .vista-water-tint {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50.2%;
+  bottom: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(16, 26, 44, 0.24) 0%, rgba(16, 26, 44, 0) 14%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="night"] .vista-water-tint,
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="dusk"] .vista-water-tint {
+  opacity: 1;
+}
+.vista-hud {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(10, 14, 22, 0.72);
+  border: 1px solid rgba(247, 214, 130, 0.34);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.45s ease;
+}
+.ocean-vista-overlay.is-still .vista-hud {
+  opacity: 0;
+  pointer-events: none;
+}
+.vista-hud-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vista-hud-title {
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-light);
+}
+.vista-hud-phase {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.76rem;
+  color: var(--ivory);
+  opacity: 0.86;
+}
+.vista-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* --- Hearth Seamless Animated Fire Loop Layer --- */
+[data-visual="illuminated"] .illum-hearth-animated {
+  z-index: 4;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  opacity: 0.55;
+  transition: opacity 0.45s ease, filter 0.45s ease;
+}
+[data-visual="illuminated"] .illum-hearth-stack.is-stoked .illum-hearth-animated {
+  opacity: 1;
+  filter: brightness(1.24) saturate(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-visual="illuminated"] .belfry-swing-pivot.bell-swinging,
+  .belfry-hero-wave.radiate {
+    animation: none;
+  }
+  .vista-hud,
+  [data-visual="illuminated"] .belfry-illum-base,
+  [data-visual="illuminated"] .vista-illum-base {
+    transition: none;
+  }
+}
+
 

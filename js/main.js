@@ -95,41 +95,88 @@ function bootAbbey() {
  if (!ctx) return;
  try {
  const now = ctx.currentTime;
- // Low hollow-oak body thud
- const osc = ctx.createOscillator();
- const gain = ctx.createGain();
- osc.type = 'triangle';
- const baseF = 115 + (step - 1) * 14;
- osc.frequency.setValueAtTime(baseF * 1.45, now);
- osc.frequency.exponentialRampToValueAtTime(baseF * 0.62, now + 0.085);
- gain.gain.setValueAtTime(0.001, now);
- gain.gain.linearRampToValueAtTime(0.28, now + 0.006);
- gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
- osc.connect(gain);
- gain.connect(ctx.destination);
- osc.start(now);
- osc.stop(now + 0.16);
+ const baseF = 58 + (step - 1) * 7; // deep 58–72 Hz medieval oak body
 
- // Crisp knuckle transient noise
- const len = Math.floor(ctx.sampleRate * 0.045);
- const buf = ctx.createBuffer(1, len, ctx.sampleRate);
- const d = buf.getChannelData(0);
- for (let i = 0; i < len; i++) {
- d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+ // 1. Weighted sub/wood resonant body (sine + filtered triangle)
+ const sub = ctx.createOscillator();
+ const subG = ctx.createGain();
+ sub.type = 'sine';
+ sub.frequency.setValueAtTime(baseF * 1.42, now);
+ sub.frequency.exponentialRampToValueAtTime(Math.max(48, baseF * 0.84), now + 0.14);
+ subG.gain.setValueAtTime(0.0001, now);
+ subG.gain.linearRampToValueAtTime(0.42, now + 0.009);
+ subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+ sub.connect(subG);
+ subG.connect(ctx.destination);
+ sub.start(now);
+ sub.stop(now + 0.26);
+
+ const body = ctx.createOscillator();
+ const bodyLp = ctx.createBiquadFilter();
+ const bodyG = ctx.createGain();
+ body.type = 'triangle';
+ body.frequency.setValueAtTime(baseF * 2.05, now);
+ body.frequency.exponentialRampToValueAtTime(baseF * 1.08, now + 0.095);
+ bodyLp.type = 'lowpass';
+ bodyLp.frequency.setValueAtTime(240, now);
+ bodyG.gain.setValueAtTime(0.0001, now);
+ bodyG.gain.linearRampToValueAtTime(0.24, now + 0.008);
+ bodyG.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+ body.connect(bodyLp);
+ bodyLp.connect(bodyG);
+ bodyG.connect(ctx.destination);
+ body.start(now);
+ body.stop(now + 0.18);
+
+ // 2. Tight muted low-mid timber transient (no sharp/tinny click)
+ const tLen = Math.floor(ctx.sampleRate * 0.055);
+ const tBuf = ctx.createBuffer(1, tLen, ctx.sampleRate);
+ const td = tBuf.getChannelData(0);
+ for (let i = 0; i < tLen; i++) {
+ td[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / tLen, 2.8);
  }
- const src = ctx.createBufferSource();
- src.buffer = buf;
- const bp = ctx.createBiquadFilter();
- bp.type = 'bandpass';
- bp.frequency.setValueAtTime(420 + (step - 1) * 55, now);
- bp.Q.value = 1.8;
- const ng = ctx.createGain();
- ng.gain.setValueAtTime(0.22, now);
- ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
- src.connect(bp);
- bp.connect(ng);
- ng.connect(ctx.destination);
- src.start(now);
+ const tSrc = ctx.createBufferSource();
+ tSrc.buffer = tBuf;
+ const tBp = ctx.createBiquadFilter();
+ tBp.type = 'bandpass';
+ tBp.frequency.setValueAtTime(195 + (step - 1) * 18, now);
+ tBp.Q.value = 1.15;
+ const tLp = ctx.createBiquadFilter();
+ tLp.type = 'lowpass';
+ tLp.frequency.setValueAtTime(480, now);
+ const tG = ctx.createGain();
+ tG.gain.setValueAtTime(0.20, now);
+ tG.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+ tSrc.connect(tBp);
+ tBp.connect(tLp);
+ tLp.connect(tG);
+ tG.connect(ctx.destination);
+ tSrc.start(now);
+
+ // 3. Short subdued stone-porch acoustic decay tail
+ const rLen = Math.floor(ctx.sampleRate * 0.34);
+ const rBuf = ctx.createBuffer(1, rLen, ctx.sampleRate);
+ const rd = rBuf.getChannelData(0);
+ let last = 0;
+ for (let i = 0; i < rLen; i++) {
+ const w = (Math.random() * 2 - 1);
+ last = (last + 0.09 * w) / 1.09;
+ const env = Math.pow(1 - i / rLen, 2.6);
+ rd[i] = last * 2.2 * env;
+ }
+ const rSrc = ctx.createBufferSource();
+ rSrc.buffer = rBuf;
+ const rLp = ctx.createBiquadFilter();
+ rLp.type = 'lowpass';
+ rLp.frequency.setValueAtTime(220, now);
+ const rG = ctx.createGain();
+ rG.gain.setValueAtTime(0.0001, now);
+ rG.gain.linearRampToValueAtTime(0.11, now + 0.025);
+ rG.gain.exponentialRampToValueAtTime(0.0001, now + 0.33);
+ rSrc.connect(rLp);
+ rLp.connect(rG);
+ rG.connect(ctx.destination);
+ rSrc.start(now + 0.018);
  } catch (e) {}
  }
 

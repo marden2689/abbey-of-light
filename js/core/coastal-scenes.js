@@ -85,6 +85,18 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
   const courtyardMoonLeftPct = 55.0 + nightT * 24.0;
   const courtyardMoonTopPct = 23.0 - Math.sin(nightT * Math.PI) * 10.0;
 
+  // Belfry open sky inside stone arch (belfry_base.webp 1280x720): arch x=[31%..69%], y=[24%..71%]
+  const belfrySunLeftPct = 36.0 + dayT * 28.0;
+  const belfrySunTopPct = 52.0 - Math.sin(dayT * Math.PI) * 14.0;
+  const belfryMoonLeftPct = 37.0 + nightT * 26.0;
+  const belfryMoonTopPct = 50.0 - Math.sin(nightT * Math.PI) * 12.0;
+
+  // Cloister Ocean Vista unobstructed panorama (cloister_ocean_vista.webp 1280x720): horizon y=50.4%
+  const vistaSunLeftPct = 20.0 + dayT * 60.0;
+  const vistaSunTopPct = 40.0 - Math.sin(dayT * Math.PI) * 25.0;
+  const vistaMoonLeftPct = 22.0 + nightT * 56.0;
+  const vistaMoonTopPct = 38.0 - Math.sin(nightT * Math.PI) * 22.0;
+
   // Phase terminator shadow offset: phase=0 (new, full dark), 0.5 (full, clear), <0.5 waxing (shadow left), >0.5 waning (shadow right)
   const p = ((lunarPhase % 1) + 1) % 1;
   const shadowPct = Math.abs(Math.cos(p * Math.PI)) * 100;
@@ -110,6 +122,12 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
       } else if (layer.classList.contains('courtyard-sky')) {
         sun.style.left = `${courtyardSunLeftPct.toFixed(1)}%`;
         sun.style.top = `${courtyardSunTopPct.toFixed(1)}%`;
+      } else if (layer.classList.contains('belfry-sky')) {
+        sun.style.left = `${belfrySunLeftPct.toFixed(1)}%`;
+        sun.style.top = `${belfrySunTopPct.toFixed(1)}%`;
+      } else if (layer.classList.contains('vista-sky')) {
+        sun.style.left = `${vistaSunLeftPct.toFixed(1)}%`;
+        sun.style.top = `${vistaSunTopPct.toFixed(1)}%`;
       } else {
         sun.style.left = `${sunLeftPct.toFixed(1)}%`;
         sun.style.top = `${sunElevPct.toFixed(1)}%`;
@@ -130,6 +148,14 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
         moonWrap.style.left = `${courtyardMoonLeftPct.toFixed(1)}%`;
         moonWrap.style.top = `${courtyardMoonTopPct.toFixed(1)}%`;
         moonWrap.style.right = 'auto';
+      } else if (layer.classList.contains('belfry-sky')) {
+        moonWrap.style.left = `${belfryMoonLeftPct.toFixed(1)}%`;
+        moonWrap.style.top = `${belfryMoonTopPct.toFixed(1)}%`;
+        moonWrap.style.right = 'auto';
+      } else if (layer.classList.contains('vista-sky')) {
+        moonWrap.style.left = `${vistaMoonLeftPct.toFixed(1)}%`;
+        moonWrap.style.top = `${vistaMoonTopPct.toFixed(1)}%`;
+        moonWrap.style.right = 'auto';
       }
     }
     const moon = layer.querySelector('.illum-moon-img');
@@ -148,6 +174,8 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
     document.getElementById('courtyardSceneStage'),
     document.getElementById('apiarySceneStage'),
     document.getElementById('gardenSceneStage'),
+    document.getElementById('belfryHeroStage'),
+    document.getElementById('oceanVistaOverlay'),
     document.getElementById('belfryCanvasWrap') || document.querySelector('#tab-belfry .belfry-stage') || document.getElementById('tab-belfry')
   ];
   fgTargets.forEach(el => {
@@ -362,6 +390,7 @@ function mountHearthStack() {
     <img class="illum-layer-img illum-hearth-base" src="./assets/illuminated/hearth/hearth_base.webp" alt="" decoding="async" loading="lazy" />
     <img class="illum-layer-img illum-hearth-fire illum-hearth-embers" src="./assets/illuminated/hearth/hearth_fire_embers.webp" alt="" decoding="async" loading="lazy" />
     <img class="illum-layer-img illum-hearth-fire illum-hearth-roaring" src="./assets/illuminated/hearth/hearth_fire_roaring.webp" alt="" decoding="async" loading="lazy" />
+    <img class="illum-layer-img illum-hearth-fire illum-hearth-animated" src="./assets/illuminated/hearth/hearth_fire_animated.webp" alt="" decoding="async" loading="lazy" />
     <div class="illum-fire-tongues">
       <span class="illum-tongue t1"></span>
       <span class="illum-tongue t2"></span>
@@ -439,19 +468,23 @@ function syncHearthStack() {
 
   const embers = stack.querySelector('.illum-hearth-embers');
   const roaring = stack.querySelector('.illum-hearth-roaring');
+  const animFire = stack.querySelector('.illum-hearth-animated');
   const glow = stack.querySelector('.illum-hearth-glow');
   const tongues = stack.querySelector('.illum-fire-tongues');
   const sparks = stack.querySelector('.illum-ember-sparks');
 
   if (embers) embers.style.opacity = isOff ? '0.45' : '0.96';
   if (roaring) {
-    roaring.style.opacity = isStoked ? '1' : (isRoaring ? String(Math.min(1, 0.55 + (vol / 100) * 0.45)) : (vol >= 40 ? '0.32' : '0'));
+    roaring.style.opacity = isStoked ? '0.72' : (isRoaring ? '0.52' : (vol >= 40 ? '0.24' : '0'));
+  }
+  if (animFire) {
+    animFire.style.opacity = isStoked ? '1' : (isRoaring ? String(Math.min(1, 0.72 + (vol / 100) * 0.28)) : (isOff ? '0' : '0.48'));
   }
   if (glow) {
     glow.style.opacity = isStoked ? '0.92' : (isOff ? '0.18' : String(Math.min(0.75, 0.25 + (vol / 100) * 0.48)));
   }
-  if (tongues) tongues.style.opacity = isOff ? '0.2' : (isStoked ? '1' : String(Math.min(0.9, 0.35 + (vol / 100) * 0.5)));
-  if (sparks) sparks.style.opacity = isOff ? '0' : (isStoked ? '1' : (vol >= 35 ? '0.65' : '0.25'));
+  if (tongues) tongues.style.opacity = isOff ? '0.16' : (isStoked ? '0.78' : String(Math.min(0.55, 0.22 + (vol / 100) * 0.28)));
+  if (sparks) sparks.style.opacity = isOff ? '0' : (isStoked ? '0.92' : (vol >= 35 ? '0.55' : '0.2'));
 
   const litCount = getChapelLitCandleCount();
   stack.querySelectorAll('.illum-taper-slot').forEach(slot => {

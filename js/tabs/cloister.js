@@ -4,6 +4,8 @@ import { audioCtx, chimesEnabled, ensureAudio, playChime, onMuteChange, AbbeySha
 import { showToast, CLOISTER_SIGHTINGS_KEY, getCloisterSightings, checkAllUnlocks } from '../core/unlocks.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 import { emitGardenEvent } from '../core/garden-events.js';
+import { buildSkyMarkup, syncAllCoastalScenes, getSkyPhase } from '../core/coastal-scenes.js';
+import { getComputusAstronomy } from '../core/computus-math.js';
 
 /* ============================================================
  * 8. TAB 6 — THE CLOISTER (LIVING COURTYARD SOUNDSCAPE)
@@ -1152,6 +1154,218 @@ import { emitGardenEvent } from '../core/garden-events.js';
  }
 
  syncSightingsUI();
+
+ // ---- FULL-SCREEN UNOBSTRUCTED OCEAN VISTA TAKEOVER (WAVE 14) ----
+ function initOceanVista() {
+ const openBtn = document.getElementById('cloisterOceanVistaBtn');
+ const overlay = document.getElementById('oceanVistaOverlay');
+ const exitBtn = document.getElementById('vistaExitBtn');
+ const waveBtn = document.getElementById('vistaWaveAudioBtn');
+ const skyHost = document.getElementById('vistaIllumSky');
+ const classicHost = document.getElementById('vistaClassicView');
+ const canvas = document.getElementById('vistaShimmerCanvas');
+ const phaseLabel = document.getElementById('vistaHudPhase');
+ if (!openBtn || !overlay) return;
+
+ let vistaOpen = false;
+ let vistaRaf = null;
+ let vistaIdleTimer = null;
+ let vistaWaveOn = false;
+ let vistaWaveNode = null;
+ const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+ function renderClassicVista(phase) {
+ if (!classicHost) return;
+ const pal = {
+ dawn:  { top: '#2b2848', mid: '#8d5d5c', hor: '#e7b585', sea1: '#2a4a62', sea2: '#132738', glint: '#ffdca8' },
+ day:   { top: '#3c6f9c', mid: '#6f9ec2', hor: '#cde0ea', sea1: '#245d7a', sea2: '#102e42', glint: '#fff8de' },
+ dusk:  { top: '#1e1f3d', mid: '#6e455c', hor: '#d98a5b', sea1: '#233b52', sea2: '#0f1e2e', glint: '#ffd09c' },
+ night: { top: '#090e1b', mid: '#142038', hor: '#243550', sea1: '#102133', sea2: '#07111d', glint: '#dbe8ff' }
+ }[phase] || { top: '#090e1b', mid: '#142038', hor: '#243550', sea1: '#102133', sea2: '#07111d', glint: '#dbe8ff' };
+ const now = new Date();
+ const h = now.getHours() + now.getMinutes() / 60;
+ const dayT = Math.max(0, Math.min(1, (h - 5.5) / 13.5));
+ const nightT = Math.max(0, Math.min(1, ((h >= 18 ? h - 18 : h + 6) / 12)));
+ const isNight = phase === 'night';
+ const orbX = isNight ? (22 + nightT * 56) : (20 + dayT * 60);
+ const orbY = isNight ? (38 - Math.sin(nightT * Math.PI) * 22) : (40 - Math.sin(dayT * Math.PI) * 25);
+ classicHost.innerHTML = `
+ <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="vista-classic-svg" aria-hidden="true">
+ <defs>
+ <linearGradient id="vsSky" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="${pal.top}" />
+ <stop offset="56%" stop-color="${pal.mid}" />
+ <stop offset="100%" stop-color="${pal.hor}" />
+ </linearGradient>
+ <linearGradient id="vsSea" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="${pal.sea1}" />
+ <stop offset="100%" stop-color="${pal.sea2}" />
+ </linearGradient>
+ </defs>
+ <rect width="1280" height="365" fill="url(#vsSky)" />
+ <circle cx="${(orbX * 12.8).toFixed(1)}" cy="${(orbY * 7.2).toFixed(1)}" r="${isNight ? 28 : 34}" fill="${pal.glint}" opacity="${isNight ? '0.9' : '0.85'}" />
+ <rect y="363" width="1280" height="357" fill="url(#vsSea)" />
+ <line x1="0" y1="363" x2="1280" y2="363" stroke="${pal.hor}" stroke-width="1.5" opacity="0.4" />
+ <polygon points="0,720 0,636 640,564 1280,636 1280,720" fill="#2c2927" opacity="0.95" />
+ <polygon points="0,636 640,564 1280,636 1280,656 640,586 0,656" fill="#5e5a54" stroke="#221e1a" stroke-width="2" />
+ </svg>`;
+ }
+
+ function syncVistaSky() {
+ const phase = getSkyPhase();
+ overlay.setAttribute('data-sky-phase', phase);
+ if (skyHost && !skyHost.querySelector('.illum-sky-layer')) {
+ skyHost.innerHTML = buildSkyMarkup('vista');
+ }
+ syncAllCoastalScenes();
+ renderClassicVista(phase);
+ const names = { dawn: 'Dawn Horizon', day: 'Daylight Sea', dusk: 'Evening Glow', night: 'Night Watch' };
+ if (phaseLabel) phaseLabel.textContent = names[phase] || 'Quiet Horizon';
+ }
+
+ function stopVistaWaveAudio() {
+ vistaWaveOn = false;
+ if (waveBtn) {
+ waveBtn.textContent = '🌊 Waves: Off';
+ waveBtn.classList.remove('active');
+ waveBtn.setAttribute('aria-pressed', 'false');
+ }
+ if (vistaWaveNode && audioCtx) {
+ const n = vistaWaveNode;
+ vistaWaveNode = null;
+ const now = audioCtx.currentTime;
+ try {
+ n.gain.gain.cancelScheduledValues(now);
+ n.gain.gain.setTargetAtTime(0.0001, now, 0.25);
+ setTimeout(() => { try { n.src.stop(); n.lfo.stop(); n.gain.disconnect(); } catch (e) {} }, 1050);
+ } catch (e) {}
+ }
+ }
+
+ function startVistaWaveAudio() {
+ if (!chimesEnabled) {
+ showToast('Unmute Abbey audio to hear Atlantic waves.');
+ return;
+ }
+ const ctx = ensureAudio();
+ if (!ctx) return;
+ stopVistaWaveAudio();
+ const src = ctx.createBufferSource();
+ src.buffer = makeNoise('pink', 5.0);
+ src.loop = true;
+ const lp = ctx.createBiquadFilter();
+ lp.type = 'lowpass';
+ lp.frequency.value = 340;
+ const lfo = ctx.createOscillator();
+ lfo.frequency.value = 0.11;
+ const lfoG = ctx.createGain();
+ lfoG.gain.value = 0.085;
+ const g = ctx.createGain();
+ g.gain.setValueAtTime(0.0001, ctx.currentTime);
+ g.gain.setTargetAtTime(0.18, ctx.currentTime, 0.6);
+ lfo.connect(lfoG);
+ lfoG.connect(g.gain);
+ src.connect(lp); lp.connect(g); g.connect(ctx.destination);
+ src.start(); lfo.start();
+ vistaWaveNode = { src, lfo, gain: g };
+ vistaWaveOn = true;
+ if (waveBtn) {
+ waveBtn.textContent = '🌊 Waves: On';
+ waveBtn.classList.add('active');
+ waveBtn.setAttribute('aria-pressed', 'true');
+ }
+ }
+
+ if (typeof onMuteChange === 'function') {
+ onMuteChange(() => { if (!chimesEnabled && vistaWaveOn) stopVistaWaveAudio(); });
+ }
+
+ function drawShimmer(ts) {
+ if (!vistaOpen || !canvas) return;
+ const w = canvas.clientWidth || window.innerWidth;
+ const h = canvas.clientHeight || window.innerHeight;
+ if (canvas.width !== w || canvas.height !== h) {
+ canvas.width = w; canvas.height = h;
+ }
+ const ctx = canvas.getContext('2d');
+ if (!ctx) return;
+ ctx.clearRect(0, 0, w, h);
+ const phase = getSkyPhase();
+ const now = new Date();
+ const hr = now.getHours() + now.getMinutes() / 60;
+ const dayT = Math.max(0, Math.min(1, (hr - 5.5) / 13.5));
+ const nightT = Math.max(0, Math.min(1, ((hr >= 18 ? hr - 18 : hr + 6) / 12)));
+ const azPct = phase === 'night' ? (22 + nightT * 56) : (20 + dayT * 60);
+ const cx = w * (azPct / 100);
+ const horizonY = h * 0.504;
+ const waterH = h * 0.36;
+ const t = reducedMotion() ? 0 : (ts || 0) * 0.001;
+ const color = phase === 'day'
+ ? 'rgba(255, 248, 224, '
+ : (phase === 'dusk' || phase === 'dawn'
+ ? 'rgba(255, 206, 140, '
+ : 'rgba(210, 228, 255, ');
+ const bands = 18;
+ for (let i = 0; i < bands; i++) {
+ const frac = (i + 0.5) / bands;
+ const y = horizonY + 4 + Math.pow(frac, 1.35) * waterH;
+ const waveW = (28 + frac * 190) * (0.85 + 0.15 * Math.sin(t * 0.9 + i * 1.4));
+ const dx = Math.sin(t * 0.65 + i * 0.85) * (6 + frac * 22);
+ const a = (0.28 - frac * 0.19) * (0.68 + 0.32 * Math.sin(t * 1.25 + i * 1.7));
+ ctx.fillStyle = color + a.toFixed(3) + ')';
+ ctx.fillRect(cx + dx - waveW / 2, y, waveW, 1.5 + frac * 2.2);
+ }
+ if (!reducedMotion()) {
+ vistaRaf = requestAnimationFrame(drawShimmer);
+ }
+ }
+
+ function resetHudIdle() {
+ overlay.classList.remove('is-still');
+ if (vistaIdleTimer) clearTimeout(vistaIdleTimer);
+ vistaIdleTimer = setTimeout(() => {
+ if (vistaOpen) overlay.classList.add('is-still');
+ }, 3500);
+ }
+
+ function openVista() {
+ vistaOpen = true;
+ overlay.classList.remove('hidden', 'is-still');
+ document.body.classList.add('abbey-fs-locked');
+ syncVistaSky();
+ if (vistaRaf) cancelAnimationFrame(vistaRaf);
+ vistaRaf = requestAnimationFrame(drawShimmer);
+ resetHudIdle();
+ }
+
+ function closeVista() {
+ if (!vistaOpen) return;
+ vistaOpen = false;
+ overlay.classList.add('hidden');
+ overlay.classList.remove('is-still');
+ if (vistaIdleTimer) { clearTimeout(vistaIdleTimer); vistaIdleTimer = null; }
+ if (vistaRaf) { cancelAnimationFrame(vistaRaf); vistaRaf = null; }
+ stopVistaWaveAudio();
+ document.body.classList.toggle('abbey-fs-locked', Boolean(document.querySelector('.abbey-workspace.is-fullscreen')));
+ }
+
+ openBtn.addEventListener('click', openVista);
+ if (exitBtn) exitBtn.addEventListener('click', (e) => { e.stopPropagation(); closeVista(); });
+ if (waveBtn) waveBtn.addEventListener('click', (e) => {
+ e.stopPropagation();
+ resetHudIdle();
+ if (vistaWaveOn) stopVistaWaveAudio();
+ else startVistaWaveAudio();
+ });
+ overlay.addEventListener('pointerdown', resetHudIdle);
+ overlay.addEventListener('pointermove', resetHudIdle);
+ document.addEventListener('keydown', (e) => {
+ if (vistaOpen && e.key === 'Escape') closeVista();
+ });
+ onVisualModeChange(() => { if (vistaOpen) syncVistaSky(); });
+ }
+ initOceanVista();
+
  onEnter.cloister = () => {
  updateCloisterSky();
  updateCloisterUI();

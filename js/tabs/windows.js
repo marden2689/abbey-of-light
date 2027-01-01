@@ -345,6 +345,7 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  if (st.mode === 'swap' && !appState.windowsMasterwork.includes(s.id)) appState.windowsMasterwork.push(s.id);
  saveState();
  renderWinSelector();
+ window.dispatchEvent(new CustomEvent('abbey:windows-updated', { detail: { restoredId: s.id } }));
  playChord();
  }
  }
@@ -552,6 +553,7 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  appState.chapelSettings.mountedWindow = s.id;
  saveState();
  renderWin();
+ window.dispatchEvent(new CustomEvent('abbey:windows-updated', { detail: { mountedId: s.id } }));
  showToast(`${s.name} mounted in The Chapel oculus.`);
  playChime(659.25, 0.45, 0.024);
  }
@@ -618,6 +620,7 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  return found ? { bg: found.bg, c1: found.c1, c2: found.c2, c3: found.c3 } : null;
  };
  }
+ window.dispatchEvent(new CustomEvent('abbey:windows-updated', { detail: { ready: true } }));
  onEnter.windows = () => { updateModeUI(); renderWinSelector(); renderWin(); };
  onVisualModeChange(() => { renderWinSelector(); renderWin(); });
  updateModeUI();

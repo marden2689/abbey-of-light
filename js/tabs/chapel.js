@@ -5,6 +5,7 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvgStoneEmbrasure, LEAD_DARK, LEAD_HI } from '../core/stained-glass.js';
 import { emitGardenEvent } from '../core/garden-events.js';
+import { WINS } from '../data/windows-data.js';
 
  /* ============================================================
  * 4. TAB 2 — THE CHAPEL (12 BEESWAX CANDLES & ROSE WINDOW)
@@ -493,8 +494,10 @@ import { emitGardenEvent } from '../core/garden-events.js';
  const cs = ensureChapelSettings();
  const prev = cs.mountedWindow || 'rose';
  const restored = Array.isArray(appState.windowsRestored) ? appState.windowsRestored : [];
- const donePlates = Array.isArray(appState.platesIlluminated) ? appState.platesIlluminated : [];
- const sig = restored.join(',') + '|' + donePlates.join(',');
+ const list = (window.AbbeyShared && window.AbbeyShared.getWindowList)
+   ? window.AbbeyShared.getWindowList()
+   : WINS.map(w => ({ id: w.id, name: w.name }));
+ const sig = restored.join(',') + '|' + list.length;
  if (sel.options.length > 1 && sig === lastWinSig) {
  if (Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
  return;
@@ -520,8 +523,7 @@ import { emitGardenEvent } from '../core/garden-events.js';
  });
  sel.appendChild(gBuilt);
 
- // Existing unlock-by-restoring system for Workshop windows
- const list = (window.AbbeyShared && window.AbbeyShared.getWindowList) ? window.AbbeyShared.getWindowList() : [];
+ // Restored Workshop Windows (Chapters I–III); Scriptorium plates stay excluded
  const unlockedWins = list.filter(w => restored.includes(w.id));
  if (unlockedWins.length > 0) {
  const gWork = document.createElement('optgroup');
@@ -1180,6 +1182,10 @@ import { emitGardenEvent } from '../core/garden-events.js';
 
  initDustMotes();
  setInterval(() => { if (processBurnouts()) renderChapel(); }, 30000);
+ window.addEventListener('abbey:windows-updated', () => {
+   lastWinSig = '';
+   renderChapel();
+ });
  onEnter.chapel = renderChapel;
  onVisualModeChange(() => renderChapel());
  renderChapel();

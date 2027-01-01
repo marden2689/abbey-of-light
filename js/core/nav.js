@@ -32,7 +32,9 @@ export const WINGS = [
       { id: 'cloister', icon: '🌿', svgIcon: 'icon-ivy', label: 'Cloister', title: 'The Cloister', desc: 'Living courtyard rain, surf, well ripples, and coastal birds.' },
       { id: 'belfry', icon: '🔔', svgIcon: 'icon-bell', label: 'Belfry', title: 'The Belfry', desc: 'Canonical Hours, bronze bells, chime games, and vigil timer.' },
       { id: 'hearth', icon: '🔥', svgIcon: 'icon-sunburst', label: 'Hearth', title: 'The Hearth', desc: 'Warm stone fire, wind hush, and traditional Clàrsach airs.' },
-      { id: 'computus', icon: '☾', svgIcon: 'icon-moon', label: 'Computus', title: 'The Computus', desc: 'Lunar phases, Easter reckoning, and the eightfold Celtic wheel.' }
+      { id: 'computus', icon: '☾', svgIcon: 'icon-moon', label: 'Computus', title: 'The Computus', desc: 'Lunar phases, Easter reckoning, and the eightfold Celtic wheel.' },
+      { id: 'courtyard', icon: '☀', svgIcon: 'icon-sunburst', label: 'Courtyard', title: 'The Courtyard', desc: 'Open-air abbey garth with sundial, wishing well, dovecote, and garden gate.' },
+      { id: 'apiary', icon: '⬡', svgIcon: 'icon-leaf-frame', label: 'Apiary', title: 'The Apiary', desc: 'Coastal bee boles, straw skeps, honeybee lore, and four calm craft games.' }
     ]
   },
   {
@@ -231,6 +233,16 @@ const SWIPE_EXCLUDE_SELECTOR = [
   '.gt-board-svg',
   '.rosary-svg',
   '.rosary-stage',
+  '.grounds-scene-stage',
+  '#courtyardSceneCanvas',
+  '#apiarySceneCanvas',
+  '.courtyard-hotspot',
+  '.apiary-hotspot',
+  '.apiary-game-panel',
+  '#apiaryDipCanvas',
+  '#apiaryCombCanvas',
+  '#apiaryWaggleCanvas',
+  '#apiarySmokeCanvas',
   '.modal-backdrop',
   '#lectioOverlay',
   '.brand-menu',

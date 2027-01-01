@@ -43,7 +43,7 @@ export function getSkyPhase(date = new Date()) {
   return 'night';
 }
 
-function buildSkyMarkup(clsPrefix) {
+export function buildSkyMarkup(clsPrefix) {
   return `
     <div class="illum-sky-layer ${clsPrefix}-sky" aria-hidden="true">
       <img class="illum-sky-img" data-sky="dawn" src="${SKY_FILES.dawn}" alt="" decoding="async" loading="lazy" />

@@ -17,6 +17,8 @@ import { initCell, initCellDesk } from './tabs/cell.js';
 import { initLibrary } from './tabs/library.js';
 import { initRosary } from './tabs/rosary.js';
 import { initLectioDivina } from './tabs/lectio-divina.js';
+import { initCourtyard } from './tabs/courtyard.js';
+import { initApiary } from './tabs/apiary.js';
 import { initCoastalScenes } from './core/coastal-scenes.js';
 import { initVisualMode } from './core/visual-mode.js';
 
@@ -213,6 +215,8 @@ function bootAbbey() {
  try { initHearth(); } catch (err) { console.error('Hearth init error:', err); }
  try { initGamesTable(); } catch (err) { console.error('Games Table init error:', err); }
  try { initComputus(); } catch (err) { console.error('Computus init error:', err); }
+ try { initCourtyard(); } catch (err) { console.error('Courtyard init error:', err); }
+ try { initApiary(); } catch (err) { console.error('Apiary init error:', err); }
  try { initCell(); } catch (err) { console.error('Cell init error:', err); }
  try { initLibrary(); } catch (err) { console.error('Library init error:', err); }
  try { initRosary(); } catch (err) { console.error('Rosary init error:', err); }
@@ -298,6 +302,28 @@ function bootAbbey() {
  * 12. SHARED TAB INFO MODAL (ORIGIN & FEATURES)
  * ============================================================ */
  const TAB_INFO = {
+ courtyard: {
+ title: 'The Courtyard',
+ subtitle: 'Grounds Wing · Sundial, Wishing Well, Dovecote & Garden Gate',
+ origin: 'At the heart of an Irish or Benedictine monastery lay an open-air garth connecting church, kitchen, and garden. Here solar time met the Canonical Hours, pilgrims paused at the well, and white doves rose from the corner dovecote across the sea sky.',
+ features: [
+ 'Live Canonical Hour sundial synced to the shared coastal sky and Computus lunar phase.',
+ 'Weathered Wishing Well with gentle water-ripple chime and offline Desert & Insular reflections.',
+ 'Corner Stone Dovecote releasing animated white doves with daily Scripture & liturgical reflections.',
+ 'Carved Celtic Garden Archway ready to link directly into The Marian Garden in Wave 11.'
+ ]
+ },
+ apiary: {
+ title: 'The Apiary',
+ subtitle: 'Grounds Wing · Coastal Bee Boles, Skeps & Craft Games',
+ origin: 'Medieval abbeys kept woven straw skeps inside sheltered stone bee boles to gather honey for the infirmary and pure beeswax for altar tapers praised in the Easter Vigil Exsultet.',
+ features: [
+ 'Shared 16:9 Canonical Hour sky, ambient foraging honeybees (resting at Night/Compline), and smoker wisps.',
+ 'Four touch-first Canvas minigames: Beeswax Taper Dipping, 19-Cell Honeycomb Capping, The Waggle Dance, and Tending the Skeps.',
+ 'Offline lore cards on St. Gobnait, St. Modomnoc, Bechbretha, and Beeswax & the Paschal Flame.',
+ 'Read-only Chapel beeswax taper sync and local persistence under abbey_apiary_state.'
+ ]
+ },
  loom: {
  title: 'The Abbey Loom',
  subtitle: 'Craft Wing · Celtic Knotwork & Insular Tapestry Weaving',

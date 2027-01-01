@@ -129,6 +129,16 @@ function bootAbbey() {
  }
  }
 
+ function enterQuietly() {
+ if (opening) return;
+ opening = true;
+ if (window.AbbeyNav && typeof window.AbbeyNav.switchTab === 'function') {
+ window.AbbeyNav.switchTab('labyrinth');
+ }
+ overlay.classList.add('entered');
+ overlay.style.display = 'none';
+ }
+
  stage.addEventListener('click', handleKnock);
  stage.addEventListener('keydown', (e) => {
  if (e.key === 'Enter' || e.key === ' ') {
@@ -138,8 +148,7 @@ function bootAbbey() {
  });
  if (skipBtn) {
  skipBtn.addEventListener('click', () => {
- ensureAudio();
- openDoors();
+ enterQuietly();
  });
  }
  }

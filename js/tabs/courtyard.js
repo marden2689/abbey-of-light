@@ -105,13 +105,40 @@ function getSeasonalVerse(seasonKey, preferredIdx) {
   return DOVECOTE_VERSES[((preferredIdx || 0) % DOVECOTE_VERSES.length + DOVECOTE_VERSES.length) % DOVECOTE_VERSES.length];
 }
 
-function buildClassicCourtyardSvg(phase) {
+function buildClassicCourtyardSvg(phase, now = new Date()) {
   const skyGrad = {
     dawn: ['#363050', '#9f6a5c', '#e6b888'],
     day: ['#466c8c', '#7da0b8', '#c8d6dc'],
     dusk: ['#262344', '#6b475d', '#d98f5c'],
     night: ['#0c1222', '#17233b', '#22334d']
   }[phase] || ['#17233b', '#22334d', '#3a4a62'];
+
+  const h = now.getHours() + now.getMinutes() / 60;
+  const dayT = Math.max(0, Math.min(1, (h - 5.5) / 13.5));
+  const nightHours = h >= 18 ? (h - 18) : (h + 6);
+  const nightT = Math.max(0, Math.min(1, nightHours / 12));
+  const sunX = 1280 * (0.54 + dayT * 0.26);
+  const sunY = 720 * (0.24 - Math.sin(dayT * Math.PI) * 0.11);
+  const moonX = 1280 * (0.55 + nightT * 0.24);
+  const moonY = 720 * (0.23 - Math.sin(nightT * Math.PI) * 0.10);
+
+  let sunOp = 0;
+  let moonOp = 0;
+  let lunarPhase = 0.5;
+  try {
+    const astro = getComputusAstronomy(now);
+    sunOp = phase === 'day' ? (astro.sunOp || 0.92) : ((phase === 'dawn' || phase === 'dusk') ? 0.58 : 0);
+    moonOp = phase === 'night' ? (astro.moonOp || 0.92) : (phase === 'dusk' ? 0.42 : (phase === 'dawn' ? 0.22 : 0));
+    lunarPhase = typeof astro.phase === 'number' ? astro.phase : 0.5;
+  } catch (e) {
+    sunOp = phase === 'day' ? 0.92 : ((phase === 'dawn' || phase === 'dusk') ? 0.55 : 0);
+    moonOp = phase === 'night' ? 0.92 : (phase === 'dusk' ? 0.42 : 0);
+  }
+  const moonR = 26;
+  const lp = ((lunarPhase % 1) + 1) % 1;
+  const shadowShift = Math.abs(Math.cos(lp * Math.PI)) * moonR * 1.9;
+  const maskOffsetX = lp < 0.02 || lp > 0.98 ? 0 : (lp < 0.5 ? -(moonR * 1.9 - shadowShift) : (moonR * 1.9 - shadowShift));
+  const showShade = Math.abs(lp - 0.5) >= 0.03;
 
   return `
     <svg id="courtyardClassicSvg" class="grounds-classic-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -121,6 +148,12 @@ function buildClassicCourtyardSvg(phase) {
           <stop offset="56%" stop-color="${skyGrad[1]}" />
           <stop offset="100%" stop-color="${skyGrad[2]}" />
         </linearGradient>
+        <radialGradient id="ctSunHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff8d6" stop-opacity="1" />
+          <stop offset="32%" stop-color="#ffd97a" stop-opacity="0.72" />
+          <stop offset="100%" stop-color="#ffbf4d" stop-opacity="0" />
+        </radialGradient>
+        <clipPath id="ctMoonClip"><circle cx="${moonX.toFixed(1)}" cy="${moonY.toFixed(1)}" r="${moonR}" /></clipPath>
         <linearGradient id="ctStone" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#5d5852" />
           <stop offset="100%" stop-color="#3a3634" />
@@ -131,6 +164,9 @@ function buildClassicCourtyardSvg(phase) {
         </linearGradient>
       </defs>
       <rect width="1280" height="720" fill="url(#ctSkyGrad)" />
+      <!-- Live sun & Computus phase-masked moon in open sky corridor -->
+      ${sunOp > 0.02 ? `<g opacity="${sunOp.toFixed(2)}"><circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="74" fill="url(#ctSunHalo)" /><circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="26" fill="#fff4c4" /></g>` : ''}
+      ${moonOp > 0.02 ? `<g opacity="${moonOp.toFixed(2)}"><circle cx="${moonX.toFixed(1)}" cy="${moonY.toFixed(1)}" r="46" fill="rgba(220,232,255,0.16)" /><g clip-path="url(#ctMoonClip)"><circle cx="${moonX.toFixed(1)}" cy="${moonY.toFixed(1)}" r="${moonR}" fill="#efe9d8" />${showShade ? `<circle cx="${(moonX + maskOffsetX).toFixed(1)}" cy="${moonY.toFixed(1)}" r="${moonR}" fill="rgba(14,20,38,0.88)" />` : ''}</g></g>` : ''}
       <!-- Flagstone garth floor -->
       <path d="M0 495 L1280 480 L1280 720 L0 720 Z" fill="url(#ctFlag)" />
       <g stroke="rgba(20,17,15,0.45)" stroke-width="2" fill="none">
@@ -537,9 +573,10 @@ export function initCourtyard() {
   setInterval(() => {
     if (panel.classList.contains('active')) {
       syncTextUI();
-      if (getSkyPhase() !== currentPhase) renderClassicSvg();
+      renderClassicSvg();
     }
   }, 60000);
 
   syncTextUI();
+  if (isIlluminated()) syncAllCoastalScenes();
 }

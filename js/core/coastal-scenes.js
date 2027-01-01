@@ -53,9 +53,9 @@ export function buildSkyMarkup(clsPrefix) {
       <img class="illum-sky-img" data-sky="day" src="${SKY_FILES.day}" alt="" decoding="async" loading="lazy" />
       <img class="illum-sky-img" data-sky="dusk" src="${SKY_FILES.dusk}" alt="" decoding="async" loading="lazy" />
       <img class="illum-sky-img" data-sky="night" src="${SKY_FILES.night}" alt="" decoding="async" loading="lazy" />
-      <img class="illum-sun-img" src="./assets/illuminated/sky/sky_sun.webp" alt="" decoding="async" loading="lazy" />
+      <img class="illum-sun-img" src="./assets/illuminated/sky/sky_sun.webp" alt="" decoding="async" loading="eager" />
       <div class="illum-moon-wrap">
-        <img class="illum-moon-img" src="./assets/illuminated/sky/sky_moon.webp" alt="" decoding="async" loading="lazy" />
+        <img class="illum-moon-img" src="./assets/illuminated/sky/sky_moon.webp" alt="" decoding="async" loading="eager" />
         <div class="illum-moon-phase-shade"></div>
       </div>
     </div>
@@ -76,6 +76,13 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
   const nightT = Math.max(0, Math.min(1, nightHours / 12));
   const cellMoonLeftPct = 42.5 + nightT * 15.0;
   const cellMoonTopPct = 41.0 - Math.sin(nightT * Math.PI) * 11.5;
+
+  // Courtyard open coastal sky corridor (courtyard_base.webp 1280x720):
+  // Abbey wing/gable occludes x=0%..48%; hawthorn canopy encroaches x>81% below y=24%.
+  const courtyardSunLeftPct = 54.0 + dayT * 26.0;
+  const courtyardSunTopPct = 24.0 - Math.sin(dayT * Math.PI) * 11.0;
+  const courtyardMoonLeftPct = 55.0 + nightT * 24.0;
+  const courtyardMoonTopPct = 23.0 - Math.sin(nightT * Math.PI) * 10.0;
 
   // Phase terminator shadow offset: phase=0 (new, full dark), 0.5 (full, clear), <0.5 waxing (shadow left), >0.5 waning (shadow right)
   const p = ((lunarPhase % 1) + 1) % 1;
@@ -99,6 +106,9 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
       } else if (layer.classList.contains('cell-sky')) {
         sun.style.left = `${cellSunLeftPct.toFixed(1)}%`;
         sun.style.top = `${cellSunTopPct.toFixed(1)}%`;
+      } else if (layer.classList.contains('courtyard-sky')) {
+        sun.style.left = `${courtyardSunLeftPct.toFixed(1)}%`;
+        sun.style.top = `${courtyardSunTopPct.toFixed(1)}%`;
       } else {
         sun.style.left = `${sunLeftPct.toFixed(1)}%`;
         sun.style.top = `${sunElevPct.toFixed(1)}%`;
@@ -114,6 +124,10 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
       } else if (layer.classList.contains('cell-sky')) {
         moonWrap.style.left = `${cellMoonLeftPct.toFixed(1)}%`;
         moonWrap.style.top = `${cellMoonTopPct.toFixed(1)}%`;
+        moonWrap.style.right = 'auto';
+      } else if (layer.classList.contains('courtyard-sky')) {
+        moonWrap.style.left = `${courtyardMoonLeftPct.toFixed(1)}%`;
+        moonWrap.style.top = `${courtyardMoonTopPct.toFixed(1)}%`;
         moonWrap.style.right = 'auto';
       }
     }

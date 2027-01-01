@@ -1790,6 +1790,7 @@
   object-fit: cover;
   object-position: center;
   opacity: 0;
+  z-index: 0;
   transition: opacity 0.9s ease;
 }
 
@@ -2462,6 +2463,17 @@
 /* Ensure Cell sky sits cleanly behind cell_base.webp transparent window cutout */
 [data-visual="illuminated"] .illum-cell-stack .illum-sky-layer {
   z-index: 1;
+}
+/* Courtyard open coastal sky: explicit celestial layering + unified open-sky moon scale */
+[data-visual="illuminated"] .courtyard-sky .illum-sun-img {
+  z-index: 1;
+  filter: drop-shadow(0 0 18px rgba(255, 224, 150, 0.72));
+}
+[data-visual="illuminated"] .courtyard-sky .illum-moon-wrap {
+  z-index: 1;
+  right: auto;
+  transform: translate(-50%, -50%);
+  width: clamp(22px, 4.9%, 40px);
 }
 /* Canonical Hour Foreground Lighting Grades (Excludes Chapel & keeps Hearth interior warm/firelit) */
 .illum-cloister-stack .illum-cloister-base,

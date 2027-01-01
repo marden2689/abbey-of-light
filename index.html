@@ -1132,7 +1132,10 @@
  <button id="livingWeatherBtn" type="button" class="calm-btn active" style="padding:4px 12px; min-height:30px;">🍃 Living Weather: On</button>
  <span class="font-body" style="font-size:0.78rem; color:var(--muted);">Organic 25–60s swells &amp; gusts</span>
  </div>
+ <div class="flex-wrap-center" style="gap:6px;">
+ <button id="cloisterOceanVistaBtn" type="button" class="calm-btn" style="padding:4px 12px; min-height:30px;">🌊 Ocean Vista</button>
  <button id="cloisterSilenceBtn" type="button" class="calm-btn" style="padding:4px 12px; min-height:30px;">Silence All</button>
+ </div>
  </div>
 
  <div class="flex-wrap-center" style="margin-bottom:14px;">
@@ -1235,27 +1238,20 @@
  <span class="liturgical-banner-note lit-season-note">Hours measured in quiet bronze.</span>
  </div>
 
- <div class="desk-frame" style="max-width:100%; margin-bottom:14px;">
- <div class="vellum-card">
- <div class="vellum-inner">
- <div class="flex-between">
- <div>
- <span id="hourCurrentTag" class="font-title" style="font-size:0.7rem; color:var(--vermilion); font-weight:700;">CURRENT CANONICAL HOUR</span>
- <h3 id="hourName" class="font-title" style="margin:2px 0 0; font-size:1.15rem; color:#2b1a10;">Vespers — Evening Lamp-Lighting</h3>
+ <div class="belfry-panel belfry-hero-card" style="text-align:center; margin-bottom:14px;">
+ <div id="belfryBellTitle" class="font-title" style="font-size:0.78rem; color:var(--gold-light); margin-bottom:8px;">AGED BRONZE ABBEY BELL</div>
+ <div id="belfryHeroStage" class="belfry-hero-stage" role="button" tabindex="0" aria-label="Ring the abbey bell">
+ <div id="belfryIllumSky" class="belfry-illum-sky" aria-hidden="true"></div>
+ <div id="belfrySwingPivot" class="belfry-swing-pivot" aria-hidden="true">
+ <img id="belfrySwingBellImg" class="belfry-swing-bell-img" src="./assets/illuminated/belfry/belfry_swing_aged_bronze.webp" alt="" decoding="async" />
  </div>
- <span id="hourWindow" class="font-title" style="font-size:0.74rem; color:var(--woad); background:rgba(34,66,124,0.10); padding:4px 9px; border-radius:999px;">17:00–19:59</span>
+ <div class="belfry-hero-waves" aria-hidden="true">
+ <span class="belfry-hero-wave w1"></span>
+ <span class="belfry-hero-wave w2"></span>
+ <span class="belfry-hero-wave w3"></span>
  </div>
- <p id="hourReflection" class="font-body" style="margin:8px 0 0; font-size:0.98rem; color:#2f1e12;"></p>
- </div>
- </div>
- </div>
-
- <div id="hoursStrip" class="flex-wrap-center" style="margin-bottom:16px;"></div>
-
- <div class="belfry-grid">
- <div class="belfry-panel" style="text-align:center;">
- <div class="font-title" style="font-size:0.78rem; color:var(--gold-light); margin-bottom:8px;">AGED BRONZE ABBEY BELL</div>
- <svg id="belfryBellSvg" viewBox="0 0 300 220" style="width:100%; max-width:270px; height:auto; display:block; margin:0 auto; cursor:pointer;" role="button" tabindex="0" aria-label="Ring the bronze abbey bell">
+ <img class="belfry-illum-base" src="./assets/illuminated/belfry/belfry_base.webp" alt="" decoding="async" />
+ <svg id="belfryBellSvg" class="belfry-classic-svg" viewBox="0 0 300 220" aria-hidden="true">
  <defs>
  <linearGradient id="bronzeGrad" x1="0" y1="0" x2="1" y2="0">
  <stop offset="0%" stop-color="#5a4326" />
@@ -1293,20 +1289,19 @@
  <line x1="150" y1="58" x2="150" y2="74" stroke="#7d5c2b" stroke-width="4" />
  <circle cx="150" cy="58" r="5" fill="#e0a826" stroke="#1a110b" stroke-width="1.5" />
  <image id="belfryIllumBellImg" href="./assets/illuminated/belfry/belfry_bell_aged_bronze.webp" x="92" y="70" width="116" height="116" clip-path="url(#belfryBellClip)" preserveAspectRatio="xMidYMid slice" />
- <circle cx="150" cy="128" r="56.5" fill="none" stroke="rgba(224,178,86,0.72)" stroke-width="2.6" />
- <circle cx="150" cy="128" r="59.5" fill="none" stroke="rgba(24,16,10,0.85)" stroke-width="1.8" />
  </g>
  </g>
  </svg>
+ </div>
  <div style="margin-top:10px;">
  <button id="ringBellBtn" type="button" class="calm-btn active">🔔 Ring Bell</button>
  <button id="angelusBellBtn" type="button" class="pill-btn" style="margin-left:6px;">✦ Angelus (3×3)</button>
  </div>
  <div id="belfryBellDesc" style="margin-top:8px; font-size:0.72rem; color:var(--gold-light); font-family:var(--font-body); font-style:italic;"></div>
- <div id="belfryBellSelector" class="flex-wrap-center" style="margin-top:8px; gap:6px;"></div>
+ <div id="belfryBellSelector" class="belfry-bell-selector flex-wrap-center" style="margin-top:10px; gap:8px;"></div>
  </div>
 
- <div class="belfry-panel" style="text-align:center;">
+ <div class="belfry-panel" style="text-align:center; margin-bottom:14px;">
  <div class="font-title" style="font-size:0.78rem; color:var(--gold-light); margin-bottom:8px;">SILENT MEDITATION VIGIL</div>
  <div style="position:relative; width:146px; height:146px; margin:4px auto 10px;">
  <svg viewBox="0 0 140 140" style="width:100%; height:100%; transform:rotate(-90deg);">
@@ -1339,20 +1334,19 @@
  <button id="vigilResetBtn" type="button" class="calm-btn">Reset</button>
  <button id="vigilSaveCellBtn" type="button" class="pill-btn" title="Save today's vigil note to The Cell">📜 Log to Cell</button>
  </div>
- </div>
- <div class="belfry-custom-row">
+ <div class="belfry-custom-row" style="justify-content:center;">
  <label for="vigilCustomMin" style="font-size:0.72rem; color:var(--muted);">Custom min:</label>
  <input id="vigilCustomMin" type="number" min="1" max="180" value="5" class="belfry-custom-input" aria-label="Custom vigil minutes" />
  <button id="vigilCustomSetBtn" type="button" class="pill-btn">Set</button>
  </div>
- <div id="vigilLogStrip" style="margin-top:12px; font-size:0.72rem; color:var(--muted); font-family:var(--font-body); font-style:italic;">No vigils completed yet today.</div>
+ <div id="vigilLogStrip" style="margin-top:10px; font-size:0.72rem; color:var(--muted); font-family:var(--font-body); font-style:italic;">No vigils completed yet today.</div>
  </div>
 
- <div class="belfry-games-toggle-bar">
+ <div class="belfry-games-toggle-bar" style="margin-bottom:14px;">
  <span class="font-title" style="font-size:0.78rem; color:var(--gold-light);">♪ BELFRY CHIME GAMES</span>
  <button id="belfryGamesToggleBtn" type="button" class="pill-btn">Show Chime Games</button>
  </div>
- <div id="belfryGamesPanel" class="belfry-games-panel hidden">
+ <div id="belfryGamesPanel" class="belfry-games-panel hidden" style="margin-bottom:14px;">
  <div class="bg-mode-tabs" role="tablist" aria-label="Chime Game Mode">
  <button type="button" class="pill-btn active" data-bg-mode="echo">Carillon Echo</button>
  <button type="button" class="pill-btn" data-bg-mode="changes">Vesper Changes</button>
@@ -1388,6 +1382,25 @@
  <button id="bgPairsSizeBtn" type="button" class="pill-btn">Size: 2×4</button>
  </div>
  </div>
+ </div>
+
+ <!-- Liturgy of the Hours cleanly positioned below the Bell & Controls -->
+ <div class="belfry-liturgy-section">
+ <div class="desk-frame" style="max-width:100%; margin-bottom:12px;">
+ <div class="vellum-card">
+ <div class="vellum-inner">
+ <div class="flex-between">
+ <div>
+ <span id="hourCurrentTag" class="font-title" style="font-size:0.7rem; color:var(--vermilion); font-weight:700;">CURRENT CANONICAL HOUR</span>
+ <h3 id="hourName" class="font-title" style="margin:2px 0 0; font-size:1.15rem; color:#2b1a10;">Vespers — Evening Lamp-Lighting</h3>
+ </div>
+ <span id="hourWindow" class="font-title" style="font-size:0.74rem; color:var(--woad); background:rgba(34,66,124,0.10); padding:4px 9px; border-radius:999px;">17:00–19:59</span>
+ </div>
+ <p id="hourReflection" class="font-body" style="margin:8px 0 0; font-size:0.98rem; color:#2f1e12;"></p>
+ </div>
+ </div>
+ </div>
+ <div id="hoursStrip" class="flex-wrap-center"></div>
  </div>
  </div>
  </section>
@@ -2195,7 +2208,7 @@
  <button type="button" class="visual-mode-btn active" data-visual-mode-btn="illuminated" aria-pressed="true">✦ Illuminated</button>
  </div>
  </div>
- <div id="abbeyDevVersionBadge" class="dir-dev-version" aria-label="App version and cache build">Abbey of Light · v1.12.0</div>
+ <div id="abbeyDevVersionBadge" class="dir-dev-version" aria-label="App version and cache build">Abbey of Light · v1.14.0</div>
  </div>
  </div>
 
@@ -2219,6 +2232,25 @@
  </div>
  <div class="flex-wrap-center" style="margin-top:16px; justify-content:flex-end;">
  <button id="tabInfoDoneBtn" type="button" class="calm-btn active">Close</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- CLOISTER FULL-SCREEN OCEAN VISTA TAKEOVER (WAVE 14) -->
+ <div id="oceanVistaOverlay" class="ocean-vista-overlay hidden" role="dialog" aria-modal="true" aria-label="Ocean Vista">
+ <div id="vistaIllumSky" class="vista-illum-sky" aria-hidden="true"></div>
+ <div id="vistaClassicView" class="vista-classic-view" aria-hidden="true"></div>
+ <canvas id="vistaShimmerCanvas" class="vista-shimmer-canvas" aria-hidden="true"></canvas>
+ <img class="vista-illum-base" src="./assets/illuminated/cloister/cloister_ocean_vista.webp" alt="" decoding="async" loading="lazy" />
+ <div class="vista-water-tint" aria-hidden="true"></div>
+ <div class="vista-hud" id="oceanVistaHud">
+ <div class="vista-hud-meta">
+ <span class="font-title vista-hud-title">ATLANTIC OCEAN VISTA</span>
+ <span id="vistaHudPhase" class="vista-hud-phase">Quiet Horizon</span>
+ </div>
+ <div class="vista-hud-actions">
+ <button id="vistaWaveAudioBtn" type="button" class="calm-btn" aria-pressed="false">🌊 Waves: Off</button>
+ <button id="vistaExitBtn" type="button" class="calm-btn active" aria-label="Exit Ocean Vista">✕ Exit Vista</button>
  </div>
  </div>
  </div>

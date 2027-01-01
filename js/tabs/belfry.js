@@ -3,6 +3,7 @@ import { appState, saveState } from '../core/state.js';
 import { playChime, BELL_PROFILES, BELL_ORDER, getActiveBellProfile, synthesizeBell, playBronzeBell, setWakeLock, AbbeyShared } from '../core/audio.js';
 import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlocks.js';
 import { emitGardenEvent } from '../core/garden-events.js';
+import { buildSkyMarkup, syncAllCoastalScenes } from '../core/coastal-scenes.js';
 
  /* ============================================================
  * 9. TAB 7 — THE BELFRY (CANONICAL HOURS, BELL & VIGIL TIMER)
@@ -53,31 +54,48 @@ import { emitGardenEvent } from '../core/garden-events.js';
  setInterval(tickClock, 1000);
  setInterval(renderHours, 30000);
 
+ const skyHost = document.getElementById('belfryIllumSky');
+ if (skyHost && !skyHost.querySelector('.illum-sky-layer')) {
+ skyHost.innerHTML = buildSkyMarkup('belfry');
+ syncAllCoastalScenes();
+ }
+
  let bellSwingTimer = null;
- function triggerBell(strength = 1.0) {
- playBronzeBell(strength);
- emitGardenEvent('belfry_ring');
+ function animateBellSwing() {
  const pivot = document.getElementById('bellPivotGroup');
- const waves = ['bellWave1', 'bellWave2', 'bellWave3'].map(id => document.getElementById(id));
+ const heroPivot = document.getElementById('belfrySwingPivot');
+ const waves = ['bellWave1', 'bellWave2', 'bellWave3'].map(id => document.getElementById(id)).filter(Boolean);
+ const heroWaves = Array.from(document.querySelectorAll('.belfry-hero-wave'));
  if (bellSwingTimer) { clearTimeout(bellSwingTimer); bellSwingTimer = null; }
- pivot.classList.remove('bell-swinging');
- pivot.style.animation = 'none';
- waves.forEach(w => { w.classList.remove('radiate'); w.style.animation = 'none'; });
- void pivot.getBoundingClientRect();
+ if (pivot) { pivot.classList.remove('bell-swinging'); pivot.style.animation = 'none'; }
+ if (heroPivot) { heroPivot.classList.remove('bell-swinging'); heroPivot.style.animation = 'none'; }
+ [...waves, ...heroWaves].forEach(w => { w.classList.remove('radiate'); w.style.animation = 'none'; });
+ if (pivot) void pivot.getBoundingClientRect();
+ if (heroPivot) void heroPivot.getBoundingClientRect();
  requestAnimationFrame(() => {
- pivot.style.animation = '';
- pivot.classList.add('bell-swinging');
- waves.forEach(w => { w.style.animation = ''; w.classList.add('radiate'); });
+ if (pivot) { pivot.style.animation = ''; pivot.classList.add('bell-swinging'); }
+ if (heroPivot) { heroPivot.style.animation = ''; heroPivot.classList.add('bell-swinging'); }
+ [...waves, ...heroWaves].forEach(w => { w.style.animation = ''; w.classList.add('radiate'); });
  bellSwingTimer = setTimeout(() => {
- pivot.classList.remove('bell-swinging');
- waves.forEach(w => w.classList.remove('radiate'));
+ if (pivot) pivot.classList.remove('bell-swinging');
+ if (heroPivot) heroPivot.classList.remove('bell-swinging');
+ [...waves, ...heroWaves].forEach(w => w.classList.remove('radiate'));
  bellSwingTimer = null;
  }, 4700);
  });
  }
 
- document.getElementById('belfryBellSvg').addEventListener('click', () => triggerBell(1.0));
- document.getElementById('belfryBellSvg').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerBell(1.0); } });
+ function triggerBell(strength = 1.0) {
+ playBronzeBell(strength);
+ emitGardenEvent('belfry_ring');
+ animateBellSwing();
+ }
+
+ const heroStage = document.getElementById('belfryHeroStage') || document.getElementById('belfryBellSvg');
+ if (heroStage) {
+ heroStage.addEventListener('click', () => triggerBell(1.0));
+ heroStage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerBell(1.0); } });
+ }
  document.getElementById('ringBellBtn').addEventListener('click', () => triggerBell(1.0));
  const VIGIL_LOG_KEY = 'abbey_vigil_log_v1';
  function loadVigilLog() {
@@ -221,6 +239,14 @@ import { emitGardenEvent } from '../core/garden-events.js';
  bourdon: './assets/illuminated/belfry/belfry_bell_cathedral_bourdon.webp',
  carillon: './assets/illuminated/belfry/belfry_bell_stained_glass_carillon.webp'
  };
+ const BELL_SWING_FILES = {
+ bronze: './assets/illuminated/belfry/belfry_swing_aged_bronze.webp',
+ sanctus: './assets/illuminated/belfry/belfry_swing_cloister_sanctus.webp',
+ iona: './assets/illuminated/belfry/belfry_swing_iona_sea.webp',
+ scriptorium: './assets/illuminated/belfry/belfry_swing_scriptorium_bowl.webp',
+ bourdon: './assets/illuminated/belfry/belfry_swing_cathedral_bourdon.webp',
+ carillon: './assets/illuminated/belfry/belfry_swing_stained_glass_carillon.webp'
+ };
  function applyBellVisual() {
  const prof = getActiveBellProfile();
  const stops = document.querySelectorAll('#bronzeGrad stop');
@@ -231,6 +257,15 @@ import { emitGardenEvent } from '../core/garden-events.js';
  if (illumImg && BELL_ILLUM_FILES[prof.id]) {
  illumImg.setAttribute('href', BELL_ILLUM_FILES[prof.id]);
  }
+ const swingImg = document.getElementById('belfrySwingBellImg');
+ if (swingImg && BELL_SWING_FILES[prof.id]) {
+ if (swingImg.getAttribute('src') !== BELL_SWING_FILES[prof.id]) {
+ swingImg.setAttribute('src', BELL_SWING_FILES[prof.id]);
+ }
+ swingImg.alt = prof.name;
+ }
+ const titleEl = document.getElementById('belfryBellTitle');
+ if (titleEl) titleEl.textContent = `${prof.name.toUpperCase()} ABBEY BELL`;
  const desc = document.getElementById('belfryBellDesc');
  if (desc) desc.textContent = `${prof.name} — ${prof.desc} (synced to Chapel, Labyrinth & Stations)`;
  const ringBtn = document.getElementById('ringBellBtn');
@@ -241,16 +276,23 @@ import { emitGardenEvent } from '../core/garden-events.js';
  if (!sel) return;
  sel.innerHTML = '';
  const activeId = getActiveBellProfile().id;
- const unlockedIds = BELL_ORDER.filter(id => BELL_PROFILES[id].check().ok);
- sel.classList.toggle('hidden', unlockedIds.length <= 1);
- unlockedIds.forEach(id => {
+ sel.classList.remove('hidden');
+ BELL_ORDER.forEach(id => {
  const prof = BELL_PROFILES[id];
+ const chk = prof.check();
  const b = document.createElement('button');
  b.type = 'button';
- b.className = `pill-btn${id === activeId ? ' active' : ''}`;
- b.style.fontSize = '0.68rem';
- b.textContent = prof.name;
- b.title = prof.desc;
+ b.className = `belfry-medallion-btn${id === activeId ? ' active' : ''}${chk.ok ? '' : ' is-locked'}`;
+ b.disabled = !chk.ok;
+ b.setAttribute('aria-pressed', id === activeId ? 'true' : 'false');
+ b.title = chk.ok ? `${prof.name} — ${prof.desc}` : `Locked: ${prof.unlockText}${chk.prog ? ` (${chk.prog})` : ''}`;
+ b.innerHTML = `
+ <img class="belfry-medallion-thumb" src="${BELL_ILLUM_FILES[id]}" alt="" decoding="async" loading="lazy" />
+ <span class="belfry-medallion-swatch" style="background:linear-gradient(135deg, ${prof.grad[1]}, ${prof.grad[2]});" aria-hidden="true"></span>
+ <span class="belfry-medallion-name">${prof.name}</span>
+ ${chk.ok ? '' : `<span class="belfry-medallion-lock" aria-hidden="true">🔒 ${chk.prog || 'Locked'}</span>`}
+ `;
+ if (chk.ok) {
  b.addEventListener('click', () => {
  appState.selectedBell = id;
  saveState();
@@ -259,6 +301,7 @@ import { emitGardenEvent } from '../core/garden-events.js';
  triggerBell(0.95);
  showToast(`${prof.name} selected for Belfry, Chapel, Labyrinth & Stations.`);
  });
+ }
  sel.appendChild(b);
  });
  applyBellVisual();
@@ -302,6 +345,7 @@ import { emitGardenEvent } from '../core/garden-events.js';
  function ringSlot(idx, dur = 1.6, strength = 0.72) {
  const prof = getActiveBellProfile();
  synthesizeBell(prof, strength, prof.base * RATIOS[idx % RATIOS.length], dur);
+ animateBellSwing();
  }
  function softMiss() {
  const prof = getActiveBellProfile();

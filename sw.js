@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v80';
-const MEDIA_CACHE = 'abbey-of-light-media-v13';
+const CODE_CACHE = 'abbey-of-light-code-v81';
+const MEDIA_CACHE = 'abbey-of-light-media-v14';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -95,12 +95,19 @@ const MEDIA_ASSETS = [
   './assets/data/library/bcp_1928.json',
   './assets/data/library/bcp_1979.json',
   './assets/illuminated/apiary/apiary_base.webp',
+  './assets/illuminated/belfry/belfry_base.webp',
   './assets/illuminated/belfry/belfry_bell_aged_bronze.webp',
   './assets/illuminated/belfry/belfry_bell_cathedral_bourdon.webp',
   './assets/illuminated/belfry/belfry_bell_cloister_sanctus.webp',
   './assets/illuminated/belfry/belfry_bell_iona_sea.webp',
   './assets/illuminated/belfry/belfry_bell_scriptorium_bowl.webp',
   './assets/illuminated/belfry/belfry_bell_stained_glass_carillon.webp',
+  './assets/illuminated/belfry/belfry_swing_aged_bronze.webp',
+  './assets/illuminated/belfry/belfry_swing_cathedral_bourdon.webp',
+  './assets/illuminated/belfry/belfry_swing_cloister_sanctus.webp',
+  './assets/illuminated/belfry/belfry_swing_iona_sea.webp',
+  './assets/illuminated/belfry/belfry_swing_scriptorium_bowl.webp',
+  './assets/illuminated/belfry/belfry_swing_stained_glass_carillon.webp',
   './assets/illuminated/cell/cell_base.webp',
   './assets/illuminated/cell/cell_candle_lit.webp',
   './assets/illuminated/cell/cell_candle_snuffed.webp',
@@ -133,6 +140,7 @@ const MEDIA_ASSETS = [
   './assets/illuminated/cloister/cloister_basin_flowing.webp',
   './assets/illuminated/cloister/cloister_lantern_lit.webp',
   './assets/illuminated/cloister/cloister_lantern_unlit.webp',
+  './assets/illuminated/cloister/cloister_ocean_vista.webp',
   './assets/illuminated/computus/computus_bezel.webp',
   './assets/illuminated/computus/computus_plate.webp',
   './assets/illuminated/computus/computus_sun_handle.webp',
@@ -207,6 +215,7 @@ const MEDIA_ASSETS = [
   './assets/illuminated/garden/statue_stella_maris.webp',
   './assets/illuminated/global/bg-stone-wall.webp',
   './assets/illuminated/hearth/hearth_base.webp',
+  './assets/illuminated/hearth/hearth_fire_animated.webp',
   './assets/illuminated/hearth/hearth_fire_embers.webp',
   './assets/illuminated/hearth/hearth_fire_roaring.webp',
   './assets/illuminated/hearth/hearth_taper_lit.webp',

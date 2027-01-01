@@ -1511,71 +1511,88 @@
   }
 }
 
-/* 4. Illuminated Library Bookshelf (3-shelf carved oak bookcase) */
+/* 4. Library Bookshelf (Classic Mode monastic 3-shelf & Illuminated oak bookcase) */
 .lib-bookshelf-panel {
-  display: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 680px;
+  margin: 0 auto 14px;
+  padding: 16px 12px 18px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(24, 21, 34, 0.92) 0%, rgba(16, 13, 24, 0.96) 100%);
+  border: 1px solid rgba(224, 168, 38, 0.28);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.52), 0 8px 22px rgba(0, 0, 0, 0.36);
 }
 
 [data-visual="illuminated"] .lib-bookshelf-panel {
-  display: flex;
-  flex-direction: column;
   gap: 18px;
-  max-width: 680px;
-  margin: 0 auto 14px;
-  padding: 20px 14px 24px;
-  border-radius: 14px;
+  padding: 20px 14px 22px;
   background-color: #160f0a;
   background-image:
     linear-gradient(180deg, rgba(16, 10, 7, 0.56) 0%, rgba(14, 9, 6, 0.42) 45%, rgba(10, 6, 4, 0.68) 100%),
     url("../assets/illuminated/library/library_bookcase.webp");
   background-size: cover;
   background-position: center;
-  border: 1px solid rgba(201, 160, 74, 0.44);
+  border-color: rgba(201, 160, 74, 0.44);
   box-shadow:
     inset 0 0 36px rgba(0, 0, 0, 0.78),
     inset 0 2px 0 rgba(235, 198, 120, 0.14),
     0 12px 28px rgba(0, 0, 0, 0.52);
 }
 
-[data-visual="illuminated"] .lib-shelf-row {
+.lib-shelf-row {
   position: relative;
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-end;
   justify-content: center;
-  gap: clamp(3px, 1.2vw, 10px);
-  padding: 28px clamp(6px, 2vw, 18px) 32px;
+  gap: clamp(4px, 1.3vw, 10px);
+  padding: 28px clamp(6px, 2vw, 18px) 12px;
   border-radius: 4px;
+  background: linear-gradient(180deg, rgba(12, 10, 18, 0.55) 0%, rgba(20, 16, 28, 0.32) 78%, rgba(10, 8, 15, 0.62) 100%);
+  box-shadow: inset 0 8px 14px rgba(0, 0, 0, 0.48);
+}
+
+/* Shift bottom shelf spines slightly left so all 6 volumes feel balanced on the oak bay */
+.lib-shelf-row--bottom {
+  justify-content: flex-start;
+  padding-left: clamp(8px, 3vw, 28px);
+  padding-right: clamp(6px, 1.6vw, 16px);
+}
+
+[data-visual="illuminated"] .lib-shelf-row {
   background: linear-gradient(180deg, rgba(10, 6, 4, 0.56) 0%, rgba(18, 11, 7, 0.34) 72%, rgba(8, 5, 3, 0.58) 100%);
   box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.62);
 }
 
-/* Carved wooden shelf plank sitting directly beneath the spines */
-[data-visual="illuminated"] .lib-shelf-row::after {
+/* Shelf plank directly beneath the spines */
+.lib-shelf-row::after {
   content: "";
   position: absolute;
   left: -2px;
   right: -2px;
   bottom: 0;
-  height: 30px;
+  height: 12px;
   border-radius: 2px 2px 4px 4px;
-  background:
-    linear-gradient(180deg,
-      #5c3b22 0%,
-      #422816 14%,
-      #2e1b0f 48%,
-      #1f120a 88%,
-      #120a05 100%);
-  border-top: 1px solid rgba(224, 178, 98, 0.34);
-  box-shadow:
-    inset 0 2px 3px rgba(255, 224, 162, 0.12),
-    0 6px 14px rgba(0, 0, 0, 0.72);
+  background: linear-gradient(180deg, #4b3928 0%, #2d2016 55%, #16100b 100%);
+  border-top: 1px solid rgba(224, 178, 98, 0.32);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.68);
   z-index: 0;
   pointer-events: none;
 }
 
+[data-visual="illuminated"] .lib-shelf-row::after {
+  height: 14px;
+  background: linear-gradient(180deg, #5c3b22 0%, #422816 22%, #2e1b0f 65%, #160c07 100%);
+  border-top-color: rgba(224, 178, 98, 0.38);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 224, 162, 0.14),
+    0 6px 14px rgba(0, 0, 0, 0.72);
+}
+
 /* Section banner label centered along the top edge of each bay */
-[data-visual="illuminated"] .lib-shelf-row::before {
+.lib-shelf-row::before {
   content: attr(data-shelf-label);
   position: absolute;
   top: 5px;
@@ -1583,12 +1600,12 @@
   transform: translateX(-50%);
   white-space: nowrap;
   font-family: var(--font-title);
-  font-size: 0.62rem;
-  letter-spacing: 0.11em;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(247, 214, 130, 0.92);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-  background: rgba(18, 11, 7, 0.68);
+  background: rgba(16, 12, 22, 0.76);
   border: 1px solid rgba(201, 160, 74, 0.28);
   padding: 2px 10px;
   border-radius: 999px;
@@ -1596,46 +1613,59 @@
   pointer-events: none;
 }
 
-/* Base spine slot — zero card box, tall vertical leather silhouette grounded on shelf */
-[data-visual="illuminated"] .lib-spine-btn {
+[data-visual="illuminated"] .lib-shelf-row::before {
+  background: rgba(18, 11, 7, 0.72);
+}
+
+/* Tall vertical spine button — titles rendered directly ON each spine */
+.lib-spine-btn {
   position: relative;
   z-index: 2;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   flex: 1 1 0;
   min-width: 0;
-  max-width: 58px;
-  height: clamp(128px, 31vw, 176px);
+  max-width: 62px;
+  height: clamp(128px, 31vw, 178px);
   padding: 0;
-  border: 0;
-  background: transparent;
-  color: #f6e6be;
+  border: 1px solid rgba(224, 178, 98, 0.34);
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, #1b2435 0%, #27344d 28%, #1d283b 78%, #0e131e 100%);
+  color: #f6e4b3;
   cursor: pointer;
-  overflow: visible;
-  transition: transform 0.2s cubic-bezier(0.22, 0.9, 0.32, 1), filter 0.2s ease;
+  overflow: hidden;
+  box-shadow: inset 0 12px 0 -9px rgba(224, 178, 98, 0.22), inset 0 -14px 0 -10px rgba(224, 178, 98, 0.22), 2px 3px 8px rgba(0, 0, 0, 0.52);
+  transition: transform 0.2s cubic-bezier(0.22, 0.9, 0.32, 1), box-shadow 0.2s ease, border-color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Subtle natural hand-bound height stagger across each shelf */
-[data-visual="illuminated"] .lib-spine-btn:nth-child(2n) {
-  height: clamp(134px, 32.5vw, 184px);
-}
-[data-visual="illuminated"] .lib-spine-btn:nth-child(3n) {
-  height: clamp(124px, 30vw, 170px);
+/* Classic Mode spine leather tones */
+.lib-spine-btn[data-spine-tone="woad"]    { background: linear-gradient(90deg, #172742 0%, #253d66 30%, #1c3050 78%, #0e1728 100%); }
+.lib-spine-btn[data-spine-tone="crimson"] { background: linear-gradient(90deg, #3c1619 0%, #5c2226 30%, #481b1e 78%, #220b0d 100%); }
+.lib-spine-btn[data-spine-tone="emerald"] { background: linear-gradient(90deg, #173326 0%, #244d3a 30%, #1c3c2d 78%, #0c1b14 100%); }
+.lib-spine-btn[data-spine-tone="purple"]  { background: linear-gradient(90deg, #2d1b3d 0%, #462b5c 30%, #37214a 78%, #190e22 100%); }
+.lib-spine-btn[data-spine-tone="walnut"]  { background: linear-gradient(90deg, #302016 0%, #4c3323 30%, #3a261a 78%, #1a100a 100%); }
+.lib-spine-btn[data-spine-tone="vellum"]  { background: linear-gradient(90deg, #b89f74 0%, #d8c29a 30%, #c6ae82 78%, #8f7750 100%); border-color: rgba(88, 60, 26, 0.45); }
+
+/* Subtle hand-bound height stagger */
+.lib-spine-btn:nth-child(2n) { height: clamp(134px, 32.5vw, 186px); }
+.lib-spine-btn:nth-child(3n) { height: clamp(124px, 30vw, 172px); }
+
+/* Classic Mode hides raster spine images */
+.lib-spine-btn img {
+  display: none;
 }
 
-/* Shelf 3 (4 books): slightly wider majestic folio spines */
-[data-visual="illuminated"] .lib-shelf-row[data-shelf-label*="Folios"] .lib-spine-btn {
-  max-width: 82px;
-  height: clamp(132px, 32vw, 182px);
-}
-[data-visual="illuminated"] .lib-shelf-row[data-shelf-label*="Folios"] .lib-spine-btn:nth-child(2n) {
-  height: clamp(138px, 33.5vw, 190px);
+/* Illuminated Mode reveals photorealistic leather spine .webp cleanly */
+[data-visual="illuminated"] .lib-spine-btn {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
 }
 
-/* Grounded contact shadow resting directly on the wooden shelf plank */
 [data-visual="illuminated"] .lib-spine-btn::after {
   content: "";
   position: absolute;
@@ -1651,12 +1681,14 @@
 }
 
 [data-visual="illuminated"] .lib-spine-btn img {
+  display: block;
   position: relative;
   z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center bottom;
+  border-radius: 3px 3px 1px 1px;
   filter:
     drop-shadow(2px 0 2px rgba(0, 0, 0, 0.6))
     drop-shadow(-1px 0 1px rgba(0, 0, 0, 0.45))
@@ -1665,68 +1697,84 @@
   transition: filter 0.2s ease;
 }
 
-/* Brass/parchment shelf nameplate seated directly on the wooden ledge beneath each spine */
-[data-visual="illuminated"] .lib-spine-btn span {
+/* Crisp antique-gold lettering rendered directly ON the book spine (both modes) */
+.lib-spine-btn span {
   position: absolute;
   left: 50%;
-  bottom: -26px;
-  transform: translateX(-50%);
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
   z-index: 3;
-  min-width: calc(100% + 2px);
-  max-width: 76px;
-  padding: 2px 3px;
-  border-radius: 2px;
+  max-height: 82%;
+  padding: 2px 0;
   font-family: var(--font-title);
-  font-size: clamp(0.49rem, 1.55vw, 0.6rem);
-  font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: 0.01em;
-  text-align: center;
-  color: #f4dfaa;
-  background: linear-gradient(180deg, rgba(64, 44, 24, 0.94) 0%, rgba(36, 24, 13, 0.96) 100%);
-  border: 1px solid rgba(206, 166, 84, 0.52);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 232, 176, 0.2);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
-  overflow-wrap: break-word;
+  font-size: clamp(0.56rem, 1.85vw, 0.72rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f6e1a4;
+  text-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.92),
+    0 -1px 1px rgba(0, 0, 0, 0.85),
+    1px 0 2px rgba(0, 0, 0, 0.88),
+    -1px 0 2px rgba(0, 0, 0, 0.88),
+    0 0 8px rgba(0, 0, 0, 0.65);
   pointer-events: none;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
 }
 
-[data-visual="illuminated"] .lib-shelf-row[data-shelf-label*="Folios"] .lib-spine-btn span {
-  max-width: 96px;
-  font-size: clamp(0.54rem, 1.7vw, 0.64rem);
-  padding: 2px 5px;
+/* Darker engraved sepia-gold ink on pale vellum spines for crisp legibility */
+.lib-spine-btn[data-spine-tone="vellum"] span {
+  color: #34210c;
+  text-shadow:
+    0 1px 0 rgba(255, 244, 214, 0.72),
+    0 0 6px rgba(246, 230, 192, 0.55);
 }
 
 /* Subtle lift & gold-leaf glow on hover, focus, or active selection */
-[data-visual="illuminated"] .lib-spine-btn:hover,
-[data-visual="illuminated"] .lib-spine-btn:focus-visible,
-[data-visual="illuminated"] .lib-spine-btn.is-active {
+.lib-spine-btn:hover,
+.lib-spine-btn:focus-visible,
+.lib-spine-btn.is-active {
   transform: translateY(-7px);
   outline: none;
   z-index: 4;
+  border-color: #f4d378;
+  box-shadow: 0 0 12px rgba(224, 168, 38, 0.44), 0 8px 16px rgba(0, 0, 0, 0.68);
+}
+
+[data-visual="illuminated"] .lib-spine-btn:hover,
+[data-visual="illuminated"] .lib-spine-btn:focus-visible,
+[data-visual="illuminated"] .lib-spine-btn.is-active {
+  box-shadow: none;
 }
 
 [data-visual="illuminated"] .lib-spine-btn:hover img,
 [data-visual="illuminated"] .lib-spine-btn:focus-visible img,
 [data-visual="illuminated"] .lib-spine-btn.is-active img {
   filter:
-    drop-shadow(0 0 8px rgba(244, 204, 108, 0.48))
+    drop-shadow(0 0 8px rgba(244, 204, 108, 0.52))
     drop-shadow(0 7px 10px rgba(0, 0, 0, 0.78));
 }
 
-[data-visual="illuminated"] .lib-spine-btn:hover span,
-[data-visual="illuminated"] .lib-spine-btn:focus-visible span,
-[data-visual="illuminated"] .lib-spine-btn.is-active span {
-  color: #fff4cf;
-  border-color: #f4d378;
-  box-shadow: 0 0 8px rgba(224, 168, 38, 0.42), 0 2px 4px rgba(0, 0, 0, 0.8);
+.lib-spine-btn:hover span,
+.lib-spine-btn:focus-visible span,
+.lib-spine-btn.is-active span {
+  color: #fff6d4;
+  text-shadow:
+    0 0 8px rgba(244, 204, 108, 0.65),
+    0 1px 2px rgba(0, 0, 0, 0.95);
 }
 
-/* Keep the brass nameplate grounded on the ledge even when the book lifts */
-[data-visual="illuminated"] .lib-spine-btn:hover span,
-[data-visual="illuminated"] .lib-spine-btn:focus-visible span,
-[data-visual="illuminated"] .lib-spine-btn.is-active span {
-  transform: translate(-50%, 7px);
+.lib-spine-btn[data-spine-tone="vellum"]:hover span,
+.lib-spine-btn[data-spine-tone="vellum"]:focus-visible span,
+.lib-spine-btn[data-spine-tone="vellum"].is-active span {
+  color: #1f1205;
+  text-shadow: 0 0 6px rgba(255, 224, 136, 0.72), 0 1px 0 rgba(255, 248, 224, 0.85);
 }
 
 [data-visual="illuminated"] .lib-spine-btn:hover::after,
@@ -2483,6 +2531,7 @@
 #gardenSceneStage .garden-illum-base,
 #gardenSceneStage .garden-illum-statue,
 #gardenSceneStage .garden-planter-sprite,
+#gardenSceneStage .garden-step-planter-img,
 #belfryCanvasWrap {
   transition: filter 1.1s ease;
 }
@@ -2492,6 +2541,7 @@
 [data-sky-phase="dawn"] .garden-illum-base,
 [data-sky-phase="dawn"] .garden-illum-statue,
 [data-sky-phase="dawn"] .garden-planter-sprite,
+[data-sky-phase="dawn"] .garden-step-planter-img,
 [data-sky-phase="dawn"] .illum-cell-base {
   filter: brightness(0.96) saturate(1.05) sepia(0.10);
 }
@@ -2501,6 +2551,7 @@
 [data-sky-phase="day"] .garden-illum-base,
 [data-sky-phase="day"] .garden-illum-statue,
 [data-sky-phase="day"] .garden-planter-sprite,
+[data-sky-phase="day"] .garden-step-planter-img,
 [data-sky-phase="day"] .illum-cell-base {
   filter: brightness(1.02) saturate(1.02);
 }
@@ -2510,6 +2561,7 @@
 [data-sky-phase="dusk"] .garden-illum-base,
 [data-sky-phase="dusk"] .garden-illum-statue,
 [data-sky-phase="dusk"] .garden-planter-sprite,
+[data-sky-phase="dusk"] .garden-step-planter-img,
 [data-sky-phase="dusk"] .illum-cell-base {
   filter: brightness(0.84) saturate(1.08) sepia(0.08) hue-rotate(-6deg);
 }
@@ -2518,7 +2570,8 @@
 [data-sky-phase="night"] .apiary-illum-base,
 [data-sky-phase="night"] .garden-illum-base,
 [data-sky-phase="night"] .garden-illum-statue,
-[data-sky-phase="night"] .garden-planter-sprite {
+[data-sky-phase="night"] .garden-planter-sprite,
+[data-sky-phase="night"] .garden-step-planter-img {
   filter: brightness(0.70) saturate(0.84) contrast(1.04) hue-rotate(8deg);
 }
 /* Cell stone walls dim softly at night while keeping desk candle glow/flame warm & bright */

@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v73';
-const MEDIA_CACHE = 'abbey-of-light-media-v12';
+const CODE_CACHE = 'abbey-of-light-code-v74';
+const MEDIA_CACHE = 'abbey-of-light-media-v13';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -51,6 +51,8 @@ const CODE_ASSETS = [
   './js/core/garden-events.js',
   './js/core/psalm-map.js',
   './js/core/version.js',
+  './js/core/blind-seal.js',
+  './js/core/illuminations-store.js',
   './js/data/windows-data.js',
   './js/data/plates-data.js',
   './js/data/loom-data.js',
@@ -77,6 +79,7 @@ const CODE_ASSETS = [
   './js/tabs/library-collections.js',
   './js/tabs/scripture.js',
   './js/tabs/bcp.js',
+  './js/tabs/illuminations-gallery.js',
   './js/tabs/lectio-divina.js',
   './js/tabs/rosary.js'
 ];
@@ -175,6 +178,7 @@ const MEDIA_ASSETS = [
   './assets/illuminated/games/piece_king_oak.webp',
   './assets/illuminated/games/piece_oak.webp',
   './assets/illuminated/garden/garden_base.webp',
+  './assets/illuminated/garden/garden_wood_planter.webp',
   './assets/illuminated/garden/plant_columbine.webp',
   './assets/illuminated/garden/plant_forget_me_not.webp',
   './assets/illuminated/garden/plant_hosta.webp',

@@ -2,6 +2,7 @@ import { isIlluminated, onVisualModeChange } from './visual-mode.js';
 import { getComputusAstronomy } from './computus-math.js';
 import { isChimesEnabled, playChime, playClarsachPluck } from './audio.js';
 import { appState } from './state.js';
+import { getHungIlluminationId, getIlluminationSnapshot } from './illuminations-store.js';
 
 const CELL_DECOR_KEY = 'abbey_cell_decor_v1';
 
@@ -184,6 +185,7 @@ function mountCellStack() {
     <img class="illum-layer-img illum-cell-decor" data-slot="trim" alt="" decoding="async" loading="lazy" />
     <img class="illum-layer-img illum-cell-candle" data-candle="lit" src="./assets/illuminated/cell/cell_candle_lit.webp" alt="" decoding="async" loading="lazy" />
     <img class="illum-layer-img illum-cell-candle" data-candle="snuffed" src="./assets/illuminated/cell/cell_candle_snuffed.webp" alt="" decoding="async" loading="lazy" />
+    <div class="illum-cell-hung-frame" aria-hidden="true"><img alt="" /></div>
     <div class="illum-cell-glow"></div>
     <div class="illum-cell-flame"></div>
   `;
@@ -192,13 +194,19 @@ function mountCellStack() {
   return stack;
 }
 
+let cachedHungCellId = null;
 function syncCellStack() {
   const stack = document.querySelector('.illum-cell-stack');
   if (!stack) return;
   const decor = readCellDecor();
+  const hungId = getHungIlluminationId();
   ['left', 'right', 'trim'].forEach(slot => {
     const img = stack.querySelector(`.illum-cell-decor[data-slot="${slot}"]`);
     if (!img) return;
+    if (slot === 'left' && hungId) {
+      img.classList.remove('is-active');
+      return;
+    }
     const src = (CELL_DECOR_FILES[slot] && CELL_DECOR_FILES[slot][decor[slot]]) || '';
     if (src) {
       if (img.getAttribute('src') !== src) img.setAttribute('src', src);
@@ -207,6 +215,27 @@ function syncCellStack() {
       img.classList.remove('is-active');
     }
   });
+  const frameEl = stack.querySelector('.illum-cell-hung-frame');
+  if (frameEl) {
+    const fImg = frameEl.querySelector('img');
+    if (!hungId) {
+      cachedHungCellId = null;
+      frameEl.classList.remove('is-active');
+      if (fImg) fImg.removeAttribute('src');
+    } else if (hungId !== cachedHungCellId || !frameEl.classList.contains('is-active')) {
+      getIlluminationSnapshot(hungId).then(rec => {
+        if (!rec || !rec.dataUrl || getHungIlluminationId() !== hungId) {
+          frameEl.classList.remove('is-active');
+          return;
+        }
+        if (fImg && fImg.getAttribute('src') !== rec.dataUrl) fImg.setAttribute('src', rec.dataUrl);
+        cachedHungCellId = hungId;
+        frameEl.classList.add('is-active');
+        const leftImg = stack.querySelector('.illum-cell-decor[data-slot="left"]');
+        if (leftImg) leftImg.classList.remove('is-active');
+      });
+    }
+  }
   const label = document.getElementById('cellCandleStateLabel');
   const isLit = !label || !/snuff/i.test(label.textContent || '');
   const litImg = stack.querySelector('.illum-cell-candle[data-candle="lit"]');
@@ -493,6 +522,14 @@ export function initCoastalScenes() {
 
   const cellCanvas = document.getElementById('cellDeskCanvas');
   if (cellCanvas) cellCanvas.addEventListener('click', () => setTimeout(syncCellStack, 40));
+
+  window.addEventListener('abbey:cell-illumination-changed', () => {
+    cachedHungCellId = null;
+    syncCellStack();
+  });
+  window.addEventListener('abbey:illuminations-updated', () => {
+    syncCellStack();
+  });
 
   setInterval(() => {
     if (isIlluminated()) syncAllCoastalScenes();

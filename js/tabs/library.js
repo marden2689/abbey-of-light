@@ -4,6 +4,7 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { LIBRARY_ITEMS } from '../data/library-data.js';
 import { createScriptureView } from './scripture.js';
 import { createBcpView } from './bcp.js';
+import { createIlluminationsGalleryView } from './illuminations-gallery.js';
 import { createCollectionsView, loadCollection } from './library-collections.js';
 import { renderDropCapParagraph } from '../core/dropcap.js';
 import { getBibleVersion, getBcpEdition } from '../core/psalm-map.js';
@@ -81,6 +82,7 @@ export function initLibrary() {
   const bcpView = createBcpView({
     onBackToPrayers: () => openCategory('prayers')
   });
+  const illuminationsView = createIlluminationsGalleryView();
   const collectionsView = createCollectionsView({
     onCrossRef: async (col, targetId) => {
       if (col === 'apostles_of_ireland') {
@@ -267,9 +269,10 @@ export function initLibrary() {
   function render() {
     const isScripture = activeCat === 'scripture';
     const isBcp = activeCat === 'bcp';
+    const isIlluminations = activeCat === 'illuminations';
     const isColCat = ['apostles', 'saints', 'sacred-year', 'glossaries', 'legends', 'sayings'].includes(activeCat);
     if (subPillsWrap) subPillsWrap.classList.toggle('hidden', activeCat !== 'prayers');
-    if (searchWrap) searchWrap.classList.toggle('hidden', isScripture || isColCat || isBcp);
+    if (searchWrap) searchWrap.classList.toggle('hidden', isScripture || isColCat || isBcp || isIlluminations);
     if (layoutEl) layoutEl.classList.toggle('library-layout--full', isScripture);
 
     const bcpCard = document.getElementById('bcpCompanionCard');
@@ -285,6 +288,16 @@ export function initLibrary() {
     if (isBcp) {
       if (countBadge) countBadge.textContent = `${getBcpEdition()} BCP`;
       bcpView.render(indexEl, readerEl);
+      return;
+    }
+
+    if (isIlluminations) {
+      illuminationsView.getCount().then(n => {
+        if (activeCat === 'illuminations' && countBadge) {
+          countBadge.textContent = `${n} ${n === 1 ? 'Plate' : 'Plates'}`;
+        }
+      });
+      illuminationsView.render(indexEl, readerEl);
       return;
     }
 
@@ -399,6 +412,10 @@ export function initLibrary() {
     if (activeCat === 'bcp' && countBadge) {
       countBadge.textContent = `${getBcpEdition()} BCP`;
     }
+  });
+
+  window.addEventListener('abbey:illuminations-updated', () => {
+    if (activeCat === 'illuminations') render();
   });
 
   window.addEventListener('abbey:open-scripture', (e) => {

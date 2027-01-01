@@ -705,9 +705,9 @@
  <img id="msBaseImg" class="ms-layer-base" alt="Scriptorium manuscript plate" decoding="async" />
  <canvas id="msFillCanvas" class="ms-layer-fill" aria-label="Illuminated plate pigment canvas"></canvas>
  <canvas id="msOverlayCanvas" class="ms-layer-overlay" aria-hidden="true"></canvas>
+ <div id="msSealStamp" class="ms-seal-stamp hidden" aria-hidden="true"></div>
  </div>
  <svg id="scriptoriumSvg" class="hidden" viewBox="0 0 500 500" style="width:100%; height:100%; display:block; touch-action:none; user-select:none;" aria-label="Illuminated plate"></svg>
- <div id="msSealStamp" class="ms-seal-stamp hidden" aria-hidden="true">PAX</div>
  </div>
  </div>
  </div>
@@ -725,8 +725,10 @@
  <div id="msCompleteBanner" class="hidden" style="max-width:440px; margin:10px auto 0; text-align:center; background:rgba(50,36,20,0.85); border:1px solid rgba(224,168,38,0.45); border-radius:14px; padding:10px;">
  <div id="msMottoText" class="font-title" style="font-size:0.86rem; color:var(--gold-light);"></div>
  <div id="msMottoSub" class="font-body" style="font-style:italic; font-size:0.88rem; color:var(--ivory);"></div>
- <div class="flex-wrap-center" style="margin-top:8px;">
- <button id="msSendCellBtn" type="button" class="pill-btn" style="border-color:rgba(247,214,130,0.65); color:var(--gold-light);">📜 Send Motto to Cell</button>
+ <div class="flex-wrap-center" style="margin-top:8px; gap:6px;">
+ <button id="msSaveBookBtn" type="button" class="pill-btn" style="border-color:rgba(247,214,130,0.78); color:var(--gold-light);">📘 Save to Book of Illuminations</button>
+ <button id="msExportPngBtn" type="button" class="pill-btn">⬇ Export PNG</button>
+ <button id="msSendCellBtn" type="button" class="pill-btn" style="border-color:rgba(247,214,130,0.55); color:var(--ivory);">📜 Send Motto to Cell</button>
  </div>
  </div>
 
@@ -1903,39 +1905,34 @@
  <button type="button" class="pill-btn" data-lib-cat="craft">Craft &amp; Hours</button>
  <button type="button" class="pill-btn" data-lib-cat="prayers">Prayers</button>
  <button type="button" class="pill-btn" data-lib-cat="bcp">Book of Common Prayer</button>
+ <button type="button" class="pill-btn" data-lib-cat="illuminations">Book of Illuminations</button>
  </div>
- <div id="libraryBookshelf" class="lib-bookshelf-panel" aria-label="Illuminated Library Bookshelf">
- <div class="lib-shelf-row" data-shelf-label="Sacred Scripture (CPDV)">
- <button type="button" class="lib-spine-btn" data-shelf-book="psalms" title="Psalms (1–150)"><img src="./assets/illuminated/library/spine_woad.webp" alt="" loading="lazy" /><span>Psalms</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-book="matthew" title="Gospel of Matthew"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Matthew</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-book="mark" title="Gospel of Mark"><img src="./assets/illuminated/library/spine_emerald.webp" alt="" loading="lazy" /><span>Mark</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-book="luke" title="Gospel of Luke"><img src="./assets/illuminated/library/spine_purple.webp" alt="" loading="lazy" /><span>Luke</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-book="john" title="Gospel of John"><img src="./assets/illuminated/library/spine_vellum.webp" alt="" loading="lazy" /><span>John</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-book="acts" title="Acts of the Apostles"><img src="./assets/illuminated/library/spine_walnut.webp" alt="" loading="lazy" /><span>Acts</span></button>
+ <div id="libraryBookshelf" class="lib-bookshelf-panel" aria-label="Library Bookshelf">
+ <div class="lib-shelf-row" data-shelf-label="Sacred Scripture">
+ <button type="button" class="lib-spine-btn" data-shelf-book="psalms" data-spine-tone="woad" aria-label="Psalms (1–150)" title="Psalms (1–150)"><img src="./assets/illuminated/library/spine_woad.webp" alt="" loading="lazy" /><span>Psalms</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="matthew" data-spine-tone="crimson" aria-label="Gospel of Matthew" title="Gospel of Matthew"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Matthew</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="mark" data-spine-tone="emerald" aria-label="Gospel of Mark" title="Gospel of Mark"><img src="./assets/illuminated/library/spine_emerald.webp" alt="" loading="lazy" /><span>Mark</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="luke" data-spine-tone="purple" aria-label="Gospel of Luke" title="Gospel of Luke"><img src="./assets/illuminated/library/spine_purple.webp" alt="" loading="lazy" /><span>Luke</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="john" data-spine-tone="vellum" aria-label="Gospel of John" title="Gospel of John"><img src="./assets/illuminated/library/spine_vellum.webp" alt="" loading="lazy" /><span>John</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-book="acts" data-spine-tone="walnut" aria-label="Acts of the Apostles" title="Acts of the Apostles"><img src="./assets/illuminated/library/spine_walnut.webp" alt="" loading="lazy" /><span>Acts</span></button>
  </div>
  <div class="lib-shelf-row" data-shelf-label="Monastic Collections">
- <button type="button" class="lib-spine-btn" data-shelf-cat="apostles" title="Twelve Apostles of Ireland"><img src="./assets/illuminated/library/spine_emerald.webp" alt="" loading="lazy" /><span>Apostles</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-cat="saints" title="Saints of the Isles"><img src="./assets/illuminated/library/spine_woad.webp" alt="" loading="lazy" /><span>Saints</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-cat="sacred-year" title="The Sacred Year"><img src="./assets/illuminated/library/spine_purple.webp" alt="" loading="lazy" /><span>Sacred Year</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-cat="glossaries" title="Glossary &amp; Symbols"><img src="./assets/illuminated/library/spine_vellum.webp" alt="" loading="lazy" /><span>Glossary</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-cat="legends" title="Legends of the Isles"><img src="./assets/illuminated/library/spine_walnut.webp" alt="" loading="lazy" /><span>Legends</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-cat="sayings" title="Sayings of the Elders"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Sayings</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="apostles" data-spine-tone="emerald" aria-label="Twelve Apostles of Ireland" title="Twelve Apostles of Ireland"><img src="./assets/illuminated/library/spine_emerald.webp" alt="" loading="lazy" /><span>Apostles</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="saints" data-spine-tone="woad" aria-label="Saints of the Isles" title="Saints of the Isles"><img src="./assets/illuminated/library/spine_woad.webp" alt="" loading="lazy" /><span>Saints</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="sacred-year" data-spine-tone="purple" aria-label="The Sacred Year" title="The Sacred Year"><img src="./assets/illuminated/library/spine_purple.webp" alt="" loading="lazy" /><span>Sacred Year</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="glossaries" data-spine-tone="vellum" aria-label="Glossary and Symbols" title="Glossary &amp; Symbols"><img src="./assets/illuminated/library/spine_vellum.webp" alt="" loading="lazy" /><span>Glossary</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="legends" data-spine-tone="walnut" aria-label="Legends of the Isles" title="Legends of the Isles"><img src="./assets/illuminated/library/spine_walnut.webp" alt="" loading="lazy" /><span>Legends</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="sayings" data-spine-tone="crimson" aria-label="Sayings of the Elders" title="Sayings of the Elders"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Sayings</span></button>
  </div>
- <div class="lib-shelf-row" data-shelf-label="Folios &amp; Prayers">
- <button type="button" class="lib-spine-btn" data-shelf-cat="monasteries" title="Monasteries"><img src="./assets/illuminated/library/spine_walnut.webp" alt="" loading="lazy" /><span>Monasteries</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-cat="craft" title="Craft &amp; Hours"><img src="./assets/illuminated/library/spine_vellum.webp" alt="" loading="lazy" /><span>Craft &amp; Hours</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-cat="prayers" title="Traditional Prayers"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Prayers</span></button>
- <button type="button" class="lib-spine-btn" data-shelf-cat="all" title="All Folios"><img src="./assets/illuminated/library/spine_purple.webp" alt="" loading="lazy" /><span>All Folios</span></button>
+ <div class="lib-shelf-row lib-shelf-row--bottom" data-shelf-label="Folios, Prayers &amp; Illuminations">
+ <button type="button" class="lib-spine-btn" data-shelf-cat="monasteries" data-spine-tone="walnut" aria-label="Monasteries" title="Monasteries"><img src="./assets/illuminated/library/spine_walnut.webp" alt="" loading="lazy" /><span>Monasteries</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="craft" data-spine-tone="vellum" aria-label="Craft and Hours" title="Craft &amp; Hours"><img src="./assets/illuminated/library/spine_vellum.webp" alt="" loading="lazy" /><span>Craft &amp; Hours</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="prayers" data-spine-tone="crimson" aria-label="Book of Prayers" title="Book of Prayers"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Book of Prayers</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="all" data-spine-tone="purple" aria-label="All Folios" title="All Folios"><img src="./assets/illuminated/library/spine_purple.webp" alt="" loading="lazy" /><span>All Folios</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="bcp" data-spine-tone="crimson" aria-label="The Book of Common Prayer (1928 and 1979)" title="The Book of Common Prayer (1928 &amp; 1979)"><img src="./assets/illuminated/library/spine_crimson.webp" alt="" loading="lazy" /><span>Common Prayer</span></button>
+ <button type="button" class="lib-spine-btn" data-shelf-cat="illuminations" data-spine-tone="woad" aria-label="Book of Illuminations — saved completed plates" title="Book of Illuminations"><img src="./assets/illuminated/library/spine_woad.webp" alt="" loading="lazy" /><span>Illuminations</span></button>
  </div>
  </div>
- <button type="button" id="bcpCompanionCard" class="bcp-companion-card" data-open-bcp="1" aria-label="Open The Book of Common Prayer (1928 and 1979)">
- <span class="bcp-companion-emblem" aria-hidden="true">✝</span>
- <span class="bcp-companion-copy">
- <strong class="font-title">The Book of Common Prayer</strong>
- <small>1928 &amp; 1979 U.S. Editions · Morning &amp; Evening Prayer, Compline, Noonday, Litany, Collects &amp; Prayers</small>
- </span>
- <span class="bcp-companion-arrow" aria-hidden="true">Open →</span>
- </button>
  <div id="librarySubPills" class="library-sub-pills hidden" role="tablist" aria-label="Prayer Sub-Categories">
  <button type="button" class="pill-btn active" data-lib-sub="all">All Prayers</button>
  <button type="button" class="pill-btn" data-lib-sub="foundational">Foundational</button>

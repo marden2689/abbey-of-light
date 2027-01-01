@@ -58,9 +58,9 @@
         "id": "foot_left",
         "label": "Grotto Foot (West)",
         "zone": "grotto_foot",
-        "anchorX": 39.8,
+        "anchorX": 39.4,
         "anchorBottom": 14.3,
-        "widthPct": 10.0,
+        "widthPct": 7.8,
         "zIndex": 4
       },
       {
@@ -68,17 +68,17 @@
         "label": "Grotto Threshold",
         "zone": "grotto_foot",
         "anchorX": 50.0,
-        "anchorBottom": 9.8,
-        "widthPct": 10.4,
+        "anchorBottom": 9.2,
+        "widthPct": 8.0,
         "zIndex": 5
       },
       {
         "id": "foot_right",
         "label": "Grotto Foot (East)",
         "zone": "grotto_foot",
-        "anchorX": 60.2,
+        "anchorX": 60.6,
         "anchorBottom": 14.3,
-        "widthPct": 10.0,
+        "widthPct": 7.8,
         "zIndex": 4
       },
       {

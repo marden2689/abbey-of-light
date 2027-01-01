@@ -334,7 +334,8 @@
 }
 
 .apiary-bloom-btn:hover,
-.apiary-bloom-btn:focus-visible {
+.apiary-bloom-btn:focus-visible,
+.apiary-bloom-btn.is-active {
   border-color: rgba(247, 214, 130, 0.72);
   background: rgba(224, 168, 38, 0.16);
 }
@@ -417,5 +418,184 @@
   .courtyard-hotspot,
   .apiary-hotspot {
     transition: none;
+  }
+}
+
+/* ============================================================
+ * WAVE 15: CHAPEL TAPER ECONOMY, HONEYCOMB FLASH & BEE FACTS!
+ * ============================================================ */
+.chapel-taper-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(247, 214, 130, 0.45);
+  background: rgba(34, 24, 14, 0.78);
+  color: var(--gold-light);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chapel-taper-pill.is-empty {
+  border-color: rgba(235, 138, 84, 0.65);
+  background: rgba(58, 28, 18, 0.85);
+  color: #f8c8a0;
+}
+
+.chapel-no-tapers-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(240, 178, 84, 0.48);
+  background: linear-gradient(90deg, rgba(64, 38, 20, 0.82) 0%, rgba(38, 24, 14, 0.88) 100%);
+  color: #f6e4c4;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+}
+.chapel-no-tapers-banner.hidden {
+  display: none !important;
+}
+
+.apiary-comb-wrap {
+  position: relative;
+  width: min(440px, 100%);
+}
+.apiary-comb-wrap .apiary-game-canvas {
+  width: 100%;
+}
+.apiary-comb-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  pointer-events: none;
+  border: 2px solid rgba(250, 224, 138, 0.92);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 228, 142, 0.38) 0%, rgba(218, 152, 42, 0.16) 44%, transparent 72%);
+  box-shadow: inset 0 0 28px rgba(247, 214, 130, 0.55), 0 0 22px rgba(247, 214, 130, 0.45);
+  animation: apiaryCombKnotFlash 1.4s ease-out forwards;
+}
+.apiary-comb-flash.hidden {
+  display: none !important;
+}
+@keyframes apiaryCombKnotFlash {
+  0%   { opacity: 0; transform: scale(0.96); }
+  22%  { opacity: 1; transform: scale(1.0); }
+  100% { opacity: 0; transform: scale(1.03); }
+}
+
+/* 24-Card Offline Bee Facts! Deck (Celtic Manuscript Framing) */
+.bee-facts-modal-card {
+  width: min(460px, 94vw);
+  background: linear-gradient(180deg, rgba(28, 22, 18, 0.97) 0%, rgba(18, 14, 14, 0.98) 100%);
+  border: 1.5px solid rgba(224, 168, 38, 0.52);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(247, 214, 130, 0.18);
+}
+.bee-facts-card-stage {
+  perspective: 1100px;
+  min-height: 256px;
+  cursor: pointer;
+  touch-action: pan-y;
+  outline: none;
+  margin: 6px 0 14px;
+}
+.bee-facts-card-stage:focus-visible .bee-facts-face {
+  box-shadow: 0 0 0 2px var(--gold-light);
+}
+.bee-facts-card-inner {
+  position: relative;
+  width: 100%;
+  min-height: 256px;
+  transform-style: preserve-3d;
+  transition: transform 0.52s cubic-bezier(0.26, 0.72, 0.34, 1);
+}
+.bee-facts-card-stage.is-flipped .bee-facts-card-inner {
+  transform: rotateY(180deg);
+}
+.bee-facts-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 14px;
+  padding: 24px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  border: 2px solid rgba(208, 158, 62, 0.58);
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(247, 224, 164, 0.16), transparent 62%),
+    linear-gradient(160deg, #2d2318 0%, #201812 58%, #18120e 100%);
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.48), inset 0 0 0 4px rgba(18, 13, 9, 0.6), inset 0 0 0 5px rgba(208, 158, 62, 0.30);
+}
+.bee-facts-back {
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(246, 214, 146, 0.12), transparent 65%),
+    linear-gradient(160deg, #261f16 0%, #1d1711 60%, #15110d 100%);
+}
+.bee-facts-border-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: rgba(247, 214, 130, 0.72);
+  border-style: solid;
+  pointer-events: none;
+}
+.bee-facts-border-corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+.bee-facts-border-corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+.bee-facts-border-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+.bee-facts-border-corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+.bee-facts-title {
+  margin: 2px 0 0;
+  font-family: var(--font-title);
+  font-size: 1.06rem;
+  letter-spacing: 0.03em;
+  color: var(--gold-light);
+}
+.bee-facts-teaser {
+  margin: 0;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.96rem;
+  line-height: 1.48;
+  color: #f4ead6;
+  max-width: 34ch;
+}
+.bee-facts-body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.54;
+  color: #f2e8d4;
+  max-width: 38ch;
+}
+.bee-facts-tap-hint {
+  margin-top: auto;
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.bee-facts-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bee-facts-card-inner {
+    transition: none;
+  }
+  .apiary-comb-flash {
+    animation: none;
   }
 }

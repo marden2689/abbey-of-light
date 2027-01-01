@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v86';
-const MEDIA_CACHE = 'abbey-of-light-media-v19';
+const CODE_CACHE = 'abbey-of-light-code-v88';
+const MEDIA_CACHE = 'abbey-of-light-media-v20';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -49,6 +49,7 @@ const CODE_ASSETS = [
   './js/core/dropcap.js',
   './js/core/coastal-scenes.js',
   './js/core/garden-events.js',
+  './js/core/taper-economy.js',
   './js/core/psalm-map.js',
   './js/core/version.js',
   './js/core/blind-seal.js',
@@ -95,6 +96,12 @@ const MEDIA_ASSETS = [
   './assets/data/library/bcp_1928.json',
   './assets/data/library/bcp_1979.json',
   './assets/illuminated/apiary/apiary_base.webp',
+  './assets/illuminated/apiary/apiary_dipping_vat_open.webp',
+  './assets/illuminated/apiary/apiary_taper_dipped.webp',
+  './assets/illuminated/apiary/apiary_comb_hex_frame.webp',
+  './assets/illuminated/apiary/apiary_scout_bee.webp',
+  './assets/illuminated/apiary/apiary_forage_medallions_5.webp',
+  './assets/illuminated/apiary/apiary_clay_smoker_front.webp',
   './assets/illuminated/belfry/belfry_base.webp',
   './assets/illuminated/belfry/belfry_bell_aged_bronze.webp',
   './assets/illuminated/belfry/belfry_bell_cathedral_bourdon.webp',

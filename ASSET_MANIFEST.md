@@ -252,12 +252,18 @@ Open-air working monastic garth featuring a receding stone abbey wing on the lef
 
 ---
 
-## 15. The Apiary (`apiary/` — 1 file)
-Sunlit medieval coastal stone wall featuring four arched stone bee boles sheltering hand-woven straw skeps, bordered by coastal wildflowers (heather, white clover, wild thyme) and a beekeeping bench with clay smoker and honey pot—isolated against a transparent sky for shared `sky/` Canonical Hour backdrops, drifting day/night honeybees, and four lightweight Canvas minigames.
+## 15. The Apiary (`apiary/` — 7 files)
+Sunlit medieval coastal stone wall featuring four arched stone bee boles sheltering hand-woven straw skeps, bordered by coastal wildflowers (heather, white clover, wild thyme) and a beekeeping bench with clay smoker and honey pot—isolated against a transparent sky for shared `sky/` Canonical Hour backdrops, drifting day/night honeybees, and four interactive Canvas minigames.
 
 | File | Usage | Format |
 | :--- | :--- | :--- |
-| `apiary_base.webp` | Base Scene (transparent sky) | 16:9 transparent PNG |
+| `apiary_base.webp` | Base Scene (transparent sky) | 16:9 transparent WebP |
+| `apiary_dipping_vat_open.webp` | Game 1 — Open copper wax cauldron over embers | Transparent WebP (`632×640`) |
+| `apiary_taper_dipped.webp` | Game 1 — Hand-dipped beeswax taper sprite | Transparent WebP (`54×560`) |
+| `apiary_comb_hex_frame.webp` | Game 2 — 19-cell hexagonal oak honeycomb frame | Transparent WebP (`720×643`) |
+| `apiary_scout_bee.webp` | Game 3 — Top-down European honeybee sprite | Transparent WebP (`271×360`) |
+| `apiary_forage_medallions_5.webp` | Game 3 — 5 circular Celtic botanical medallions sheet | Transparent WebP (`800×745`) |
+| `apiary_clay_smoker_front.webp` | Game 4 — Centered clay & iron bee smoker | Transparent WebP (`290×480`) |
 
 ---
 
@@ -333,7 +339,7 @@ Reusable 1:1 carved oak and coastal slate board surfaces (live SVG/Canvas game g
 | `scriptorium/` (`classic/` + `illuminated/`) | 72 | `.webp` |
 | `library/` | 7 | `.webp` |
 | `courtyard/` | 1 | `.webp` |
-| `apiary/` | 1 | `.webp` |
+| `apiary/` | 7 | `.webp` |
 | `garden/` | 27 | `.webp` |
 | `games/` | 8 | `.webp` |
-| **Total Active Assets** | **263** | **262 `.webp` + 1 `.svg`** |
+| **Total Active Assets** | **269** | **268 `.webp` + 1 `.svg`** |

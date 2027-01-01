@@ -138,19 +138,37 @@ export function createCollectionsView({ onCrossRef }) {
     bindSendButtons(readerEl);
   }
 
-  async function renderSaints(indexEl, readerEl, activeId, setActive) {
+  async function renderSaints(indexEl, readerEl, activeId, setActive, subBarEl) {
     const data = await loadCollection('saints_british_isles');
     const groups = data.collections || [];
     const activeGroup = groups.find(g => g.id === activeSaintGroup) || groups[0];
     const entries = activeGroup.entries || [];
     const item = entries.find(x => x.id === activeId) || entries[0];
 
+    const groupTabsHtml = `
+      <div class="lib-group-tabs" role="tablist" aria-label="Saint Lineages">
+        ${groups.map(g => `<button type="button" class="pill-btn${g.id === activeGroup.id ? ' active' : ''}" data-saint-grp="${esc(g.id)}">${esc(g.title)}</button>`).join('')}
+      </div>
+    `;
+    const bindGroupTabs = (root) => {
+      if (!root) return;
+      root.querySelectorAll('[data-saint-grp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSaintGroup = btn.getAttribute('data-saint-grp');
+          const nextGrp = groups.find(g => g.id === activeSaintGroup);
+          setActive(nextGrp && nextGrp.entries[0] ? nextGrp.entries[0].id : null);
+        });
+      });
+    };
+
+    if (subBarEl) {
+      subBarEl.innerHTML = groupTabsHtml;
+      subBarEl.classList.remove('hidden');
+      bindGroupTabs(subBarEl);
+    }
+
     if (indexEl) {
-      indexEl.innerHTML = `
-        <div class="lib-group-tabs" role="tablist">
-          ${groups.map(g => `<button type="button" class="pill-btn${g.id === activeGroup.id ? ' active' : ''}" data-saint-grp="${esc(g.id)}">${esc(g.title)}</button>`).join('')}
-        </div>
-      ` + entries.map(s => `
+      indexEl.innerHTML = (subBarEl ? '' : groupTabsHtml) + entries.map(s => `
         <button type="button" class="lib-index-item${item && s.id === item.id ? ' active' : ''}" data-col-id="${esc(s.id)}">
           <span class="lib-item-icon" aria-hidden="true">✦</span>
           <span class="lib-item-copy">
@@ -160,13 +178,7 @@ export function createCollectionsView({ onCrossRef }) {
         </button>
       `).join('');
 
-      indexEl.querySelectorAll('[data-saint-grp]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeSaintGroup = btn.getAttribute('data-saint-grp');
-          const nextGrp = groups.find(g => g.id === activeSaintGroup);
-          setActive(nextGrp && nextGrp.entries[0] ? nextGrp.entries[0].id : null);
-        });
-      });
+      if (!subBarEl) bindGroupTabs(indexEl);
       indexEl.querySelectorAll('[data-col-id]').forEach(btn => {
         btn.addEventListener('click', () => {
           setActive(btn.getAttribute('data-col-id'));
@@ -195,14 +207,21 @@ export function createCollectionsView({ onCrossRef }) {
     bindCrossRefs(readerEl);
   }
 
-  async function renderSacredYear(indexEl, readerEl) {
+  async function renderSacredYear(indexEl, readerEl, subBarEl) {
     const data = await loadCollection('liturgical_and_gaelic_year');
+    const noteHtml = `
+      <div class="lib-index-note">
+        <strong>${esc(data.title)}</strong>
+        <small>Liturgical Calendar, Four Gaelic Festivals &amp; Inculturation Essay</small>
+      </div>
+    `;
+    if (subBarEl) {
+      subBarEl.innerHTML = noteHtml;
+      subBarEl.classList.remove('hidden');
+    }
     if (indexEl) {
       indexEl.innerHTML = `
-        <div class="lib-index-note">
-          <strong>${esc(data.title)}</strong>
-          <small>Liturgical Calendar, Four Gaelic Festivals &amp; Inculturation Essay</small>
-        </div>
+        ${subBarEl ? '' : noteHtml}
         <a class="lib-index-item" href="#sy-part1"><span class="lib-item-icon">I</span><span class="lib-item-copy"><strong>Liturgical Calendar</strong><small>Seasons, Colors &amp; Hours</small></span></a>
         <a class="lib-index-item" href="#sy-part2"><span class="lib-item-icon">II</span><span class="lib-item-copy"><strong>Four Gaelic Festivals</strong><small>Imbolc · Beltane · Lughnasadh · Samhain</small></span></a>
         <a class="lib-index-item" href="#sy-part3"><span class="lib-item-icon">III</span><span class="lib-item-copy"><strong>Why They Remained Vital</strong><small>Historical Essay</small></span></a>
@@ -280,18 +299,25 @@ export function createCollectionsView({ onCrossRef }) {
     });
   }
 
-  async function renderGlossaries(indexEl, readerEl, rerender) {
+  async function renderGlossaries(indexEl, readerEl, rerender, subBarEl) {
     const data = await loadCollection('glossaries');
     const items = (activeGlossaryTab === 'symbols' ? data.symbols : data.glossary) || [];
     const q = glossaryQuery.trim().toLowerCase();
     const filtered = q ? items.filter(x => x.term.toLowerCase().includes(q) || x.def.toLowerCase().includes(q)) : items;
 
+    const noteHtml = `
+      <div class="lib-index-note">
+        <strong>A–Z Reference</strong>
+        <small>${data.symbols.length} Christian Symbols · ${data.glossary.length} Monastic Terms</small>
+      </div>
+    `;
+    if (subBarEl) {
+      subBarEl.innerHTML = noteHtml;
+      subBarEl.classList.remove('hidden');
+    }
     if (indexEl) {
       indexEl.innerHTML = `
-        <div class="lib-index-note">
-          <strong>A–Z Reference</strong>
-          <small>${data.symbols.length} Christian Symbols · ${data.glossary.length} Monastic Terms</small>
-        </div>
+        ${subBarEl ? '' : noteHtml}
         <button type="button" class="lib-index-item${activeGlossaryTab === 'symbols' ? ' active' : ''}" data-gl-tab="symbols"><span class="lib-item-icon">❖</span><span class="lib-item-copy"><strong>Christian Symbols</strong><small>${data.symbols.length} entries</small></span></button>
         <button type="button" class="lib-index-item${activeGlossaryTab === 'glossary' ? ' active' : ''}" data-gl-tab="glossary"><span class="lib-item-icon">✒</span><span class="lib-item-copy"><strong>Monastic Glossary</strong><small>${data.glossary.length} entries</small></span></button>
       `;
@@ -397,19 +423,26 @@ export function createCollectionsView({ onCrossRef }) {
     bindCrossRefs(readerEl);
   }
 
-  async function renderSayings(indexEl, readerEl, rerender) {
+  async function renderSayings(indexEl, readerEl, rerender, subBarEl) {
     const data = await loadCollection('sayings_of_the_elders');
     const all = [...(data.desert || []), ...(data.insular || [])];
     const doy = dayOfYear(new Date());
     const daily = all[doy % all.length];
     const list = activeSayingsTab === 'desert' ? data.desert : data.insular;
 
+    const noteHtml = `
+      <div class="lib-index-note">
+        <strong>${esc(data.title)}</strong>
+        <small>12 Desert Sayings · 12 Insular Proverbs &amp; Triads</small>
+      </div>
+    `;
+    if (subBarEl) {
+      subBarEl.innerHTML = noteHtml;
+      subBarEl.classList.remove('hidden');
+    }
     if (indexEl) {
       indexEl.innerHTML = `
-        <div class="lib-index-note">
-          <strong>${esc(data.title)}</strong>
-          <small>12 Desert Sayings · 12 Insular Proverbs &amp; Triads</small>
-        </div>
+        ${subBarEl ? '' : noteHtml}
         <button type="button" class="lib-index-item${activeSayingsTab === 'desert' ? ' active' : ''}" data-say-tab="desert"><span class="lib-item-icon">☼</span><span class="lib-item-copy"><strong>Desert Fathers &amp; Mothers</strong><small>12 sayings</small></span></button>
         <button type="button" class="lib-index-item${activeSayingsTab === 'insular' ? ' active' : ''}" data-say-tab="insular"><span class="lib-item-icon">☘</span><span class="lib-item-copy"><strong>Insular Proverbs &amp; Triads</strong><small>12 entries</small></span></button>
       `;

@@ -522,6 +522,22 @@
   border-color: rgba(230, 198, 117, 0.62);
 }
 
+[data-visual="illuminated"] .library-index-list,
+[data-visual="illuminated"] .scr-results-list,
+[data-visual="illuminated"] .scr-bm-list {
+  scrollbar-color: rgba(214, 174, 92, 0.52) rgba(18, 13, 10, 0.35);
+}
+[data-visual="illuminated"] .library-index-list::-webkit-scrollbar-track,
+[data-visual="illuminated"] .scr-results-list::-webkit-scrollbar-track,
+[data-visual="illuminated"] .scr-bm-list::-webkit-scrollbar-track {
+  background: rgba(18, 13, 10, 0.35);
+}
+[data-visual="illuminated"] .library-index-list::-webkit-scrollbar-thumb,
+[data-visual="illuminated"] .scr-results-list::-webkit-scrollbar-thumb,
+[data-visual="illuminated"] .scr-bm-list::-webkit-scrollbar-thumb {
+  background: rgba(214, 174, 92, 0.52);
+}
+
 /* ------------------------------------------------------------
  * 4. THE ROSARY — Antique Brass & Olivewood Frame Glow
  * ------------------------------------------------------------ */

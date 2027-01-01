@@ -58,6 +58,7 @@ export function initLibrary() {
   const searchClear = document.getElementById('librarySearchClear');
   const catPills = document.querySelectorAll('#libraryCatPills [data-lib-cat]');
   const subPillsWrap = document.getElementById('librarySubPills');
+  const colSubBar = document.getElementById('libraryColSubBar');
   const subPills = document.querySelectorAll('#librarySubPills [data-lib-sub]');
   const indexEl = document.getElementById('libraryIndexList');
   const readerEl = document.getElementById('libraryReaderPane');
@@ -77,6 +78,7 @@ export function initLibrary() {
   const openCategory = (cat) => {
     activeCat = cat;
     activeColId = null;
+    if (indexEl) indexEl.scrollTop = 0;
     catPills.forEach(b => b.classList.toggle('active', b.getAttribute('data-lib-cat') === cat));
     render();
   };
@@ -273,6 +275,10 @@ export function initLibrary() {
     const isIlluminations = activeCat === 'illuminations';
     const isColCat = ['apostles', 'saints', 'sacred-year', 'glossaries', 'legends', 'sayings'].includes(activeCat);
     if (subPillsWrap) subPillsWrap.classList.toggle('hidden', activeCat !== 'prayers');
+    if (colSubBar) {
+      colSubBar.classList.add('hidden');
+      colSubBar.innerHTML = '';
+    }
     if (searchWrap) searchWrap.classList.toggle('hidden', isScripture || isColCat || isBcp || isIlluminations);
     if (layoutEl) layoutEl.classList.toggle('library-layout--full', isScripture);
 
@@ -317,11 +323,11 @@ export function initLibrary() {
         if (readerEl) readerEl.innerHTML = `<div class="library-empty">Could not load this offline collection. Check your connection or cached files.</div>`;
       };
       if (activeCat === 'apostles') collectionsView.renderApostles(indexEl, readerEl, activeColId, setActive).catch(handleErr);
-      else if (activeCat === 'saints') collectionsView.renderSaints(indexEl, readerEl, activeColId, setActive).catch(handleErr);
-      else if (activeCat === 'sacred-year') collectionsView.renderSacredYear(indexEl, readerEl).catch(handleErr);
-      else if (activeCat === 'glossaries') collectionsView.renderGlossaries(indexEl, readerEl, render).catch(handleErr);
+      else if (activeCat === 'saints') collectionsView.renderSaints(indexEl, readerEl, activeColId, setActive, colSubBar).catch(handleErr);
+      else if (activeCat === 'sacred-year') collectionsView.renderSacredYear(indexEl, readerEl, colSubBar).catch(handleErr);
+      else if (activeCat === 'glossaries') collectionsView.renderGlossaries(indexEl, readerEl, render, colSubBar).catch(handleErr);
       else if (activeCat === 'legends') collectionsView.renderLegends(indexEl, readerEl, activeColId, setActive).catch(handleErr);
-      else if (activeCat === 'sayings') collectionsView.renderSayings(indexEl, readerEl, render).catch(handleErr);
+      else if (activeCat === 'sayings') collectionsView.renderSayings(indexEl, readerEl, render, colSubBar).catch(handleErr);
       return;
     }
 
@@ -374,6 +380,7 @@ export function initLibrary() {
   subPills.forEach(btn => {
     btn.addEventListener('click', () => {
       activeSub = btn.getAttribute('data-lib-sub');
+      if (indexEl) indexEl.scrollTop = 0;
       subPills.forEach(b => b.classList.toggle('active', b === btn));
       render();
     });

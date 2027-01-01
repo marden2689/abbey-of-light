@@ -4,6 +4,8 @@ import { chimesEnabled, ensureAudio, playChime, playChord } from '../core/audio.
 import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { PIGMENTS, PHEX, PLATES } from '../data/plates-data.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
+import { buildBlindSealSvg, drawBlindSealOnCanvas } from '../core/blind-seal.js';
+import { saveIlluminationSnapshot, downloadIlluminationPng } from '../core/illuminations-store.js';
 
 /* ============================================================
  * 6. TAB 4 — THE SCRIPTORIUM (36 PAIRED PLATES + REGION ID MASK)
@@ -17,7 +19,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const EMPTY = '#efe1c1';
  const MASK_SIZE = 448;
  const INK_LUMA_THRESHOLD = 155; // keeps iron-gall ink crisp without choking narrow 4-8px channels
- const MIN_REGION_AREA = 8;      // preserves tiny knotwork eyelets; sub-8px specks merge into neighbors
+ const MIN_REGION_AREA = 2;      // preserves tiny corner knot eyelets & narrow wedges; 1px specks absorb into neighbors
  const PACE_MS = { slow: 380, contemplative: 165, brisk: 65 };
  // Strictly the 5 saturated core Insular pigments (excludes Swatch #6 Ochre & Swatch #7 Cream/White)
  const AUTO_PALETTE = ['woad', 'vermilion', 'orpiment', 'malachite', 'tyrian'];
@@ -299,9 +301,9 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const avgV = sv / samp.length;
  const avgRB = srb / samp.length;
  const paleFrac = paleCount / count;
- isPreGilded = (paleFrac >= 0.16 || (avgV > 0.78 && avgS < 0.24))
+ isPreGilded = (paleFrac >= 0.12 || (avgV > 0.76 && avgS < 0.30))
  ? false
- : ((avgS >= 0.25 && avgRB >= 52) || (avgV < 0.65));
+ : ((avgS >= 0.34 && avgRB >= 78) || (avgV < 0.62 && avgS >= 0.22 && avgRB >= 42));
  }
 
  const regIndex = regions.length;
@@ -732,23 +734,26 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  const fsPct = document.getElementById('msFsPct');
  if (fsPct) fsPct.textContent = `${pct}%`;
 
- const done = (total > 0 && painted === total) || appState.platesIlluminated.includes(s.id);
+ const allPainted = total > 0 && painted === total;
  const banner = document.getElementById('msCompleteBanner');
- banner.classList.toggle('hidden', !done);
+ banner.classList.toggle('hidden', !allPainted);
  const leafCard = document.getElementById('msVellumCard');
- if (leafCard) leafCard.classList.toggle('gilded', done && Boolean(ss.shellGold));
+ if (leafCard) leafCard.classList.toggle('gilded', allPainted && Boolean(ss.shellGold));
  const sealEl = document.getElementById('msSealStamp');
- if (sealEl) sealEl.classList.toggle('hidden', !done);
+ if (sealEl) {
+ if (!sealEl.dataset.blindReady) {
+ sealEl.innerHTML = buildBlindSealSvg();
+ sealEl.dataset.blindReady = '1';
+ }
+ sealEl.classList.toggle('hidden', !allPainted);
+ }
 
- if (total > 0 && painted === total) {
+ if (allPainted) {
  document.getElementById('msMottoText').textContent = s.motto;
  document.getElementById('msMottoSub').textContent = `“${s.sub}”`;
  if (!appState.platesIlluminated.includes(s.id)) {
  appState.platesIlluminated.push(s.id); saveState(); renderMsSelector(); playChord();
  }
- } else if (done) {
- document.getElementById('msMottoText').textContent = s.motto;
- document.getElementById('msMottoSub').textContent = `“${s.sub}”`;
  }
 
  document.getElementById('msTraditionLabel').textContent = s.tradition.toUpperCase();
@@ -1115,6 +1120,73 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  saveState(); renderMs();
  });
  });
+ async function compositePlateDataUrl(s) {
+ const OUT = 800;
+ const out = document.createElement('canvas');
+ out.width = OUT;
+ out.height = OUT;
+ const ctx = out.getContext('2d');
+ ctx.fillStyle = '#efe1c1';
+ ctx.fillRect(0, 0, OUT, OUT);
+
+ const illum = isIlluminated();
+ const baseSrc = illum ? getIlluminatedSrc(s) : getClassicSrc(s);
+ try {
+ const baseImg = await loadImage(baseSrc);
+ ctx.drawImage(baseImg, 0, 0, OUT, OUT);
+ } catch (_) {}
+
+ const fillCanvas = document.getElementById('msFillCanvas');
+ const overlayCanvas = document.getElementById('msOverlayCanvas');
+ if (fillCanvas && !fillCanvas.classList.contains('hidden')) {
+ ctx.save();
+ ctx.globalCompositeOperation = 'multiply';
+ ctx.drawImage(fillCanvas, 0, 0, OUT, OUT);
+ ctx.restore();
+ }
+ if (overlayCanvas && !overlayCanvas.classList.contains('hidden')) {
+ ctx.drawImage(overlayCanvas, 0, 0, OUT, OUT);
+ }
+
+ // Bake procedural Option C blind-embossed Celtic rosette flush into bottom-right margin
+ drawBlindSealOnCanvas(ctx, OUT);
+ return out.toDataURL('image/png');
+ }
+
+ document.getElementById('msSaveBookBtn')?.addEventListener('click', async () => {
+ const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
+ const btn = document.getElementById('msSaveBookBtn');
+ if (btn) btn.disabled = true;
+ try {
+ const dataUrl = await compositePlateDataUrl(s);
+ await saveIlluminationSnapshot({
+ plateId: s.id,
+ plateName: s.name,
+ motto: s.motto || '',
+ mode: isIlluminated() ? 'illuminated' : 'classic',
+ dataUrl
+ });
+ showToast(`✦ Saved “${s.name}” to Book of Illuminations.`);
+ playChime(659.25, 0.55, 0.024);
+ } catch (err) {
+ showToast('Could not save edition. Please try again.');
+ } finally {
+ if (btn) btn.disabled = false;
+ }
+ });
+
+ document.getElementById('msExportPngBtn')?.addEventListener('click', async () => {
+ const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
+ try {
+ const dataUrl = await compositePlateDataUrl(s);
+ downloadIlluminationPng(dataUrl, s.name, Date.now());
+ showToast(`Exported ${s.name} as PNG.`);
+ playChime(587.33, 0.35, 0.018);
+ } catch (_) {
+ showToast('Could not export PNG.');
+ }
+ });
+
  document.getElementById('msSendCellBtn').addEventListener('click', () => {
  const s = PLATES.find(x => x.id === activePlate) || PLATES[0];
  if (sendMottoToCell(s)) {
@@ -1128,9 +1200,12 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
  });
  document.getElementById('msClearBtn').addEventListener('click', () => {
  if (autoMsTimer) { clearInterval(autoMsTimer); autoMsTimer = null; }
+ // Safe reset: clears ONLY the active workbench canvas; never deletes saved Book of Illuminations
+ // editions and never removes from appState.platesIlluminated (Chapters II/III stay unlocked).
  appState.plateFills[activePlate] = {};
  undoStack[activePlate] = []; redoStack[activePlate] = [];
  saveState(); renderMs();
+ showToast('Workbench cleared — saved editions remain in Book of Illuminations.');
  });
 
  onEnter.scriptorium = () => { renderMsSelector(); renderPigments(); renderMs(); };

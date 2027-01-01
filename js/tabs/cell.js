@@ -4,6 +4,7 @@ import { playChime, AbbeyShared } from '../core/audio.js';
 import { showToast, unlockRefreshCallbacks, getUnlockMetrics, CELL_DECOR_CATALOG, renderUnlockLedger, checkAllUnlocks } from '../core/unlocks.js';
 import { isIlluminated } from '../core/visual-mode.js';
 import { getLoadedTextureImage, getOakTexture, loadIlluminatedImages, loadIlluminatedProps, getLoadedPropImage } from '../core/textures.js';
+import { getHungIlluminationId, getIlluminationSnapshot } from '../core/illuminations-store.js';
 
  export function initCellDesk() {
  const panel = document.getElementById('tab-cell');
@@ -204,11 +205,50 @@ import { getLoadedTextureImage, getOakTexture, loadIlluminatedImages, loadIllumi
  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
  }
 
+ let hungIllumImg = null;
+ let hungIllumIdLoaded = null;
+ function refreshHungIllumination() {
+ const id = getHungIlluminationId();
+ if (!id) { hungIllumImg = null; hungIllumIdLoaded = null; return; }
+ if (id === hungIllumIdLoaded && hungIllumImg) return;
+ getIlluminationSnapshot(id).then(rec => {
+ if (!rec || !rec.dataUrl) { hungIllumImg = null; hungIllumIdLoaded = null; return; }
+ const img = new Image();
+ img.onload = () => {
+ hungIllumImg = img;
+ hungIllumIdLoaded = id;
+ try { drawCellDesk(performance.now()); } catch (_) {}
+ };
+ img.src = rec.dataUrl;
+ });
+ }
+ window.addEventListener('abbey:cell-illumination-changed', () => {
+ hungIllumIdLoaded = null;
+ refreshHungIllumination();
+ try { drawCellDesk(performance.now()); } catch (_) {}
+ });
+ window.addEventListener('abbey:illuminations-updated', () => {
+ refreshHungIllumination();
+ });
+ refreshHungIllumination();
+
  function drawLeftDecor(w, h, t) {
- const id = decorState.left;
- if (!id) return;
  const lx = w * 0.145, ly = h * 0.28;
  const illum = isIlluminated();
+ if (hungIllumImg && !illum) {
+ const sz = Math.min(w * 0.12, h * 0.23);
+ ctx.save();
+ ctx.fillStyle = '#a87d2d';
+ ctx.strokeStyle = '#2b1b0a';
+ ctx.lineWidth = 2;
+ ctx.fillRect(lx - sz / 2 - 4, ly - sz / 2 - 4, sz + 8, sz + 8);
+ ctx.strokeRect(lx - sz / 2 - 4, ly - sz / 2 - 4, sz + 8, sz + 8);
+ ctx.drawImage(hungIllumImg, lx - sz / 2, ly - sz / 2, sz, sz);
+ ctx.restore();
+ return;
+ }
+ const id = decorState.left;
+ if (!id) return;
  const sway = prefersReducedMotion ? 0 : Math.sin(t * 1.1) * 1.2;
  ctx.save();
  if (illum) {

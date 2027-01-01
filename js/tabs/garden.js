@@ -194,14 +194,18 @@ function buildClassicGardenSvg(data, st, phase) {
   const activeStatue = data.statues.find(s => s.id === st.activeStatue) || data.statues[0];
   const planterRects = data.slots.planters.map(slot => {
     const bed = st.beds[slot.id];
+    const isStepBox = slot.zone === 'grotto_foot';
     const x = (slot.anchorX / 100) * 1280;
-    const y = 720 - (slot.anchorBottom / 100) * 720;
-    const pw = (slot.widthPct / 100) * 1280 * 0.68;
+    const baseY = 720 - (slot.anchorBottom / 100) * 720;
+    const boxW = (slot.widthPct / 100) * 1280;
+    const boxH = isStepBox ? Math.round(boxW / 2.595) : 22;
+    const y = isStepBox ? (baseY - Math.round(boxH * 0.62)) : baseY;
+    const pw = isStepBox ? boxW : boxW * 0.68;
     let plantGraphic = '';
     if (bed) {
       const col = FALLBACK_PLANT_COLOR[bed.plantId] || '#f2e8d4';
       if (bed.stage === 0) {
-        plantGraphic = `<ellipse cx="${x}" cy="${y - 4}" rx="12" ry="5" fill="#3a2a1c" stroke="#c99d42" stroke-width="1.2" />`;
+        plantGraphic = `<ellipse cx="${x}" cy="${y - 2}" rx="10" ry="4" fill="#3a2a1c" stroke="#c99d42" stroke-width="1.2" />`;
       } else if (bed.stage === 1) {
         plantGraphic = `<path d="M${x} ${y} Q${x - 10} ${y - 24} ${x - 14} ${y - 32} M${x} ${y} Q${x + 10} ${y - 26} ${x + 14} ${y - 34}" stroke="#6ca05c" stroke-width="4" fill="none" stroke-linecap="round" />`;
       } else if (bed.stage === 2) {
@@ -214,6 +218,24 @@ function buildClassicGardenSvg(data, st, phase) {
           <circle cx="${x + 22}" cy="${y - 70}" r="9" fill="${col}" stroke="#231c14" stroke-width="1.3" />
         `;
       }
+    }
+    if (isStepBox) {
+      const bx = x - pw / 2;
+      const by = baseY - boxH;
+      const strapW = Math.max(8, pw * 0.14);
+      return `
+        <g>
+          <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${pw.toFixed(1)}" height="${boxH.toFixed(1)}" rx="2" fill="#2c1d13" stroke="#18100a" stroke-width="1.6" />
+          <rect x="${(bx + 3).toFixed(1)}" y="${(by + 3).toFixed(1)}" width="${(pw - 6).toFixed(1)}" height="${(boxH * 0.36).toFixed(1)}" fill="#261910" />
+          <rect x="${bx.toFixed(1)}" y="${(by + boxH * 0.34).toFixed(1)}" width="${pw.toFixed(1)}" height="${(boxH * 0.66).toFixed(1)}" rx="1" fill="#6b5642" stroke="#2c2015" stroke-width="1.4" />
+          <line x1="${bx.toFixed(1)}" y1="${(by + boxH * 0.66).toFixed(1)}" x2="${(bx + pw).toFixed(1)}" y2="${(by + boxH * 0.66).toFixed(1)}" stroke="#3d2f21" stroke-width="1.2" />
+          <rect x="${bx.toFixed(1)}" y="${(by + boxH * 0.42).toFixed(1)}" width="${strapW.toFixed(1)}" height="5" fill="#2f2926" />
+          <rect x="${(bx + pw - strapW).toFixed(1)}" y="${(by + boxH * 0.42).toFixed(1)}" width="${strapW.toFixed(1)}" height="5" fill="#2f2926" />
+          <rect x="${bx.toFixed(1)}" y="${(by + boxH * 0.74).toFixed(1)}" width="${strapW.toFixed(1)}" height="5" fill="#2f2926" />
+          <rect x="${(bx + pw - strapW).toFixed(1)}" y="${(by + boxH * 0.74).toFixed(1)}" width="${strapW.toFixed(1)}" height="5" fill="#2f2926" />
+          ${plantGraphic}
+        </g>
+      `;
     }
     return `
       <g>
@@ -478,27 +500,42 @@ export function initGarden() {
     if (slotsLayer) {
       slotsLayer.innerHTML = data.slots.planters.map(slot => {
         const bed = state.beds[slot.id];
+        const isStepBox = slot.zone === 'grotto_foot';
         const isReady = bed && bed.stage < 3 && Date.now() >= bed.readyAt;
-        let inner = '';
+        let plantHtml = '';
         if (bed) {
-          inner += `<span class="garden-contact-shadow" aria-hidden="true"></span>`;
           if (bed.stage === 0) {
-            inner += `<span class="garden-seed-dot" aria-hidden="true"></span>`;
+            plantHtml += `<span class="garden-seed-dot" aria-hidden="true"></span>`;
           } else if (bed.stage === 1) {
-            inner += `<img class="garden-planter-sprite" src="./assets/illuminated/garden/plant_stage_sprout.webp" alt="" decoding="async" />`;
+            plantHtml += `<img class="garden-planter-sprite" src="./assets/illuminated/garden/plant_stage_sprout.webp" alt="" decoding="async" />`;
           } else if (bed.stage === 2) {
-            inner += `<img class="garden-planter-sprite" src="./assets/illuminated/garden/plant_stage_budding.webp" alt="" decoding="async" />`;
+            plantHtml += `<img class="garden-planter-sprite" src="./assets/illuminated/garden/plant_stage_budding.webp" alt="" decoding="async" />`;
           } else {
             const p = data.plants.find(x => x.id === bed.plantId);
-            if (p) inner += `<img class="garden-planter-sprite" src="./${p.asset}" alt="${p.name}" decoding="async" />`;
+            if (p) plantHtml += `<img class="garden-planter-sprite" src="./${p.asset}" alt="${p.name}" decoding="async" />`;
           }
-          if (isReady) inner += `<span class="garden-ready-pip" aria-hidden="true" title="Ready to water"></span>`;
+        }
+        let inner = '';
+        if (isStepBox) {
+          const isEarly = bed && (bed.stage === 1 || bed.stage === 2);
+          inner = `
+            <span class="garden-contact-shadow" aria-hidden="true"></span>
+            <div class="garden-step-planter-box" aria-hidden="true">
+              <img class="garden-step-planter-img" src="./assets/illuminated/garden/garden_wood_planter.webp" alt="" decoding="async" />
+              ${bed ? `<div class="garden-step-plant-wrap${isEarly ? ' is-early' : ''}">${plantHtml}</div>` : ''}
+            </div>
+            ${isReady ? `<span class="garden-ready-pip" aria-hidden="true" title="Ready to water"></span>` : ''}
+          `;
+        } else {
+          inner = bed
+            ? `<span class="garden-contact-shadow" aria-hidden="true"></span>${plantHtml}${isReady ? `<span class="garden-ready-pip" aria-hidden="true" title="Ready to water"></span>` : ''}`
+            : '';
         }
         const label = bed
           ? `${slot.label}: ${(data.plants.find(x => x.id === bed.plantId) || {}).name || bed.plantId} (Stage ${bed.stage}/3)`
-          : `${slot.label}: Empty bed — tap to plant`;
+          : `${slot.label}: Empty planter — tap to plant`;
         return `
-          <div class="garden-planter-slot" style="left:${slot.anchorX}%; bottom:${slot.anchorBottom}%; width:${slot.widthPct}%; z-index:${slot.zIndex}; height:28%;">
+          <div class="garden-planter-slot${isStepBox ? ' is-step-box' : ''}" style="left:${slot.anchorX}%; bottom:${slot.anchorBottom}%; width:${slot.widthPct}%; z-index:${slot.zIndex}; height:${isStepBox ? '26%' : '28%'};">
             ${inner}
             <button type="button" class="garden-planter-hit${selectedSlotId === slot.id ? ' is-selected' : ''}" data-slot-id="${slot.id}" aria-label="${label}" title="${label}"></button>
           </div>

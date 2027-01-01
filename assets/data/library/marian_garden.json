@@ -22,7 +22,7 @@
       "id": "grotto_center",
       "label": "Grotto Alcove",
       "anchorX": 50.0,
-      "anchorBottom": 16.5,
+      "anchorBottom": 15.5,
       "maxHeightPct": 50.0,
       "zIndex": 3
     },

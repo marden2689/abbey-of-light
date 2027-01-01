@@ -32,7 +32,7 @@
         "label": "West Bed I",
         "zone": "side_left",
         "anchorX": 4.5,
-        "anchorBottom": 17.5,
+        "anchorBottom": 16.3,
         "widthPct": 11.5,
         "zIndex": 3
       },
@@ -40,8 +40,8 @@
         "id": "left_2",
         "label": "West Bed II",
         "zone": "side_left",
-        "anchorX": 11.8,
-        "anchorBottom": 17.5,
+        "anchorX": 12.1,
+        "anchorBottom": 16.3,
         "widthPct": 11.5,
         "zIndex": 3
       },
@@ -49,8 +49,8 @@
         "id": "left_3",
         "label": "West Bed III",
         "zone": "side_left",
-        "anchorX": 19.2,
-        "anchorBottom": 17.5,
+        "anchorX": 19.0,
+        "anchorBottom": 16.3,
         "widthPct": 11.5,
         "zIndex": 3
       },
@@ -58,9 +58,9 @@
         "id": "foot_left",
         "label": "Grotto Foot (West)",
         "zone": "grotto_foot",
-        "anchorX": 40.5,
-        "anchorBottom": 14.5,
-        "widthPct": 10.5,
+        "anchorX": 39.8,
+        "anchorBottom": 14.3,
+        "widthPct": 10.0,
         "zIndex": 4
       },
       {
@@ -68,17 +68,17 @@
         "label": "Grotto Threshold",
         "zone": "grotto_foot",
         "anchorX": 50.0,
-        "anchorBottom": 12.0,
-        "widthPct": 11.5,
+        "anchorBottom": 9.8,
+        "widthPct": 10.4,
         "zIndex": 5
       },
       {
         "id": "foot_right",
         "label": "Grotto Foot (East)",
         "zone": "grotto_foot",
-        "anchorX": 59.5,
-        "anchorBottom": 14.5,
-        "widthPct": 10.5,
+        "anchorX": 60.2,
+        "anchorBottom": 14.3,
+        "widthPct": 10.0,
         "zIndex": 4
       },
       {
@@ -86,7 +86,7 @@
         "label": "East Bed I",
         "zone": "side_right",
         "anchorX": 80.8,
-        "anchorBottom": 17.5,
+        "anchorBottom": 16.3,
         "widthPct": 11.5,
         "zIndex": 3
       },
@@ -95,7 +95,7 @@
         "label": "East Bed II",
         "zone": "side_right",
         "anchorX": 88.2,
-        "anchorBottom": 17.5,
+        "anchorBottom": 16.3,
         "widthPct": 11.5,
         "zIndex": 3
       },
@@ -103,8 +103,8 @@
         "id": "right_3",
         "label": "East Bed III",
         "zone": "side_right",
-        "anchorX": 95.5,
-        "anchorBottom": 17.5,
+        "anchorX": 95.4,
+        "anchorBottom": 16.3,
         "widthPct": 11.5,
         "zIndex": 3
       }

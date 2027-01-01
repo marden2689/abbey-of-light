@@ -455,6 +455,8 @@ export function initGarden() {
   function renderScene() {
     if (!data || !state) return;
     const activeStatue = data.statues.find(s => s.id === state.activeStatue) || data.statues[0];
+    const fsTitleEl = document.getElementById('gardenFsTitle');
+    if (fsTitleEl && activeStatue) fsTitleEl.textContent = activeStatue.name;
     if (statueImg) {
       statueImg.src = `./${activeStatue.asset}`;
       statueImg.alt = activeStatue.name;
@@ -479,6 +481,7 @@ export function initGarden() {
         const isReady = bed && bed.stage < 3 && Date.now() >= bed.readyAt;
         let inner = '';
         if (bed) {
+          inner += `<span class="garden-contact-shadow" aria-hidden="true"></span>`;
           if (bed.stage === 0) {
             inner += `<span class="garden-seed-dot" aria-hidden="true"></span>`;
           } else if (bed.stage === 1) {
@@ -601,7 +604,10 @@ export function initGarden() {
       const b = state.beds[s.id];
       return b && b.stage < 3 && Date.now() >= b.readyAt;
     }).length;
-    if (waterAllBtn) waterAllBtn.textContent = readyCount > 0 ? `💧 Water All Ready (${readyCount})` : '💧 Water All Ready';
+    const waterLabel = readyCount > 0 ? `💧 Water All Ready (${readyCount})` : '💧 Water All Ready';
+    if (waterAllBtn) waterAllBtn.textContent = waterLabel;
+    const fsWaterBtnEl = document.getElementById('gardenFsWaterBtn');
+    if (fsWaterBtnEl) fsWaterBtnEl.textContent = waterLabel;
     if (statusNote) {
       const planted = Object.values(state.beds).filter(Boolean).length;
       statusNote.textContent = planted === 0
@@ -791,6 +797,125 @@ export function initGarden() {
 
   if (wateringHit) wateringHit.addEventListener('click', waterAllReady);
   if (waterAllBtn) waterAllBtn.addEventListener('click', waterAllReady);
+
+  // Full-Screen Contemplative Mode (Zoom 1x/1.75x/2.5x + Pan + Stillness)
+  const workspace = document.getElementById('gardenWorkspace');
+  const fsViewport = document.getElementById('gardenFsViewport');
+  const fsStage = document.getElementById('gardenSceneStage');
+  const fsOpenBtn = document.getElementById('gardenFullscreenBtn');
+  const fsExitBtn = document.getElementById('gardenFsExitBtn');
+  const fsZoomBtn = document.getElementById('gardenFsZoomBtn');
+  const fsWaterBtn = document.getElementById('gardenFsWaterBtn');
+  const fsStillBtn = document.getElementById('gardenFsStillBtn');
+  const fsRestoreBtn = document.getElementById('gardenFsRestoreBtn');
+
+  const ZOOM_LEVELS = [1, 1.75, 2.5];
+  let zoomIdx = 0;
+  let panX = 0;
+  let panY = 0;
+  let panning = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let panOriginX = 0;
+  let panOriginY = 0;
+
+  function applyStageTransform() {
+    if (!fsStage) return;
+    const z = ZOOM_LEVELS[zoomIdx] || 1;
+    if (z <= 1) {
+      panX = 0;
+      panY = 0;
+    } else if (fsViewport) {
+      const vw = fsViewport.clientWidth || fsStage.clientWidth || 1;
+      const vh = fsViewport.clientHeight || fsStage.clientHeight || 1;
+      const maxX = Math.max(0, (fsStage.clientWidth * z - vw) / 2 + vw * 0.12);
+      const maxY = Math.max(0, (fsStage.clientHeight * z - vh) / 2 + vh * 0.12);
+      panX = Math.max(-maxX, Math.min(maxX, panX));
+      panY = Math.max(-maxY, Math.min(maxY, panY));
+    }
+    fsStage.style.transform = z <= 1 && panX === 0 && panY === 0
+      ? ''
+      : `translate3d(${panX.toFixed(1)}px, ${panY.toFixed(1)}px, 0) scale(${z})`;
+    if (workspace) workspace.classList.toggle('is-zoomed', z > 1);
+    if (fsZoomBtn) fsZoomBtn.textContent = `Zoom: ${z}×`;
+  }
+
+  function setGardenStill(on) {
+    if (!workspace) return;
+    workspace.classList.toggle('is-still', on);
+  }
+
+  function setGardenFullscreen(on) {
+    if (!workspace) return;
+    workspace.classList.toggle('is-fullscreen', on);
+    document.body.classList.toggle('abbey-fs-locked', on);
+    if (fsOpenBtn) fsOpenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (!on) {
+      zoomIdx = 0;
+      panX = 0;
+      panY = 0;
+      setGardenStill(false);
+    }
+    applyStageTransform();
+    if (on) {
+      requestAnimationFrame(() => {
+        drawFx(performance.now());
+        ensureLoop();
+      });
+    }
+  }
+
+  if (fsOpenBtn) fsOpenBtn.addEventListener('click', () => setGardenFullscreen(true));
+  if (fsExitBtn) fsExitBtn.addEventListener('click', () => setGardenFullscreen(false));
+  if (fsWaterBtn) fsWaterBtn.addEventListener('click', waterAllReady);
+  if (fsStillBtn) fsStillBtn.addEventListener('click', () => setGardenStill(true));
+  if (fsRestoreBtn) fsRestoreBtn.addEventListener('click', () => setGardenStill(false));
+  if (fsZoomBtn) {
+    fsZoomBtn.addEventListener('click', () => {
+      zoomIdx = (zoomIdx + 1) % ZOOM_LEVELS.length;
+      applyStageTransform();
+    });
+  }
+
+  if (fsViewport && fsStage) {
+    fsViewport.addEventListener('pointerdown', (e) => {
+      if (!workspace || !workspace.classList.contains('is-fullscreen')) return;
+      if (ZOOM_LEVELS[zoomIdx] <= 1) return;
+      if (e.target && e.target.closest('button')) return;
+      panning = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      panOriginX = panX;
+      panOriginY = panY;
+      fsStage.classList.add('is-panning');
+      try { fsViewport.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    fsViewport.addEventListener('pointermove', (e) => {
+      if (!panning) return;
+      panX = panOriginX + (e.clientX - dragStartX);
+      panY = panOriginY + (e.clientY - dragStartY);
+      applyStageTransform();
+    });
+    const endPan = () => {
+      if (!panning) return;
+      panning = false;
+      fsStage.classList.remove('is-panning');
+    };
+    fsViewport.addEventListener('pointerup', endPan);
+    fsViewport.addEventListener('pointercancel', endPan);
+    fsViewport.addEventListener('click', (e) => {
+      if (workspace && workspace.classList.contains('is-fullscreen') && workspace.classList.contains('is-still') && ZOOM_LEVELS[zoomIdx] <= 1) {
+        if (!e.target.closest('button')) setGardenStill(false);
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && workspace && workspace.classList.contains('is-fullscreen')) {
+      setGardenFullscreen(false);
+    }
+  });
+
   if (unlockDismissBtn && unlockBanner) {
     unlockDismissBtn.addEventListener('click', () => unlockBanner.classList.add('hidden'));
   }

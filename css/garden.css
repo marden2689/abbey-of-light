@@ -109,6 +109,13 @@
   max-width: 34%;
 }
 
+/* Garden moon scaled to Apiary proportion (~60% of shared default) & lifted into open right sky */
+[data-visual="illuminated"] .garden-sky .illum-moon-wrap {
+  top: 9%;
+  right: 12%;
+  width: clamp(22px, 4.9%, 40px);
+}
+
 /* Planter Sprites & Interactive Hotspots (shared positions across modes) */
 .garden-slots-layer {
   position: absolute;
@@ -126,14 +133,29 @@
   pointer-events: none;
 }
 
+.garden-contact-shadow {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78%;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(10, 7, 5, 0.58) 0%, rgba(10, 7, 5, 0.24) 54%, transparent 80%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 [data-visual="illuminated"] .garden-planter-sprite {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: auto;
   object-fit: contain;
   object-position: center bottom;
   pointer-events: none;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.48));
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.42));
 }
 
 .garden-planter-hit {
@@ -151,6 +173,7 @@
   cursor: pointer;
   pointer-events: auto;
   padding: 0;
+  z-index: 2;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -382,11 +405,114 @@
   color: #d8c89e;
 }
 
+/* Full-Screen Contemplative Mode */
+.garden-fs-footer,
+.garden-fs-restore {
+  display: none;
+}
+
+.garden-fs-viewport {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.garden-workspace.is-fullscreen {
+  background: radial-gradient(circle at 50% 42%, #1d1a22 0%, #0b0a0e 72%, #050507 100%);
+  gap: 8px;
+}
+
+[data-visual="illuminated"] .garden-workspace.is-fullscreen {
+  background: radial-gradient(circle at 50% 42%, #1b1713 0%, #0b0907 72%, #050403 100%);
+}
+
+.garden-workspace.is-fullscreen .garden-fs-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.garden-workspace.is-fullscreen .garden-scene-stage {
+  margin: 0;
+  width: min(100%, calc((100dvh - 122px) * 16 / 9));
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
+  transform-origin: center center;
+  transition: transform 0.16s ease-out;
+  will-change: transform;
+}
+
+.garden-workspace.is-fullscreen.is-still .garden-scene-stage {
+  width: min(100%, calc((100dvh - 20px) * 16 / 9));
+}
+
+.garden-workspace.is-fullscreen .garden-scene-stage.is-panning {
+  transition: none;
+  cursor: grabbing;
+}
+
+.garden-workspace.is-fullscreen.is-zoomed .garden-scene-stage {
+  cursor: grab;
+}
+
+.garden-workspace.is-fullscreen .garden-fs-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(16, 13, 20, 0.88);
+  border: 1px solid rgba(224, 168, 38, 0.28);
+}
+
+.garden-workspace.is-fullscreen .garden-fs-header,
+.garden-workspace.is-fullscreen .garden-fs-footer {
+  transition: opacity 0.28s ease;
+}
+
+.garden-workspace.is-fullscreen.is-still .garden-fs-header,
+.garden-workspace.is-fullscreen.is-still .garden-fs-footer {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.garden-workspace.is-fullscreen.is-still .garden-fs-restore {
+  display: inline-flex;
+  align-items: center;
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  z-index: 10000;
+  background: rgba(14, 12, 16, 0.72);
+  border: 1px solid rgba(247, 214, 130, 0.45);
+  color: #f5e2b5;
+  backdrop-filter: blur(4px);
+}
+
+@media (orientation: landscape) {
+  .garden-workspace.is-fullscreen {
+    padding: calc(6px + env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+    gap: 6px;
+  }
+  .garden-workspace.is-fullscreen .garden-scene-stage {
+    width: min(100%, calc((100dvh - 102px) * 16 / 9));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .garden-planter-hit,
   .garden-watering-hit,
   .garden-illum-statue,
-  .garden-item-card {
+  .garden-item-card,
+  .garden-workspace.is-fullscreen .garden-scene-stage,
+  .garden-workspace.is-fullscreen .garden-fs-header,
+  .garden-workspace.is-fullscreen .garden-fs-footer {
     transition: none;
   }
 }

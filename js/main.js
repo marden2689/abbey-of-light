@@ -39,10 +39,47 @@ function bootAbbey() {
  document.getElementById('entryPip3')
  ];
  if (!overlay || !stage) return;
+ const htmlEl = document.documentElement;
+ const bodyEl = document.body;
+
+ function unlockDoorScroll() {
+ htmlEl.classList.remove('entry-door-locked');
+ bodyEl.classList.remove('entry-door-locked');
+ }
+
+ function syncDoorViewportHeight() {
+ const vh = Math.round(window.visualViewport ? window.visualViewport.height : window.innerHeight);
+ if (vh > 0) {
+ overlay.style.setProperty('--door-viewport-h', `${vh}px`);
+ overlay.style.maxHeight = `${vh}px`;
+ }
+ }
+
+ function removeViewportListeners() {
+ window.removeEventListener('load', syncDoorViewportHeight);
+ window.removeEventListener('pageshow', syncDoorViewportHeight);
+ window.removeEventListener('resize', syncDoorViewportHeight);
+ if (window.visualViewport) {
+ window.visualViewport.removeEventListener('resize', syncDoorViewportHeight);
+ }
+ }
+
  if (appState.skipEntryDoors) {
+ unlockDoorScroll();
  overlay.classList.add('entered');
  overlay.style.display = 'none';
  return;
+ }
+
+ htmlEl.classList.add('entry-door-locked');
+ bodyEl.classList.add('entry-door-locked');
+ syncDoorViewportHeight();
+ window.requestAnimationFrame(syncDoorViewportHeight);
+ window.addEventListener('load', syncDoorViewportHeight);
+ window.addEventListener('pageshow', syncDoorViewportHeight);
+ window.addEventListener('resize', syncDoorViewportHeight);
+ if (window.visualViewport) {
+ window.visualViewport.addEventListener('resize', syncDoorViewportHeight);
  }
 
  let knocks = 0;
@@ -99,9 +136,12 @@ function bootAbbey() {
  if (window.AbbeyNav && typeof window.AbbeyNav.switchTab === 'function') {
  window.AbbeyNav.switchTab('labyrinth');
  }
+ try { window.scrollTo(0, 0); } catch (e) {}
  if (chimesEnabled) synthesizeBell(BELL_PROFILES.bronze, 0.92);
  setTimeout(() => {
  overlay.classList.add('entered');
+ unlockDoorScroll();
+ removeViewportListeners();
  }, 1950);
  setTimeout(() => {
  overlay.style.display = 'none';
@@ -135,6 +175,9 @@ function bootAbbey() {
  if (window.AbbeyNav && typeof window.AbbeyNav.switchTab === 'function') {
  window.AbbeyNav.switchTab('labyrinth');
  }
+ unlockDoorScroll();
+ removeViewportListeners();
+ try { window.scrollTo(0, 0); } catch (e) {}
  overlay.classList.add('entered');
  overlay.style.display = 'none';
  }

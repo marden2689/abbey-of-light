@@ -4,6 +4,7 @@ import { playChime, BELL_PROFILES, BELL_ORDER, getActiveBellProfile, synthesizeB
 import { showToast, unlockRefreshCallbacks, checkAllUnlocks } from '../core/unlocks.js';
 import { emitGardenEvent } from '../core/garden-events.js';
 import { buildSkyMarkup, syncAllCoastalScenes } from '../core/coastal-scenes.js';
+import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 
  /* ============================================================
  * 9. TAB 7 — THE BELFRY (CANONICAL HOURS, BELL & VIGIL TIMER)
@@ -588,8 +589,43 @@ import { buildSkyMarkup, syncAllCoastalScenes } from '../core/coastal-scenes.js'
  renderStats();
  }
  initBelfryGames();
- onEnter.belfry = () => { renderHours(); updateVigilUI(); renderVigilLog(); renderBellSelector(); };
+
+ // ---- SHARED OCEAN MP4 PLAYBACK & BATTERY DISCIPLINE ----
+ const belfryVideo = document.getElementById('belfryOceanVideo');
+ const belfryTabEl = document.getElementById('tab-belfry');
+ function shouldPlayBelfryVideo() {
+ if (!belfryVideo || !belfryTabEl || !belfryTabEl.classList.contains('active')) return false;
+ if (!isIlluminated() || document.hidden) return false;
+ const vistaEl = document.getElementById('oceanVistaOverlay');
+ if (vistaEl && !vistaEl.classList.contains('hidden')) return false;
+ return true;
+ }
+ function syncBelfryVideo() {
+ if (!belfryVideo) return;
+ if (shouldPlayBelfryVideo()) {
+ const p = belfryVideo.play();
+ if (p && typeof p.catch === 'function') p.catch(() => {});
+ } else {
+ try { belfryVideo.pause(); } catch (e) {}
+ }
+ }
+ if (belfryVideo) {
+ if (belfryTabEl) {
+ new MutationObserver(syncBelfryVideo).observe(belfryTabEl, { attributes: true, attributeFilter: ['class'] });
+ }
+ document.addEventListener('visibilitychange', syncBelfryVideo);
+ onVisualModeChange(syncBelfryVideo);
+ document.addEventListener('pointerdown', () => {
+ if (shouldPlayBelfryVideo() && belfryVideo.paused) {
+ const p = belfryVideo.play();
+ if (p && typeof p.catch === 'function') p.catch(() => {});
+ }
+ }, { passive: true });
+ }
+
+ onEnter.belfry = () => { renderHours(); updateVigilUI(); renderVigilLog(); renderBellSelector(); syncBelfryVideo(); };
  renderVigilLog();
  updateVigilUI();
+ syncBelfryVideo();
  }
 

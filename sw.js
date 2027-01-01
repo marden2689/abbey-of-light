@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v82';
-const MEDIA_CACHE = 'abbey-of-light-media-v15';
+const CODE_CACHE = 'abbey-of-light-code-v83';
+const MEDIA_CACHE = 'abbey-of-light-media-v16';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -142,7 +142,8 @@ const MEDIA_ASSETS = [
   './assets/illuminated/cloister/cloister_lantern_unlit.webp',
   './assets/illuminated/cloister/cloister_ocean_vista.webp',
   './assets/illuminated/cloister/cloister_ocean_vista_parapet.webp',
-  './assets/illuminated/shared/ocean_horizon_animated.webp',
+  './assets/illuminated/shared/ocean_horizon_loop.mp4',
+  './assets/illuminated/shared/ocean_horizon_poster.webp',
   './assets/illuminated/computus/computus_bezel.webp',
   './assets/illuminated/computus/computus_plate.webp',
   './assets/illuminated/computus/computus_sun_handle.webp',
@@ -289,6 +290,48 @@ async function precacheMediaBatched(cacheName, assets) {
   }
 }
 
+async function serveRangeResponse(response, rangeHeader) {
+  const buf = await response.arrayBuffer();
+  const total = buf.byteLength;
+  const match = /bytes=(\d*)-(\d*)/i.exec(rangeHeader);
+  if (!match) return response;
+
+  let start;
+  let end;
+  if (match[1] === '' && match[2] !== '') {
+    // Suffix byte-range-spec: bytes=-N
+    const suffix = parseInt(match[2], 10);
+    start = Math.max(0, total - suffix);
+    end = total - 1;
+  } else {
+    start = match[1] === '' ? 0 : parseInt(match[1], 10);
+    end = match[2] === '' ? total - 1 : Math.min(total - 1, parseInt(match[2], 10));
+  }
+
+  if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= total) {
+    return new Response(null, {
+      status: 416,
+      statusText: 'Range Not Satisfiable',
+      headers: {
+        'Content-Range': `bytes */${total}`,
+        'Accept-Ranges': 'bytes'
+      }
+    });
+  }
+
+  const chunk = buf.slice(start, end + 1);
+  return new Response(chunk, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': response.headers.get('Content-Type') || 'video/mp4',
+      'Content-Length': String(chunk.byteLength),
+      'Content-Range': `bytes ${start}-${end}/${total}`,
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CODE_CACHE)
@@ -317,20 +360,30 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const isMedia = /\.(?:webp|png|jpg|jpeg|gif|ico|woff2?|ttf|mp3|ogg|wav)$/i.test(url.pathname) &&
+  const isMedia = /\.(?:webp|png|jpg|jpeg|gif|ico|woff2?|ttf|mp3|ogg|wav|mp4)$/i.test(url.pathname) &&
     !/\/(?:icon-192|icon-512|apple-touch-icon)\.png$/i.test(url.pathname);
 
   if (isMedia) {
-    // Cache-First (with network fallback) for Illuminated WebP media assets
+    // Cache-First (with Range 206 Partial Content support for offline looping .mp4 playback)
     event.respondWith(
       caches.open(MEDIA_CACHE).then(async (cache) => {
-        const cached = await cache.match(req);
-        if (cached) return cached;
-        const res = await fetch(req);
-        if (res && res.status === 200 && res.type === 'basic') {
-          cache.put(req, res.clone());
+        const isVideo = /\.mp4$/i.test(url.pathname);
+        const matchReq = isVideo ? new Request(url.href, { method: 'GET' }) : req;
+        let cached = await cache.match(matchReq);
+        if (!cached) {
+          const networkRes = await fetch(matchReq);
+          if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+            await cache.put(matchReq, networkRes.clone());
+            cached = networkRes;
+          } else {
+            return networkRes;
+          }
         }
-        return res;
+        const rangeHeader = req.headers.get('range');
+        if (isVideo && rangeHeader) {
+          return serveRangeResponse(cached, rangeHeader);
+        }
+        return cached;
       })
     );
     return;

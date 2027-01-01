@@ -1164,9 +1164,22 @@ import { getComputusAstronomy } from '../core/computus-math.js';
  const waveBtn = document.getElementById('vistaWaveAudioBtn');
  const skyHost = document.getElementById('vistaIllumSky');
  const classicHost = document.getElementById('vistaClassicView');
+ const vistaVideo = document.getElementById('vistaOceanVideo');
  const canvas = document.getElementById('vistaShimmerCanvas');
  const phaseLabel = document.getElementById('vistaHudPhase');
  if (!openBtn || !overlay) return;
+
+ function syncVistaVideo() {
+ if (!vistaVideo) return;
+ if (vistaOpen && isIlluminated() && !document.hidden) {
+ const belfryVid = document.getElementById('belfryOceanVideo');
+ if (belfryVid) { try { belfryVid.pause(); } catch (e) {} }
+ const p = vistaVideo.play();
+ if (p && typeof p.catch === 'function') p.catch(() => {});
+ } else {
+ try { vistaVideo.pause(); } catch (e) {}
+ }
+ }
 
  let vistaOpen = false;
  let vistaRaf = null;
@@ -1349,6 +1362,7 @@ import { getComputusAstronomy } from '../core/computus-math.js';
  overlay.classList.remove('hidden', 'is-still');
  document.body.classList.add('abbey-fs-locked');
  syncVistaSky();
+ syncVistaVideo();
  if (vistaRaf) cancelAnimationFrame(vistaRaf);
  vistaRaf = requestAnimationFrame(drawShimmer);
  resetHudIdle();
@@ -1359,6 +1373,7 @@ import { getComputusAstronomy } from '../core/computus-math.js';
  vistaOpen = false;
  overlay.classList.add('hidden');
  overlay.classList.remove('is-still');
+ syncVistaVideo();
  if (vistaIdleTimer) { clearTimeout(vistaIdleTimer); vistaIdleTimer = null; }
  if (vistaRaf) { cancelAnimationFrame(vistaRaf); vistaRaf = null; }
  stopVistaWaveAudio();
@@ -1379,12 +1394,19 @@ import { getComputusAstronomy } from '../core/computus-math.js';
  if (vistaWaveOn) stopVistaWaveAudio();
  else startVistaWaveAudio();
  });
- overlay.addEventListener('pointerdown', resetHudIdle);
+ overlay.addEventListener('pointerdown', () => {
+ resetHudIdle();
+ if (vistaOpen && isIlluminated() && vistaVideo && vistaVideo.paused) {
+ const p = vistaVideo.play();
+ if (p && typeof p.catch === 'function') p.catch(() => {});
+ }
+ });
  overlay.addEventListener('pointermove', resetHudIdle);
+ document.addEventListener('visibilitychange', syncVistaVideo);
  document.addEventListener('keydown', (e) => {
  if (vistaOpen && e.key === 'Escape') closeVista();
  });
- onVisualModeChange(() => { if (vistaOpen) syncVistaSky(); });
+ onVisualModeChange(() => { if (vistaOpen) { syncVistaSky(); syncVistaVideo(); } else { syncVistaVideo(); } });
  }
  initOceanVista();
 

@@ -181,6 +181,11 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
   fgTargets.forEach(el => {
     if (el) el.setAttribute('data-sky-phase', phase);
   });
+  const belfryStage = document.getElementById('belfryHeroStage');
+  if (belfryStage) {
+    const sheenX = phase === 'night' ? belfryMoonLeftPct : belfrySunLeftPct;
+    belfryStage.style.setProperty('--ocean-sheen-x', `${sheenX.toFixed(1)}%`);
+  }
 }
 
 function readCellDecor() {

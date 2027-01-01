@@ -498,6 +498,45 @@ export function initApiary() {
     return { ctx, w, h };
   }
 
+  // ---------------- WAVE 15 ILLUMINATED MODE SPRITE PACK ----------------
+  const APIARY_SPRITE_URLS = {
+    vat: './assets/illuminated/apiary/apiary_dipping_vat_open.webp',
+    taper: './assets/illuminated/apiary/apiary_taper_dipped.webp',
+    comb: './assets/illuminated/apiary/apiary_comb_hex_frame.webp',
+    bee: './assets/illuminated/apiary/apiary_scout_bee.webp',
+    medallions: './assets/illuminated/apiary/apiary_forage_medallions_5.webp',
+    smoker: './assets/illuminated/apiary/apiary_clay_smoker_front.webp'
+  };
+  const MEDALLION_CROPS = {
+    heather:  [6, 164, 276, 278],
+    hawthorn: [262, 6, 278, 276],
+    clover:   [518, 164, 278, 278],
+    thyme:    [52, 462, 278, 278],
+    thrift:   [472, 462, 278, 278]
+  };
+  const apiarySprites = {};
+  let spritesStarted = false;
+  function ensureApiarySprites() {
+    if (spritesStarted || !isIlluminated()) return;
+    spritesStarted = true;
+    Object.entries(APIARY_SPRITE_URLS).forEach(([key, url]) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        apiarySprites[key] = img;
+        if (panel.classList.contains('active')) redrawActiveGame();
+      };
+      img.src = url;
+    });
+  }
+  function spriteReady(key) {
+    if (!isIlluminated()) return null;
+    ensureApiarySprites();
+    const img = apiarySprites[key];
+    return (img && img.complete && img.naturalWidth > 0) ? img : null;
+  }
+  ensureApiarySprites();
+
   /* ======== MINIGAME 1: BEESWAX TAPER DIPPING (8 LAYERS) ======== */
   const dipCanvas = document.getElementById('apiaryDipCanvas');
   const dipStatus = document.getElementById('apiaryDipStatus');
@@ -524,6 +563,17 @@ export function initApiary() {
     if (!ctx) return;
     ctx.clearRect(0, 0, w, h);
 
+    const vatImg = spriteReady('vat');
+    const taperImg = spriteReady('taper');
+    const vatTop = vatImg ? h * 0.44 : h * 0.61;
+    const vatW = vatImg ? Math.min(w * 0.68, h * 0.63 * (vatImg.naturalWidth / vatImg.naturalHeight)) : w * 0.48;
+    const vatH = vatImg ? vatW * (vatImg.naturalHeight / vatImg.naturalWidth) : h * 0.28;
+    const vatX = (w - vatW) / 2;
+    const vatY = vatImg ? (h - vatH - 12) : vatTop;
+    const poolY = vatImg ? (vatY + vatH * 0.34) : (vatTop + 7);
+    const poolRx = vatImg ? (vatW * 0.37) : (vatW * 0.46);
+    const poolRy = vatImg ? (vatH * 0.09) : 13;
+
     // Subtle glowing hearth embers beneath the open dipping vat
     const emberPulse = reducedMotion ? 1 : 0.85 + 0.15 * Math.sin(performance.now() * 0.005);
     const emberGrad = ctx.createRadialGradient(w / 2, h * 0.90, 6, w / 2, h * 0.88, w * 0.28);
@@ -535,61 +585,67 @@ export function initApiary() {
     ctx.ellipse(w / 2, h * 0.89, w * 0.28, h * 0.11, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Small glowing coal specks
-    for (let i = 0; i < 9; i++) {
-      const ex = w / 2 - w * 0.14 + i * (w * 0.035);
-      const ey = h * 0.89 + ((i % 2) * 3);
-      ctx.fillStyle = i % 2 === 0 ? `rgba(255, 178, 72, ${(0.82 * emberPulse).toFixed(2)})` : 'rgba(210, 74, 24, 0.72)';
+    if (vatImg) {
+      ctx.drawImage(vatImg, vatX, vatY, vatW, vatH);
+      // Warm shimmer overlay over the molten wax surface
+      const shimmer = ctx.createRadialGradient(w / 2, poolY, 4, w / 2, poolY, poolRx);
+      shimmer.addColorStop(0, `rgba(255, 240, 170, ${(0.18 * emberPulse).toFixed(3)})`);
+      shimmer.addColorStop(1, 'rgba(255, 210, 96, 0)');
+      ctx.fillStyle = shimmer;
       ctx.beginPath();
-      ctx.arc(ex, ey, 3 + (i % 3), 0, Math.PI * 2);
+      ctx.ellipse(w / 2, poolY, poolRx, poolRy, 0, 0, Math.PI * 2);
       ctx.fill();
+    } else {
+      // Classic Mode embers + open-top cast-iron & copper dipping vat
+      for (let i = 0; i < 9; i++) {
+        const ex = w / 2 - w * 0.14 + i * (w * 0.035);
+        const ey = h * 0.89 + ((i % 2) * 3);
+        ctx.fillStyle = i % 2 === 0 ? `rgba(255, 178, 72, ${(0.82 * emberPulse).toFixed(2)})` : 'rgba(210, 74, 24, 0.72)';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 3 + (i % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const vatGrad = ctx.createLinearGradient(vatX, vatTop, vatX + vatW, vatTop);
+      vatGrad.addColorStop(0, '#221c18');
+      vatGrad.addColorStop(0.32, '#4a3d33');
+      vatGrad.addColorStop(0.7, '#342a23');
+      vatGrad.addColorStop(1, '#1a1412');
+      ctx.fillStyle = vatGrad;
+      ctx.strokeStyle = '#8b6f4e';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(vatX, vatTop, vatW, h * 0.28, [8, 8, 28, 28]);
+      ctx.fill();
+      ctx.stroke();
+
+      const waxGrad = ctx.createRadialGradient(w / 2, vatTop + 8, 8, w / 2, vatTop + 10, vatW * 0.48);
+      waxGrad.addColorStop(0, '#fff0a8');
+      waxGrad.addColorStop(0.55, '#eab246');
+      waxGrad.addColorStop(1, '#a96c18');
+      ctx.fillStyle = waxGrad;
+      ctx.beginPath();
+      ctx.ellipse(w / 2, vatTop + 7, poolRx, poolRy, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 244, 198, 0.52)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
     }
 
-    // Open-top cast-iron & copper dipping vat
-    const vatTop = h * 0.61;
-    const vatW = w * 0.48;
-    const vatX = (w - vatW) / 2;
-    const vatGrad = ctx.createLinearGradient(vatX, vatTop, vatX + vatW, vatTop);
-    vatGrad.addColorStop(0, '#221c18');
-    vatGrad.addColorStop(0.32, '#4a3d33');
-    vatGrad.addColorStop(0.7, '#342a23');
-    vatGrad.addColorStop(1, '#1a1412');
-    ctx.fillStyle = vatGrad;
-    ctx.strokeStyle = '#8b6f4e';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.roundRect(vatX, vatTop, vatW, h * 0.28, [8, 8, 28, 28]);
-    ctx.fill();
-    ctx.stroke();
-
-    // Molten golden beeswax pool
-    const waxGrad = ctx.createRadialGradient(w / 2, vatTop + 8, 8, w / 2, vatTop + 10, vatW * 0.48);
-    waxGrad.addColorStop(0, '#fff0a8');
-    waxGrad.addColorStop(0.55, '#eab246');
-    waxGrad.addColorStop(1, '#a96c18');
-    ctx.fillStyle = waxGrad;
-    ctx.beginPath();
-    ctx.ellipse(w / 2, vatTop + 7, vatW * 0.46, 13, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 244, 198, 0.52)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // Subtle ripples when wick is submerged
-    if (dip.y >= 0.72) {
-      ctx.strokeStyle = 'rgba(255, 246, 206, 0.45)';
-      ctx.lineWidth = 1.1;
-      const rr = 14 + (dip.holdMs % 520) / 14;
+    // Subtle ripples when wick/taper is submerged in the molten pool
+    if (dip.y >= 0.62) {
+      ctx.strokeStyle = 'rgba(255, 246, 206, 0.58)';
+      ctx.lineWidth = 1.3;
+      const rr = 12 + (dip.holdMs % 520) / 13;
       ctx.beginPath();
-      ctx.ellipse(w / 2, vatTop + 7, Math.min(vatW * 0.4, rr), Math.min(9, rr * 0.24), 0, 0, Math.PI * 2);
+      ctx.ellipse(w / 2, poolY, Math.min(poolRx * 0.9, rr), Math.min(poolRy * 0.85, rr * 0.24), 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     // Taper & horizontal dipping bar
-    const liftY = h * 0.14;
-    const dipY = h * 0.49;
+    const liftY = vatImg ? h * 0.08 : h * 0.14;
+    const dipY = vatImg ? (poolY - h * 0.16) : h * 0.49;
     const ty = liftY + (dipY - liftY) * dip.y;
-    const taperLen = h * 0.34;
+    const taperLen = vatImg ? h * 0.42 : h * 0.34;
     const halfW = 2.6 + dip.coats * 1.55;
 
     // Guide rails hint
@@ -597,10 +653,10 @@ export function initApiary() {
     ctx.setLineDash([4, 5]);
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(w / 2 - 58, liftY - 10);
-    ctx.lineTo(w / 2 - 58, dipY - 10);
-    ctx.moveTo(w / 2 + 58, liftY - 10);
-    ctx.lineTo(w / 2 + 58, dipY - 10);
+    ctx.moveTo(w / 2 - 58, liftY - 6);
+    ctx.lineTo(w / 2 - 58, dipY - 6);
+    ctx.moveTo(w / 2 + 58, liftY - 6);
+    ctx.lineTo(w / 2 + 58, dipY - 6);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -609,51 +665,67 @@ export function initApiary() {
     ctx.lineWidth = 7;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(w / 2 - 54, ty - 12);
-    ctx.lineTo(w / 2 + 54, ty - 12);
+    ctx.moveTo(w / 2 - 54, ty - 10);
+    ctx.lineTo(w / 2 + 54, ty - 10);
     ctx.stroke();
     ctx.strokeStyle = '#d4af66';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(w / 2, ty - 12);
-    ctx.lineTo(w / 2, ty + 2);
+    ctx.moveTo(w / 2, ty - 10);
+    ctx.lineTo(w / 2, ty + 4);
     ctx.stroke();
 
-    // Braided linen wick
-    ctx.strokeStyle = '#eee3c9';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(w / 2, ty + 2);
-    ctx.lineTo(w / 2, ty + taperLen + 10);
-    ctx.stroke();
-
-    // Layered hand-dipped amber beeswax taper body
-    if (dip.coats > 0) {
-      const tGrad = ctx.createLinearGradient(w / 2 - halfW, 0, w / 2 + halfW, 0);
-      tGrad.addColorStop(0, '#9a6318');
-      tGrad.addColorStop(0.32, '#fce292');
-      tGrad.addColorStop(0.68, '#d4942b');
-      tGrad.addColorStop(1, '#784810');
-      ctx.fillStyle = tGrad;
+    // Clip submerged lower portion cleanly behind molten wax surface line
+    ctx.save();
+    if (vatImg) {
       ctx.beginPath();
-      ctx.moveTo(w / 2 - halfW * 0.64, ty + 14);
-      ctx.lineTo(w / 2 + halfW * 0.64, ty + 14);
-      ctx.lineTo(w / 2 + halfW, ty + taperLen);
-      ctx.quadraticCurveTo(w / 2, ty + taperLen + 11, w / 2 - halfW, ty + taperLen);
-      ctx.closePath();
-      ctx.fill();
+      ctx.rect(0, 0, w, poolY + 4);
+      ctx.clip();
+    }
 
-      // Subtle concentric wax coat bands
-      ctx.strokeStyle = 'rgba(255, 240, 190, 0.28)';
-      ctx.lineWidth = 1;
-      for (let c = 1; c < dip.coats; c++) {
-        const yBand = ty + 22 + (taperLen - 28) * (c / dip.coats);
+    if (taperImg && dip.coats > 0) {
+      // Scale hand-dipped taper sprite width progressively from thin coat 1 to full coat 8
+      const coatScale = 0.42 + (dip.coats / dip.maxCoats) * 0.72;
+      const tH = taperLen + 14;
+      const tW = Math.max(8, tH * (taperImg.naturalWidth / taperImg.naturalHeight) * coatScale);
+      ctx.drawImage(taperImg, w / 2 - tW / 2, ty + 2, tW, tH);
+    } else {
+      // Braided linen wick (0 coats or Classic Mode)
+      ctx.strokeStyle = '#eee3c9';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, ty + 2);
+      ctx.lineTo(w / 2, ty + taperLen + 10);
+      ctx.stroke();
+
+      // Layered hand-dipped amber beeswax taper body (Classic Mode)
+      if (dip.coats > 0) {
+        const tGrad = ctx.createLinearGradient(w / 2 - halfW, 0, w / 2 + halfW, 0);
+        tGrad.addColorStop(0, '#9a6318');
+        tGrad.addColorStop(0.32, '#fce292');
+        tGrad.addColorStop(0.68, '#d4942b');
+        tGrad.addColorStop(1, '#784810');
+        ctx.fillStyle = tGrad;
         ctx.beginPath();
-        ctx.moveTo(w / 2 - halfW * 0.58, yBand);
-        ctx.lineTo(w / 2 + halfW * 0.58, yBand);
-        ctx.stroke();
+        ctx.moveTo(w / 2 - halfW * 0.64, ty + 14);
+        ctx.lineTo(w / 2 + halfW * 0.64, ty + 14);
+        ctx.lineTo(w / 2 + halfW, ty + taperLen);
+        ctx.quadraticCurveTo(w / 2, ty + taperLen + 11, w / 2 - halfW, ty + taperLen);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 240, 190, 0.28)';
+        ctx.lineWidth = 1;
+        for (let c = 1; c < dip.coats; c++) {
+          const yBand = ty + 22 + (taperLen - 28) * (c / dip.coats);
+          ctx.beginPath();
+          ctx.moveTo(w / 2 - halfW * 0.58, yBand);
+          ctx.lineTo(w / 2 + halfW * 0.58, yBand);
+          ctx.stroke();
+        }
       }
     }
+    ctx.restore();
 
     // Drips
     dip.drips.forEach(dr => {
@@ -850,39 +922,60 @@ export function initApiary() {
     setTimeout(() => combFlash.classList.add('hidden'), 1450);
   }
 
+  function getCombRadius(w, h) {
+    const combImg = spriteReady('comb');
+    if (combImg) {
+      const aspect = combImg.naturalWidth / combImg.naturalHeight;
+      const drawH = Math.min(h * 0.96, (w * 0.96) / aspect);
+      return drawH * 0.0905;
+    }
+    return Math.min(w, h) * 0.106;
+  }
+
   function drawComb() {
     if (!combCanvas) return;
     const { ctx, w, h } = setupCanvas(combCanvas);
     if (!ctx) return;
     ctx.clearRect(0, 0, w, h);
 
-    const rad = Math.min(w, h) * 0.106;
+    const combImg = spriteReady('comb');
+    const rad = getCombRadius(w, h);
     const pattern = HONEYCOMB_PATTERNS[state.combPatternIdx] || HONEYCOMB_PATTERNS[0];
     const targetSet = new Set(pattern.cells);
 
-    // Carved oak hexagonal outer frame border
-    drawHex(ctx, w / 2, h / 2, rad * 4.55);
-    const frameGrad = ctx.createLinearGradient(w * 0.15, h * 0.1, w * 0.85, h * 0.9);
-    frameGrad.addColorStop(0, '#5a3a20');
-    frameGrad.addColorStop(0.5, '#3b2414');
-    frameGrad.addColorStop(1, '#26170c');
-    ctx.fillStyle = frameGrad;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(218, 174, 86, 0.45)';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    if (combImg) {
+      const aspect = combImg.naturalWidth / combImg.naturalHeight;
+      const drawH = Math.min(h * 0.96, (w * 0.96) / aspect);
+      const drawW = drawH * aspect;
+      ctx.drawImage(combImg, (w - drawW) / 2, (h - drawH) / 2, drawW, drawH);
+    } else {
+      // Carved oak hexagonal outer frame border (Classic Mode)
+      drawHex(ctx, w / 2, h / 2, rad * 4.55);
+      const frameGrad = ctx.createLinearGradient(w * 0.15, h * 0.1, w * 0.85, h * 0.9);
+      frameGrad.addColorStop(0, '#5a3a20');
+      frameGrad.addColorStop(0.5, '#3b2414');
+      frameGrad.addColorStop(1, '#26170c');
+      ctx.fillStyle = frameGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(218, 174, 86, 0.45)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
 
     HEX_CELLS.forEach(cell => {
       const { x, y } = hexCenter(cell.q, cell.r, w, h, rad);
       const capped = combSet.has(cell.idx);
       const isTarget = !state.combFreeform && targetSet.has(cell.idx);
 
-      // Outer wax cell wall recess
-      drawHex(ctx, x, y, rad - 1.2);
-      ctx.fillStyle = '#6c4814';
-      ctx.fill();
+      if (!combImg) {
+        // Outer wax cell wall recess (Classic Mode)
+        drawHex(ctx, x, y, rad - 1.2);
+        ctx.fillStyle = '#6c4814';
+        ctx.fill();
+      }
 
-      drawHex(ctx, x, y, rad - 2.8);
+      const innerRad = combImg ? rad - 2.2 : rad - 2.8;
+      drawHex(ctx, x, y, innerRad);
       if (capped) {
         // Hand-scraped opaque golden beeswax capping with raised ridges
         const g = ctx.createRadialGradient(x - rad * 0.22, y - rad * 0.24, 2, x, y, rad);
@@ -904,20 +997,26 @@ export function initApiary() {
         }
         ctx.restore();
 
-        drawHex(ctx, x, y, rad - 2.8);
-        ctx.strokeStyle = 'rgba(255, 242, 186, 0.85)';
-        ctx.lineWidth = 1.6;
+        drawHex(ctx, x, y, innerRad);
+        ctx.strokeStyle = 'rgba(255, 242, 186, 0.88)';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       } else {
         // Shimmering translucent amber nectar inside open deep hex facet
         const nGrad = ctx.createRadialGradient(x + rad * 0.14, y + rad * 0.18, 2, x, y, rad);
-        nGrad.addColorStop(0, isTarget ? 'rgba(246, 178, 42, 0.56)' : 'rgba(186, 114, 20, 0.34)');
-        nGrad.addColorStop(0.65, isTarget ? 'rgba(138, 76, 12, 0.72)' : 'rgba(72, 38, 12, 0.78)');
-        nGrad.addColorStop(1, 'rgba(34, 18, 6, 0.94)');
+        if (combImg) {
+          nGrad.addColorStop(0, isTarget ? 'rgba(248, 192, 58, 0.34)' : 'rgba(186, 114, 20, 0.16)');
+          nGrad.addColorStop(0.7, isTarget ? 'rgba(138, 76, 12, 0.24)' : 'rgba(62, 32, 8, 0.14)');
+          nGrad.addColorStop(1, 'rgba(34, 18, 6, 0.28)');
+        } else {
+          nGrad.addColorStop(0, isTarget ? 'rgba(246, 178, 42, 0.56)' : 'rgba(186, 114, 20, 0.34)');
+          nGrad.addColorStop(0.65, isTarget ? 'rgba(138, 76, 12, 0.72)' : 'rgba(72, 38, 12, 0.78)');
+          nGrad.addColorStop(1, 'rgba(34, 18, 6, 0.94)');
+        }
         ctx.fillStyle = nGrad;
         ctx.fill();
-        ctx.strokeStyle = isTarget ? 'rgba(250, 218, 126, 0.85)' : 'rgba(196, 146, 62, 0.42)';
-        ctx.lineWidth = isTarget ? 2.1 : 1.2;
+        ctx.strokeStyle = isTarget ? 'rgba(250, 218, 126, 0.88)' : (combImg ? 'rgba(220, 174, 88, 0.28)' : 'rgba(196, 146, 62, 0.42)');
+        ctx.lineWidth = isTarget ? 2.0 : 1.1;
         ctx.stroke();
 
         // Liquid amber reflection crescent
@@ -927,7 +1026,7 @@ export function initApiary() {
         ctx.fill();
 
         if (isTarget) {
-          ctx.fillStyle = 'rgba(255, 228, 146, 0.72)';
+          ctx.fillStyle = 'rgba(255, 228, 146, 0.82)';
           ctx.beginPath();
           ctx.arc(x, y, 2.8, 0, Math.PI * 2);
           ctx.fill();
@@ -946,7 +1045,7 @@ export function initApiary() {
     const rect = combCanvas.getBoundingClientRect();
     const mx = clientX - rect.left;
     const my = clientY - rect.top;
-    const rad = Math.min(rect.width, rect.height) * 0.106;
+    const rad = getCombRadius(rect.width, rect.height);
     let best = null;
     let bestD = rad * 0.96;
     HEX_CELLS.forEach(cell => {
@@ -1165,11 +1264,43 @@ export function initApiary() {
     }
 
     // 5 coastal blooms arced across the top
+    const medSheet = spriteReady('medallions');
     const labelOffset = w < 340 ? 11 : 13;
     WAGGLE_BLOOMS.forEach(bl => {
       const bx = bl.x * w;
       const by = bl.y * h;
       const lit = activeId === bl.id;
+      const crop = medSheet ? MEDALLION_CROPS[bl.id] : null;
+
+      if (medSheet && crop) {
+        const baseR = Math.min(w * 0.088, 34);
+        const r = lit ? baseR + 4 : baseR;
+        if (lit) {
+          const glow = ctx.createRadialGradient(bx, by, r * 0.5, bx, by, r + 18);
+          glow.addColorStop(0, 'rgba(255, 228, 140, 0.72)');
+          glow.addColorStop(1, 'rgba(255, 228, 140, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(bx, by, r + 18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(bx, by, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(medSheet, crop[0], crop[1], crop[2], crop[3], bx - r, by - r, r * 2, r * 2);
+        ctx.restore();
+        if (lit) {
+          ctx.strokeStyle = 'rgba(255, 232, 142, 0.96)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(bx, by, r + 1.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        return;
+      }
+
+      // Classic Mode vector blossoms + label
       const r = lit ? 22 : (w < 340 ? 15 : 17);
       if (lit) {
         const glow = ctx.createRadialGradient(bx, by, 4, bx, by, 40);
@@ -1180,7 +1311,6 @@ export function initApiary() {
         ctx.arc(bx, by, 40, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Subtle medallion ring
       ctx.fillStyle = lit ? 'rgba(42, 32, 18, 0.78)' : 'rgba(26, 22, 16, 0.56)';
       ctx.strokeStyle = lit ? 'rgba(247, 214, 130, 0.92)' : 'rgba(218, 188, 122, 0.38)';
       ctx.lineWidth = lit ? 2 : 1.1;
@@ -1189,7 +1319,6 @@ export function initApiary() {
       ctx.fill();
       ctx.stroke();
 
-      // Blossom petals
       const petalCount = bl.id === 'clover' ? 7 : 5;
       for (let p = 0; p < petalCount; p++) {
         const a = (p / petalCount) * Math.PI * 2 - Math.PI / 2;
@@ -1283,40 +1412,47 @@ export function initApiary() {
     // Draw top-down European scout bee
     ctx.translate(ox, oy);
     ctx.rotate(heading + Math.PI / 2);
-    const wingBeat = (waggle.activeBloom && !reducedMotion) ? Math.sin(performance.now() * 0.08) * 0.28 : 0.06;
-    ctx.fillStyle = 'rgba(255, 248, 224, 0.72)';
-    ctx.beginPath();
-    ctx.ellipse(-6.5, 1, 7, 3.2, -0.55 + wingBeat, 0, Math.PI * 2);
-    ctx.ellipse(6.5, 1, 7, 3.2, 0.55 - wingBeat, 0, Math.PI * 2);
-    ctx.fill();
-    // Abdomen (striped amber & dark brown)
-    ctx.fillStyle = '#e5a934';
-    ctx.beginPath();
-    ctx.ellipse(0, 5.5, 4.8, 7.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#26180d';
-    ctx.fillRect(-4.3, 3.2, 8.6, 1.9);
-    ctx.fillRect(-4.1, 6.8, 8.2, 1.8);
-    ctx.beginPath();
-    ctx.arc(0, 10.6, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-    // Thorax & head
-    ctx.fillStyle = '#c48a28';
-    ctx.beginPath();
-    ctx.ellipse(0, -1.5, 4.3, 3.8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#1f140c';
-    ctx.beginPath();
-    ctx.arc(0, -6.2, 2.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#1f140c';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(-1.3, -8.2);
-    ctx.lineTo(-3.4, -11.4);
-    ctx.moveTo(1.3, -8.2);
-    ctx.lineTo(3.4, -11.4);
-    ctx.stroke();
+    const beeImg = spriteReady('bee');
+    if (beeImg) {
+      const beeH = Math.min(54, Math.max(42, h * 0.19));
+      const beeW = beeH * (beeImg.naturalWidth / beeImg.naturalHeight);
+      const vib = (waggle.activeBloom && !reducedMotion) ? Math.sin(performance.now() * 0.09) * 0.05 : 0;
+      ctx.rotate(vib);
+      ctx.drawImage(beeImg, -beeW / 2, -beeH / 2, beeW, beeH);
+    } else {
+      const wingBeat = (waggle.activeBloom && !reducedMotion) ? Math.sin(performance.now() * 0.08) * 0.28 : 0.06;
+      ctx.fillStyle = 'rgba(255, 248, 224, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(-6.5, 1, 7, 3.2, -0.55 + wingBeat, 0, Math.PI * 2);
+      ctx.ellipse(6.5, 1, 7, 3.2, 0.55 - wingBeat, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e5a934';
+      ctx.beginPath();
+      ctx.ellipse(0, 5.5, 4.8, 7.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#26180d';
+      ctx.fillRect(-4.3, 3.2, 8.6, 1.9);
+      ctx.fillRect(-4.1, 6.8, 8.2, 1.8);
+      ctx.beginPath();
+      ctx.arc(0, 10.6, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c48a28';
+      ctx.beginPath();
+      ctx.ellipse(0, -1.5, 4.3, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1f140c';
+      ctx.beginPath();
+      ctx.arc(0, -6.2, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1f140c';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-1.3, -8.2);
+      ctx.lineTo(-3.4, -11.4);
+      ctx.moveTo(1.3, -8.2);
+      ctx.lineTo(3.4, -11.4);
+      ctx.stroke();
+    }
     ctx.restore();
 
     // Sparkling golden wax dust particles
@@ -1522,13 +1658,28 @@ export function initApiary() {
   let smokeRaf = null;
   let smokeLastT = performance.now();
 
+  function getSmokerMetrics(w, h) {
+    const smImg = spriteReady('smoker');
+    const cx = w * 0.5;
+    if (smImg) {
+      const smH = Math.min(168, Math.max(122, h * 0.50));
+      const smW = smH * (smImg.naturalWidth / smImg.naturalHeight);
+      const smX = cx - 0.447 * smW;
+      const smY = h - smH - 8;
+      const nozzleY = smY + 4;
+      const maxR = Math.min(60, Math.max(40, (smY - 32) * 0.48));
+      const ringCy = smY - maxR - 4;
+      return { smImg, cx, smX, smY, smW, smH, nozzleY, ringCy, maxR };
+    }
+    return { smImg: null, cx, smX: 0, smY: 0, smW: 0, smH: 0, nozzleY: h * 0.52, ringCy: h * 0.42, maxR: Math.min(72, Math.max(48, h * 0.26)) };
+  }
+
   function emitSmokeWisps(count = 6) {
     if (!smokeCanvas) return;
     const rect = smokeCanvas.getBoundingClientRect();
     const w = rect.width || 400;
     const h = rect.height || 300;
-    const cx = w * 0.5;
-    const nozzleY = h * 0.52;
+    const { cx, nozzleY } = getSmokerMetrics(w, h);
     for (let i = 0; i < count; i++) {
       smoker.wisps.push({
         x: cx + (Math.random() - 0.5) * 14,
@@ -1574,16 +1725,13 @@ export function initApiary() {
     if (!ctx) return;
     ctx.clearRect(0, 0, w, h);
 
-    const cx = w * 0.5;
-    const nozzleY = h * 0.52;
-    const ringCy = h * 0.42;
+    const { smImg, cx, smX, smY, smW, smH, nozzleY, ringCy, maxR } = getSmokerMetrics(w, h);
     const prog = smoker.phase === 'inhale'
       ? Math.min(1, smoker.elapsed / 3.5)
       : (smoker.phase === 'exhale' ? Math.max(0, 1 - smoker.elapsed / 4.5) : 0.25);
 
     // Expanding/contracting breathing ring centered directly above smoker nozzle
-    const maxR = Math.min(72, Math.max(48, h * 0.26));
-    const ringR = 24 + prog * (maxR - 24);
+    const ringR = 20 + prog * Math.max(18, maxR - 20);
     ctx.save();
     const ringGlow = ctx.createRadialGradient(cx, ringCy, ringR * 0.65, cx, ringCy, ringR + 12);
     if (smoker.phase === 'exhale') {
@@ -1618,67 +1766,73 @@ export function initApiary() {
       ctx.fill();
     });
 
-    // Centered medieval clay bee smoker with leather/oak bellows
-    const bodyTop = h * 0.64;
-    const bodyH = Math.min(62, h * 0.26);
-    const bodyW = 46;
-    const bellowsOffset = smoker.squeeze * 9;
+    if (smImg) {
+      // Photorealistic clay bee smoker centered cleanly on nozzle axis
+      const sxScale = 1 - smoker.squeeze * 0.045;
+      const syScale = 1 + smoker.squeeze * 0.025;
+      ctx.save();
+      ctx.translate(cx, smY + smH);
+      ctx.scale(sxScale, syScale);
+      ctx.drawImage(smImg, smX - cx, -smH, smW, smH);
+      ctx.restore();
+    } else {
+      // Classic Mode centered clay bee smoker with bellows
+      const bodyTop = h * 0.64;
+      const bodyH = Math.min(62, h * 0.26);
+      const bodyW = 46;
+      const bellowsOffset = smoker.squeeze * 9;
 
-    // Bellows flap (right side)
-    ctx.save();
-    ctx.fillStyle = '#3f2d20';
-    ctx.strokeStyle = '#a88450';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(cx + bodyW * 0.5, bodyTop + bodyH * 0.72);
-    ctx.lineTo(cx + bodyW * 0.5 + 26 - bellowsOffset, bodyTop + bodyH * 0.85);
-    ctx.lineTo(cx + bodyW * 0.5 + 22 - bellowsOffset * 0.7, bodyTop + bodyH * 0.16);
-    ctx.lineTo(cx + bodyW * 0.5, bodyTop + bodyH * 0.34);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+      ctx.save();
+      ctx.fillStyle = '#3f2d20';
+      ctx.strokeStyle = '#a88450';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx + bodyW * 0.5, bodyTop + bodyH * 0.72);
+      ctx.lineTo(cx + bodyW * 0.5 + 26 - bellowsOffset, bodyTop + bodyH * 0.85);
+      ctx.lineTo(cx + bodyW * 0.5 + 22 - bellowsOffset * 0.7, bodyTop + bodyH * 0.16);
+      ctx.lineTo(cx + bodyW * 0.5, bodyTop + bodyH * 0.34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
 
-    // Clay body cylinder
-    const clayGrad = ctx.createLinearGradient(cx - bodyW * 0.5, 0, cx + bodyW * 0.5, 0);
-    clayGrad.addColorStop(0, '#4f3a2c');
-    clayGrad.addColorStop(0.45, '#7c5d46');
-    clayGrad.addColorStop(1, '#3e2d22');
-    ctx.fillStyle = clayGrad;
-    ctx.strokeStyle = '#c9a66b';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.roundRect(cx - bodyW * 0.5, bodyTop, bodyW, bodyH, 7);
-    ctx.fill();
-    ctx.stroke();
+      const clayGrad = ctx.createLinearGradient(cx - bodyW * 0.5, 0, cx + bodyW * 0.5, 0);
+      clayGrad.addColorStop(0, '#4f3a2c');
+      clayGrad.addColorStop(0.45, '#7c5d46');
+      clayGrad.addColorStop(1, '#3e2d22');
+      ctx.fillStyle = clayGrad;
+      ctx.strokeStyle = '#c9a66b';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(cx - bodyW * 0.5, bodyTop, bodyW, bodyH, 7);
+      ctx.fill();
+      ctx.stroke();
 
-    // Decorative bronze band around clay chamber
-    ctx.strokeStyle = 'rgba(218, 178, 102, 0.75)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - bodyW * 0.5 + 2, bodyTop + bodyH * 0.32);
-    ctx.lineTo(cx + bodyW * 0.5 - 2, bodyTop + bodyH * 0.32);
-    ctx.moveTo(cx - bodyW * 0.5 + 2, bodyTop + bodyH * 0.74);
-    ctx.lineTo(cx + bodyW * 0.5 - 2, bodyTop + bodyH * 0.74);
-    ctx.stroke();
+      ctx.strokeStyle = 'rgba(218, 178, 102, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - bodyW * 0.5 + 2, bodyTop + bodyH * 0.32);
+      ctx.lineTo(cx + bodyW * 0.5 - 2, bodyTop + bodyH * 0.32);
+      ctx.moveTo(cx - bodyW * 0.5 + 2, bodyTop + bodyH * 0.74);
+      ctx.lineTo(cx + bodyW * 0.5 - 2, bodyTop + bodyH * 0.74);
+      ctx.stroke();
 
-    // Conical hood & centered nozzle
-    ctx.fillStyle = clayGrad;
-    ctx.strokeStyle = '#c9a66b';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(cx - 21, bodyTop);
-    ctx.lineTo(cx - 6, nozzleY);
-    ctx.lineTo(cx + 6, nozzleY);
-    ctx.lineTo(cx + 21, bodyTop);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+      ctx.fillStyle = clayGrad;
+      ctx.strokeStyle = '#c9a66b';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx - 21, bodyTop);
+      ctx.lineTo(cx - 6, nozzleY);
+      ctx.lineTo(cx + 6, nozzleY);
+      ctx.lineTo(cx + 21, bodyTop);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
 
-    // Warm glowing ember slit near base
-    if (smoker.running) {
-      ctx.fillStyle = smoker.phase === 'exhale' ? 'rgba(255, 176, 84, 0.85)' : 'rgba(232, 134, 56, 0.55)';
-      ctx.fillRect(cx - 10, bodyTop + bodyH - 7, 20, 2.5);
+      if (smoker.running) {
+        ctx.fillStyle = smoker.phase === 'exhale' ? 'rgba(255, 176, 84, 0.85)' : 'rgba(232, 134, 56, 0.55)';
+        ctx.fillRect(cx - 10, bodyTop + bodyH - 7, 20, 2.5);
+      }
     }
 
     ctx.fillStyle = '#f3e6c8';

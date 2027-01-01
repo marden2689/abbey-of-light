@@ -243,7 +243,36 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  }
 
  let activeWin = WINS[0].id, activeWinChapter = 1, winGuide = false;
+ let winIdleTimer = null;
+ const WIN_IDLE_MS = 15000;
  const winStates = {};
+
+ function clearWinIdleHint() {
+ if (winIdleTimer) { clearTimeout(winIdleTimer); winIdleTimer = null; }
+ document.querySelectorAll('#glassGrid .glass-tile.win-idle-hint').forEach(el => el.classList.remove('win-idle-hint'));
+ }
+
+ function scheduleWinIdleHint() {
+ clearWinIdleHint();
+ const tab = document.getElementById('tab-windows');
+ if (!tab || !tab.classList.contains('active')) return;
+ const s = WINS.find(x => x.id === activeWin) || WINS[0];
+ const st = winStates[s.id];
+ if (!st || st.solved) return;
+ winIdleTimer = setTimeout(() => {
+ const liveTab = document.getElementById('tab-windows');
+ if (!liveTab || !liveTab.classList.contains('active')) return;
+ const curS = WINS.find(x => x.id === activeWin) || WINS[0];
+ const curSt = winStates[curS.id];
+ if (!curSt || curSt.solved) return;
+ document.querySelectorAll('#glassGrid .glass-tile').forEach(el => {
+ const slot = Number(el.dataset.slot);
+ if (!Number.isNaN(slot) && !isPaneCorrect(curS, curSt, slot)) {
+ el.classList.add('win-idle-hint');
+ }
+ });
+ }, WIN_IDLE_MS);
+ }
  function isWinChUnlocked(ch) {
  if (ch === 1) return true;
  if (ch === 2) return WINS.slice(0, 12).every(w => appState.windowsRestored.includes(w.id));
@@ -341,11 +370,13 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  if (isVisuallySolved(s, st)) {
  st.solved = true;
  st.selected = null;
+ clearWinIdleHint();
  if (!appState.windowsRestored.includes(s.id)) appState.windowsRestored.push(s.id);
  if (st.mode === 'swap' && !appState.windowsMasterwork.includes(s.id)) appState.windowsMasterwork.push(s.id);
  saveState();
  renderWinSelector();
  window.dispatchEvent(new CustomEvent('abbey:windows-updated', { detail: { restoredId: s.id } }));
+ showToast(`✦ Window Restored: ${s.name}`, false, 3000);
  playChord();
  }
  }
@@ -461,6 +492,13 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  if (fsTitle) fsTitle.textContent = s.name.toUpperCase();
  const fsBadge = document.getElementById('winFsBadge');
  if (fsBadge) fsBadge.textContent = st.solved ? '✦ Restored' : `${shownCount} / 16`;
+ const pct = Math.round((shownCount / 16) * 100);
+ const fsFill = document.getElementById('winFsProgressFill');
+ if (fsFill) {
+ fsFill.style.width = `${pct}%`;
+ const track = fsFill.parentElement;
+ if (track) track.setAttribute('aria-valuenow', String(shownCount));
+ }
  const fsHint = document.getElementById('winFsHintBtn');
  if (fsHint) {
  fsHint.classList.toggle('active', winGuide);
@@ -475,6 +513,7 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  fsMount.classList.toggle('active', isMounted && isRestored);
  fsMount.textContent = isMounted && isRestored ? '✦ In Chapel' : 'Set as Chapel Window';
  }
+ scheduleWinIdleHint();
  }
 
  document.getElementById('winRotateSelBtn').addEventListener('click', () => {
@@ -621,6 +660,12 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  };
  }
  window.dispatchEvent(new CustomEvent('abbey:windows-updated', { detail: { ready: true } }));
+ const winTabEl = document.getElementById('tab-windows');
+ if (winTabEl && typeof MutationObserver !== 'undefined') {
+ new MutationObserver(() => {
+ if (!winTabEl.classList.contains('active')) clearWinIdleHint();
+ }).observe(winTabEl, { attributes: true, attributeFilter: ['class'] });
+ }
  onEnter.windows = () => { updateModeUI(); renderWinSelector(); renderWin(); };
  onVisualModeChange(() => { renderWinSelector(); renderWin(); });
  updateModeUI();

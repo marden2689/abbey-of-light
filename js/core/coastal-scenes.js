@@ -1,9 +1,12 @@
 import { isIlluminated, onVisualModeChange } from './visual-mode.js';
 import { getComputusAstronomy } from './computus-math.js';
-import { isChimesEnabled, playChime } from './audio.js';
+import { isChimesEnabled, playChime, playClarsachPluck } from './audio.js';
 import { appState } from './state.js';
 
 const CELL_DECOR_KEY = 'abbey_cell_decor_v1';
+
+// Shared open-sky moon proportion constant (matches Apiary & Marian Garden)
+export const OPEN_SKY_MOON_STYLE = { top: '9%', right: '12%', width: 'clamp(22px, 4.9%, 40px)' };
 
 const SKY_FILES = {
   dawn: './assets/illuminated/sky/sky_dawn.webp',
@@ -62,9 +65,17 @@ export function buildSkyMarkup(clsPrefix) {
 function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5, now = new Date()) {
   // Compute natural solar/lunar horizontal arc position by hour
   const h = now.getHours() + now.getMinutes() / 60;
-  const dayT = Math.max(0, Math.min(1, (h - 6) / 12));
+  const dayT = Math.max(0, Math.min(1, (h - 5.5) / 13.5));
   const sunElevPct = 42 - Math.sin(dayT * Math.PI) * 28; // 42% near horizon -> 14% at noon
   const sunLeftPct = 24 + dayT * 46;
+
+  // Cell arched window cutout (cell_base.webp 1280x720): x=[36.3%..63.6%], y=[21.7%..67.9%]; crown=[41%..59%]
+  const cellSunLeftPct = 41.5 + dayT * 17.0;
+  const cellSunTopPct = 43.0 - Math.sin(dayT * Math.PI) * 14.0;
+  const nightHours = h >= 18 ? (h - 18) : (h + 6);
+  const nightT = Math.max(0, Math.min(1, nightHours / 12));
+  const cellMoonLeftPct = 42.5 + nightT * 15.0;
+  const cellMoonTopPct = 41.0 - Math.sin(nightT * Math.PI) * 11.5;
 
   // Phase terminator shadow offset: phase=0 (new, full dark), 0.5 (full, clear), <0.5 waxing (shadow left), >0.5 waning (shadow right)
   const p = ((lunarPhase % 1) + 1) % 1;
@@ -85,6 +96,9 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
       if (layer.classList.contains('hearth-sky')) {
         sun.style.left = '13.5%';
         sun.style.top = '23%';
+      } else if (layer.classList.contains('cell-sky')) {
+        sun.style.left = `${cellSunLeftPct.toFixed(1)}%`;
+        sun.style.top = `${cellSunTopPct.toFixed(1)}%`;
       } else {
         sun.style.left = `${sunLeftPct.toFixed(1)}%`;
         sun.style.top = `${sunElevPct.toFixed(1)}%`;
@@ -96,6 +110,11 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
       if (layer.classList.contains('hearth-sky')) {
         moonWrap.style.left = '13.5%';
         moonWrap.style.top = '25%';
+        moonWrap.style.right = 'auto';
+      } else if (layer.classList.contains('cell-sky')) {
+        moonWrap.style.left = `${cellMoonLeftPct.toFixed(1)}%`;
+        moonWrap.style.top = `${cellMoonTopPct.toFixed(1)}%`;
+        moonWrap.style.right = 'auto';
       }
     }
     const moon = layer.querySelector('.illum-moon-img');
@@ -105,6 +124,19 @@ function syncSkyContainers(phase, moonOpacity, sunOpacity = 0, lunarPhase = 0.5,
       shade.style.opacity = shadeOpacity;
       shade.style.transform = shadeShift;
     }
+  });
+
+  // Sync Canonical Hour foreground lighting attribute on live-sky hosts (EXCLUDES Chapel & keeps Hearth interior warm)
+  const fgTargets = [
+    document.querySelector('.illum-cloister-stack'),
+    document.querySelector('.illum-cell-stack'),
+    document.getElementById('courtyardSceneStage'),
+    document.getElementById('apiarySceneStage'),
+    document.getElementById('gardenSceneStage'),
+    document.getElementById('belfryCanvasWrap') || document.querySelector('#tab-belfry .belfry-stage') || document.getElementById('tab-belfry')
+  ];
+  fgTargets.forEach(el => {
+    if (el) el.setAttribute('data-sky-phase', phase);
   });
 }
 
@@ -326,12 +358,10 @@ function mountHearthStack() {
 
 function strumHarp(stack) {
   if (isChimesEnabled()) {
-    // Gentle D-Dorian clàrsach arpeggio
+    // Gentle D-Dorian clàrsach arpeggio via acoustic plucked-string synth
     const notes = [293.66, 349.23, 440.0, 523.25, 587.33];
     notes.forEach((f, idx) => {
-      setTimeout(() => {
-        playChime(f, 1.35, 0.022);
-      }, idx * 75);
+      playClarsachPluck(f, 0.56 + idx * 0.05, 3.1, { delaySec: idx * 0.085 });
     });
   }
   const shimmer = stack && stack.querySelector('.illum-harp-shimmer');

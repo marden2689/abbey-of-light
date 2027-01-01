@@ -913,11 +913,15 @@ export function initApiary() {
         }
         waggle.showing = true;
         if (waggleStatus) waggleStatus.textContent = `Well followed! Round ${waggle.round} complete (best: ${state.waggleBestRound}).`;
+        if (waggle.round % 3 === 0 || waggle.round === 1) {
+          showToast(`✦ Waggle Dance Round ${waggle.round} complete!`);
+        }
         waggle.showTimer = setTimeout(startWaggleRound, 900);
       }
     } else {
       waggle.playing = false;
       if (waggleStatus) waggleStatus.textContent = `The scout bee rests — reached round ${waggle.round} (best: ${state.waggleBestRound}). Tap Start Dance to fly again.`;
+      showToast('Better luck next time!');
       waggle.seq = [];
       waggle.round = 0;
     }

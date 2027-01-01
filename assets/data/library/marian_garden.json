@@ -58,7 +58,7 @@
         "id": "foot_left",
         "label": "Grotto Foot (West)",
         "zone": "grotto_foot",
-        "anchorX": 42.0,
+        "anchorX": 42.9,
         "anchorBottom": 15.2,
         "widthPct": 6.3,
         "zIndex": 4
@@ -76,7 +76,7 @@
         "id": "foot_right",
         "label": "Grotto Foot (East)",
         "zone": "grotto_foot",
-        "anchorX": 58.0,
+        "anchorX": 57.1,
         "anchorBottom": 15.2,
         "widthPct": 6.3,
         "zIndex": 4

@@ -191,7 +191,7 @@
   left: 50%;
   bottom: 68%;
   transform: translateX(-50%);
-  width: 78%;
+  width: 96%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -199,8 +199,14 @@
   z-index: 2;
 }
 .garden-step-plant-wrap.is-early {
-  width: 60%;
+  width: 74%;
   bottom: 68%;
+}
+.garden-planter-slot.is-step-center .garden-step-plant-wrap {
+  width: 98%;
+}
+.garden-planter-slot.is-step-center .garden-step-plant-wrap.is-early {
+  width: 76%;
 }
 .garden-step-plant-wrap .garden-seed-dot {
   bottom: 2px;

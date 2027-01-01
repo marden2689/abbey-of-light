@@ -223,7 +223,8 @@ function buildClassicGardenSvg(data, st, phase) {
       const bx = x - pw / 2;
       const by = baseY - boxH;
       const strapW = Math.max(8, pw * 0.14);
-      const pScale = pw / 80;
+      const plantScaleMult = slot.id === 'foot_center' ? 1.256 : 1.231;
+      const pScale = (pw / 80) * plantScaleMult;
       return `
         <g data-slot-id="${slot.id}">
           <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${pw.toFixed(1)}" height="${boxH.toFixed(1)}" rx="2" fill="#2c1d13" stroke="#18100a" stroke-width="1.6" />
@@ -537,12 +538,14 @@ export function initGarden() {
           : `${slot.label}: Empty planter — tap to plant`;
         // Single shared wrapper anchors planter box, soil-mounted plant, and selection outline together.
         // Box height% on the 16:9 stage = widthPct * ((1280/720) / (384/148)) ≈ widthPct * 0.6852.
+        const isStepCenter = slot.id === 'foot_center';
         const boxHPct = slot.widthPct * ((1280 / 720) / (384 / 148));
+        const bloomMult = isStepCenter ? 3.95 : 3.90;
         const slotHeightPct = isStepBox
-          ? Number((boxHPct * (!bed || bed.stage === 0 ? 1.38 : bed.stage === 1 ? 1.98 : bed.stage === 2 ? 2.48 : 3.38)).toFixed(2))
+          ? Number((boxHPct * (!bed || bed.stage === 0 ? 1.38 : bed.stage === 1 ? 2.25 : bed.stage === 2 ? 2.75 : bloomMult)).toFixed(2))
           : 28;
         return `
-          <div class="garden-planter-slot${isStepBox ? ' is-step-box' : ''}" style="left:${slot.anchorX}%; bottom:${slot.anchorBottom}%; width:${slot.widthPct}%; z-index:${slot.zIndex}; height:${slotHeightPct}%;">
+          <div class="garden-planter-slot${isStepBox ? ' is-step-box' : ''}${isStepCenter ? ' is-step-center' : ''}" style="left:${slot.anchorX}%; bottom:${slot.anchorBottom}%; width:${slot.widthPct}%; z-index:${slot.zIndex}; height:${slotHeightPct}%;">
             ${inner}
             <button type="button" class="garden-planter-hit${selectedSlotId === slot.id ? ' is-selected' : ''}" data-slot-id="${slot.id}" aria-label="${label}" title="${label}"></button>
           </div>

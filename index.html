@@ -506,9 +506,14 @@
  <button id="chapelBurnToggle" type="button" class="pill-btn" title="Slowly shorten lit candles over real elapsed hours">Burn-Down: Off</button>
  <button id="chapelFreshWaxBtn" type="button" class="pill-btn" title="Restore all tapers to fresh beeswax height">Fresh Beeswax</button>
  <button id="chapelLancetsToggle" type="button" class="pill-btn" title="Flank the center window with two narrow Gothic side lancets">Lancets: Off</button>
+ <span id="chapelTaperCountBadge" class="chapel-taper-pill" title="Available hand-dipped beeswax tapers (dip more in The Apiary)">🕯️ 8 Tapers</span>
  <select id="chapelWindowSelect" class="chapel-select" aria-label="Mount stained-glass window in Chapel arch">
  <option value="rose">Window: Gothic Rose</option>
  </select>
+ </div>
+ <div id="chapelNoTapersBanner" class="chapel-no-tapers-banner hidden" role="status" aria-live="polite">
+ <span>Out of Beeswax Tapers — Visit the Apiary to dip fresh tapers.</span>
+ <button id="chapelVisitApiaryBtn" type="button" class="calm-btn active">Visit Apiary</button>
  </div>
 
  <div id="chapelArchStage" class="chapel-arch-stage">
@@ -1759,7 +1764,11 @@
 
  <div class="apiary-ambient-strip">
  <span id="apiaryChapelSyncText">Chapel sanctuary beeswax tapers synced read-only.</span>
+ <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+ <span id="apiaryTaperInventory" class="chapel-taper-pill" title="Beeswax tapers stored for The Chapel">🕯️ 8/12</span>
+ <button id="apiaryFactsBtn" type="button" class="calm-btn" title="Open 24-card offline Bee Facts! deck">🐝 Bee Facts! (24)</button>
  <button id="apiaryFullscreenBtn" type="button" class="pill-btn" aria-pressed="false" title="Toggle Full Screen workspace">⛶ Full Screen</button>
+ </div>
  </div>
 
  <div id="apiaryWorkspace" class="abbey-workspace apiary-workspace">
@@ -1781,17 +1790,20 @@
 
  <div id="apiaryGame-dip" class="apiary-game-panel active">
  <canvas id="apiaryDipCanvas" class="apiary-game-canvas" aria-label="Beeswax Taper Dipping Canvas"></canvas>
- <div id="apiaryDipStatus" class="apiary-game-status">Hold the canvas to dip the linen wick; lift and pause to cool between coats.</div>
+ <div id="apiaryDipStatus" class="apiary-game-status">Drag the dipping bar down (or press &amp; hold) to plunge the linen wick into warm molten beeswax.</div>
  <div class="apiary-game-controls">
  <button id="apiaryDipResetBtn" type="button" class="pill-btn">Fresh Wick</button>
  </div>
  </div>
 
  <div id="apiaryGame-comb" class="apiary-game-panel">
+ <div class="apiary-comb-wrap">
  <canvas id="apiaryCombCanvas" class="apiary-game-canvas" aria-label="19-cell Honeycomb Capping Canvas"></canvas>
- <div id="apiaryCombStatus" class="apiary-game-status">Tap hexagonal cells to seal them in warm golden wax.</div>
+ <div id="apiaryCombFlash" class="apiary-comb-flash hidden" aria-hidden="true"></div>
+ </div>
+ <div id="apiaryCombStatus" class="apiary-game-status">Tap or swipe across hexagonal cells to seal golden nectar in hand-scraped beeswax.</div>
  <div class="apiary-game-controls">
- <button id="apiaryCombModeBtn" type="button" class="calm-btn">Pattern: Abbey Rosette</button>
+ <button id="apiaryCombModeBtn" type="button" class="calm-btn">Pattern: Sixfold Star</button>
  <button id="apiaryCombNextBtn" type="button" class="pill-btn">Next Pattern</button>
  <button id="apiaryCombClearBtn" type="button" class="pill-btn">Clear</button>
  </div>
@@ -1799,7 +1811,7 @@
 
  <div id="apiaryGame-waggle" class="apiary-game-panel">
  <canvas id="apiaryWaggleCanvas" class="apiary-game-canvas" aria-label="The Waggle Dance Memory Canvas"></canvas>
- <div id="apiaryWaggleStatus" class="apiary-game-status">Watch the scout bee’s figure-eight dance pointing across coastal blooms, then follow the path.</div>
+ <div id="apiaryWaggleStatus" class="apiary-game-status">Watch the scout bee's figure-eight dance pointing across coastal blooms, then follow the path.</div>
  <div id="apiaryWaggleBloomBtns" class="apiary-bloom-btns"></div>
  <div class="apiary-game-controls">
  <button id="apiaryWaggleStartBtn" type="button" class="calm-btn active">Start Dance</button>
@@ -1811,13 +1823,19 @@
  <div id="apiarySmokeStatus" class="apiary-game-status">Follow 4 calm clay-smoker breaths to settle the bees peacefully before harvest.</div>
  <div class="apiary-game-controls">
  <button id="apiarySmokeStartBtn" type="button" class="calm-btn active">Begin Tending</button>
+ <button id="apiarySmokePuffBtn" type="button" class="pill-btn hidden">☁ Press Bellows</button>
  </div>
  </div>
  </div>
 
  <div class="grounds-card" style="margin-bottom:4px;">
+ <div class="flex-between" style="flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+ <div>
  <div class="grounds-card-eyebrow">Offline Monastic Bee Lore</div>
- <h3 class="grounds-card-title">Saints, Law &amp; the Paschal Flame</h3>
+ <h3 class="grounds-card-title" style="margin-bottom:0;">Saints, Law &amp; the Paschal Flame</h3>
+ </div>
+ <button id="apiaryFactsBtn2" type="button" class="pill-btn">Open 24-Card Bee Facts! Deck</button>
+ </div>
  <div id="apiaryLoreGrid" class="apiary-lore-grid"></div>
  </div>
  </div>
@@ -2257,6 +2275,48 @@
  <div class="vista-hud-actions">
  <button id="vistaWaveAudioBtn" type="button" class="calm-btn" aria-pressed="false">🌊 Waves: Off</button>
  <button id="vistaExitBtn" type="button" class="calm-btn active" aria-label="Exit Ocean Vista">✕ Exit Vista</button>
+ </div>
+ </div>
+ </div>
+
+ <!-- APIARY 24-CARD OFFLINE BEE FACTS! DECK MODAL (WAVE 15) -->
+ <div id="beeFactsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Bee Facts! Offline Card Deck">
+ <div class="modal-card bee-facts-modal-card">
+ <div class="flex-between" style="margin-bottom:8px;">
+ <div>
+ <div class="font-title" style="font-size:0.96rem; color:var(--gold-light);">🐝 Bee Facts!</div>
+ <div id="beeFactsCounter" style="font-size:0.74rem; color:var(--muted);">Card 1 of 24</div>
+ </div>
+ <button id="beeFactsCloseBtn" type="button" class="pill-btn" aria-label="Close Bee Facts Deck">✕</button>
+ </div>
+ <div id="beeFactsCardStage" class="bee-facts-card-stage" role="button" tabindex="0" aria-label="Tap or press Space to flip card">
+ <div id="beeFactsCardInner" class="bee-facts-card-inner">
+ <div class="bee-facts-face bee-facts-front">
+ <div class="bee-facts-border-corner tl"></div>
+ <div class="bee-facts-border-corner tr"></div>
+ <div class="bee-facts-border-corner bl"></div>
+ <div class="bee-facts-border-corner br"></div>
+ <span id="beeFactsCat" class="badge">Patron Saint</span>
+ <h4 id="beeFactsTitle" class="bee-facts-title">—</h4>
+ <p id="beeFactsTeaser" class="bee-facts-teaser">—</p>
+ <span class="bee-facts-tap-hint">Tap card to reveal fact · Swipe left/right to turn</span>
+ </div>
+ <div class="bee-facts-face bee-facts-back">
+ <div class="bee-facts-border-corner tl"></div>
+ <div class="bee-facts-border-corner tr"></div>
+ <div class="bee-facts-border-corner bl"></div>
+ <div class="bee-facts-border-corner br"></div>
+ <span id="beeFactsCatBack" class="badge">Patron Saint</span>
+ <h4 id="beeFactsTitleBack" class="bee-facts-title">—</h4>
+ <p id="beeFactsText" class="bee-facts-body">—</p>
+ <span class="bee-facts-tap-hint">Tap to turn back</span>
+ </div>
+ </div>
+ </div>
+ <div class="bee-facts-nav">
+ <button id="beeFactsPrevBtn" type="button" class="pill-btn">‹ Prev</button>
+ <button id="beeFactsFlipBtn" type="button" class="calm-btn">Flip Card</button>
+ <button id="beeFactsNextBtn" type="button" class="pill-btn">Next ›</button>
  </div>
  </div>
  </div>

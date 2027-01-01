@@ -6,6 +6,7 @@ import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvgStoneEmbrasure, LEAD_DARK, LEAD_HI } from '../core/stained-glass.js';
 import { emitGardenEvent } from '../core/garden-events.js';
 import { WINS } from '../data/windows-data.js';
+import { getTaperCount, consumeTaper, onTaperChange, setPendingApiaryGame } from '../core/taper-economy.js';
 
  /* ============================================================
  * 4. TAB 2 — THE CHAPEL (12 BEESWAX CANDLES & ROSE WINDOW)
@@ -985,6 +986,16 @@ import { WINS } from '../data/windows-data.js';
  editingCandleId = id;
  const c = appState.candles.find(x => x.id === id);
  if (!c) return;
+ if (!c.lit && getTaperCount() <= 0) {
+ editingCandleId = null;
+ syncTaperUI();
+ const banner = document.getElementById('chapelNoTapersBanner');
+ if (banner && typeof banner.scrollIntoView === 'function') {
+ banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+ }
+ showToast('Out of Beeswax Tapers — Visit the Apiary to dip fresh tapers.');
+ return;
+ }
  selectedTheme = c.theme && THEME_MAP[c.theme] ? c.theme : 'beeswax';
  selectedBurnHours = (c.burnDurationHours === 0 || c.burnDurationHours === null) ? 0 : (Number(c.burnDurationHours) || 24);
  renderThemeChips();
@@ -1024,6 +1035,20 @@ import { WINS } from '../data/windows-data.js';
  if (c) {
  const wasLit = c.lit;
  const wasSpent = Boolean(c.spent);
+ if (!wasLit && getTaperCount() <= 0) {
+ syncTaperUI();
+ showToast('Out of Beeswax Tapers — Visit the Apiary to dip fresh tapers.');
+ closeCandleModal();
+ return;
+ }
+ if (!wasLit) {
+ const res = consumeTaper(1);
+ if (!res.ok) {
+ syncTaperUI();
+ closeCandleModal();
+ return;
+ }
+ }
  c.spent = false;
  if (wasSpent) c.height = 58 + ((c.id * 11) % 24);
  c.lit = true;
@@ -1042,6 +1067,7 @@ import { WINS } from '../data/windows-data.js';
  playChime(523.25, 0.5, 0.02);
  }
  saveState();
+ syncTaperUI();
  renderChapel();
  }
  closeCandleModal();
@@ -1180,14 +1206,36 @@ import { WINS } from '../data/windows-data.js';
  document.getElementById('litanyPause15Btn').addEventListener('click', () => startLitanyPause(15));
  document.getElementById('litanyPause30Btn').addEventListener('click', () => startLitanyPause(30));
 
+ function syncTaperUI() {
+ const count = getTaperCount();
+ const badge = document.getElementById('chapelTaperCountBadge');
+ if (badge) {
+ badge.textContent = `🕯️ ${count} Taper${count === 1 ? '' : 's'}`;
+ badge.classList.toggle('is-empty', count === 0);
+ }
+ const banner = document.getElementById('chapelNoTapersBanner');
+ if (banner) banner.classList.toggle('hidden', count > 0);
+ }
+ const visitApiaryBtn = document.getElementById('chapelVisitApiaryBtn');
+ if (visitApiaryBtn) {
+ visitApiaryBtn.addEventListener('click', () => {
+ setPendingApiaryGame('dip');
+ if (window.AbbeyNav && typeof window.AbbeyNav.switchTab === 'function') {
+ window.AbbeyNav.switchTab('apiary');
+ }
+ });
+ }
+ onTaperChange(syncTaperUI);
+
  initDustMotes();
  setInterval(() => { if (processBurnouts()) renderChapel(); }, 30000);
  window.addEventListener('abbey:windows-updated', () => {
    lastWinSig = '';
    renderChapel();
  });
- onEnter.chapel = renderChapel;
+ onEnter.chapel = () => { syncTaperUI(); renderChapel(); };
  onVisualModeChange(() => renderChapel());
+ syncTaperUI();
  renderChapel();
-}
+ }
 

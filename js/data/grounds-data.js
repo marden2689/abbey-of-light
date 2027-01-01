@@ -59,11 +59,11 @@ export const DOVECOTE_VERSES = [
 ];
 
 export const WAGGLE_BLOOMS = [
-  { id: 'heather', name: 'Heather', color: '#b474b8', center: '#f2d98a', x: 0.22, y: 0.28, source: 'coast' },
-  { id: 'clover', name: 'White Clover', color: '#f2ede2', center: '#d9c68a', x: 0.78, y: 0.26, source: 'coast' },
-  { id: 'thyme', name: 'Wild Thyme', color: '#9c78c8', center: '#f7d682', x: 0.19, y: 0.72, source: 'coast' },
-  { id: 'thrift', name: 'Sea Thrift', color: '#e28ea6', center: '#fae4a8', x: 0.81, y: 0.72, source: 'coast' },
-  { id: 'hawthorn', name: 'Hawthorn', color: '#f7f0e6', center: '#e0a856', x: 0.50, y: 0.17, source: 'coast' }
+  { id: 'heather', name: 'Heather', color: '#b474b8', center: '#f2d98a', x: 0.14, y: 0.34, slotIdx: 0, source: 'coast' },
+  { id: 'hawthorn', name: 'Hawthorn', color: '#f7f0e6', center: '#e0a856', x: 0.30, y: 0.20, slotIdx: 1, source: 'coast' },
+  { id: 'clover', name: 'White Clover', color: '#f2ede2', center: '#d9c68a', x: 0.50, y: 0.15, slotIdx: 2, source: 'coast' },
+  { id: 'thyme', name: 'Wild Thyme', color: '#9c78c8', center: '#f7d682', x: 0.70, y: 0.20, slotIdx: 3, source: 'coast' },
+  { id: 'thrift', name: 'Sea Thrift', color: '#e28ea6', center: '#fae4a8', x: 0.86, y: 0.34, slotIdx: 4, source: 'coast' }
 ];
 
 /* 19-cell hexagonal axial coordinates (q, r with |q|<=2, |r|<=2, |q+r|<=2) */
@@ -82,6 +82,15 @@ export const HEX_CELLS = (() => {
 
 export const HONEYCOMB_PATTERNS = [
   {
+    id: 'star',
+    name: "Sixfold Star / St. Gobnait's Cross",
+    note: 'Center plus the six cardinal points.',
+    cells: HEX_CELLS.filter(c => {
+      const dist = Math.max(Math.abs(c.q), Math.abs(c.r), Math.abs(c.q + c.r));
+      return dist === 0 || (dist === 2 && (c.q === 0 || c.r === 0 || c.q + c.r === 0));
+    }).map(c => c.idx)
+  },
+  {
     id: 'rosette',
     name: 'Abbey Rosette',
     note: 'Center cell and the six inner petals.',
@@ -90,17 +99,14 @@ export const HONEYCOMB_PATTERNS = [
   {
     id: 'ring',
     name: 'Cloister Wreath',
-    note: 'The outer ring around an open heart.',
+    note: 'The twelve outer cells around an open heart.',
     cells: HEX_CELLS.filter(c => Math.max(Math.abs(c.q), Math.abs(c.r), Math.abs(c.q + c.r)) === 2).map(c => c.idx)
   },
   {
-    id: 'star',
-    name: 'Sixfold Star',
-    note: 'Center plus the six cardinal points.',
-    cells: HEX_CELLS.filter(c => {
-      const dist = Math.max(Math.abs(c.q), Math.abs(c.r), Math.abs(c.q + c.r));
-      return dist === 0 || (dist === 2 && (c.q === 0 || c.r === 0 || c.q + c.r === 0));
-    }).map(c => c.idx)
+    id: 'prior',
+    name: "The Prior's Seal",
+    note: 'Cap all 19 cells in gleaming beeswax.',
+    cells: HEX_CELLS.map(c => c.idx)
   }
 ];
 
@@ -134,3 +140,31 @@ export const APIARY_LORE = [
     text: 'Every Easter Vigil, the ancient hymn of the Exsultet gives thanks for “the work of the bees”—praising the pure flame fed by golden wax gathered from coastal heather, clover, and wild thyme. In monastic abbeys, beeswax tapers burn with steady scent and minimal smoke, linking the quiet labor of the apiary directly to the votive candles glowing inside the Chapel.'
   }
 ];
+
+export const BEE_FACTS_DECK = [
+  { id: 'f01', cat: 'Patron Saint', title: 'St. Gobnait of Ballyvourney', teaser: 'Who defended an abbey using only a swarm of bees?', text: 'Sixth-century Abbess St. Gobnait kept skeps among the wooded valleys of Co. Cork. Irish tradition tells that when raiders arrived, she loosed her bees to scatter them peacefully—earning her place as patroness of beekeepers and ironworkers.' },
+  { id: 'f02', cat: 'Monastic History', title: 'St. Modomnoc’s Coracle', teaser: 'How did monastic tradition say honeybees crossed the Irish Sea?', text: 'After tending St. David’s hives in Wales, the Irish monk Modomnoc boarded his skin-covered coracle for home. Three times the bees swarmed to follow him, until St. David blessed them to accompany him across the sea to Ireland.' },
+  { id: 'f03', cat: 'Brehon Law', title: 'Bechbretha — Bee-Judgements', teaser: 'Why did early Ireland devote a whole legal tract to bees?', text: 'Compiled in the 7th century, Bechbretha settled every question of swarms, nectar rights on neighboring meadows, and compensation for stings—reflecting how vital honey and beeswax were to monasteries, feasting halls, and churches.' },
+  { id: 'f04', cat: 'Liturgy', title: 'The Paschal Exsultet', teaser: 'Which ancient Easter hymn directly praises the honeybee?', text: 'During the Easter Vigil, the Exsultet celebrates the tall Paschal candle as “the work of the bees”—honoring the pure wax drawn from wild blossoms that feeds Christ’s steady flame through the night.' },
+  { id: 'f05', cat: 'Geometry', title: 'Hexagonal Efficiency', teaser: 'Why do bees build six-sided cells instead of squares or circles?', text: 'Of all shapes that tile a flat plane without gaps, a regular hexagon encloses the largest area using the least perimeter—saving immense energy in secreted beeswax while forming an extraordinarily rigid lattice.' },
+  { id: 'f06', cat: 'Communication', title: 'The Waggle Dance', teaser: 'How does a scout bee share a meadow’s exact direction?', text: 'Inside the dark hive, a returning scout dances a figure-eight on the vertical comb. The angle of the central vibrating “waggle run” relative to straight up matches the bloom’s angle relative to the sun outside.' },
+  { id: 'f07', cat: 'Communication', title: 'Distance in Duration', teaser: 'How do sister bees measure how far to fly?', text: 'The longer the scout shakes her abdomen during the waggle run, the farther the patch of coastal heather or clover lies—roughly one second of buzzing for every kilometer over open moor and cliff.' },
+  { id: 'f08', cat: 'Thermal Biology', title: 'Winter Thermal Clustering', teaser: 'How does a colony survive frost without hibernating?', text: 'Honeybees huddle in a living sphere around their queen. By uncoupling their flight muscles and shivering invisibly, workers generate steady warmth, holding the cluster core near 35 °C (95 °F) even in winter gales.' },
+  { id: 'f09', cat: 'Wax Craft', title: 'Eight Wax Mirrors', teaser: 'Where inside the bee’s body does beeswax originate?', text: 'Young house bees aged roughly 12 to 18 days secrete tiny translucent wax scales from eight specialized glands beneath their abdomen, chewing them warm and pliable before sculpting razor-thin cell walls.' },
+  { id: 'f10', cat: 'Wax Economy', title: 'Honey to Make Wax', teaser: 'How much honey does a hive consume to build one pound of wax?', text: 'Producing beeswax takes tremendous caloric labor: bees consume roughly six to eight pounds of honey just to secrete a single pound of pure golden comb wax—making every dipped altar taper precious.' },
+  { id: 'f11', cat: 'Botany', title: 'Heather’s Thixotropic Honey', teaser: 'Why does ling heather honey cling like jelly inside the comb?', text: 'Coastal heather (Calluna vulgaris) yields a rich amber honey that behaves as a gel until stirred or agitated, turning fluid under pressure before thickening again—prized by monastic apiarists since the Middle Ages.' },
+  { id: 'f12', cat: 'Botany', title: 'White Clover Staples', teaser: 'Why is white clover called the quiet backbone of island apiaries?', text: 'Clover fixes nitrogen in thin coastal turf and blooms steadily from late spring through autumn, supplying reliable pale nectar and crisp floral wax ideal for smokeless chapel candles.' },
+  { id: 'f13', cat: 'Botany', title: 'Hawthorn’s May Bloom', teaser: 'What signal do coastal hawthorn hedgerows give the hives?', text: 'When white hawthorn (“Mayflower”) breaks across stone field walls, spring colonies rapidly expand brood and store surplus nectar, giving shelter against salt winds.' },
+  { id: 'f14', cat: 'Botany', title: 'Wild Thyme & Sea Thrift', teaser: 'How do cliffside herbs shape honey aroma?', text: 'Creeping wild thyme and pink sea thrift hug warm limestone ledges above the Atlantic surf, gifting coastal harvests with bright herbal notes and gentle antiseptic compounds.' },
+  { id: 'f15', cat: 'Architecture', title: 'Stone Bee Boles', teaser: 'Why were monastic garden walls built with arched recesses?', text: 'Bee boles—like the four arched limestone niches in the Abbey Apiary—sheltered woven straw skeps from Atlantic rain and driving north winds while trapping afternoon solar warmth.' },
+  { id: 'f16', cat: 'Architecture', title: 'Woven Straw Skeps', teaser: 'How were medieval domed hives crafted before wooden frames?', text: 'Monks coiled dried rye straw or willow bound tightly with split bramble strips, creating breathable insulated domes with a small arched flight doorway facing south-east for morning sun.' },
+  { id: 'f17', cat: 'Sensory Calm', title: 'Why Cool Smoke Calms Bees', teaser: 'What does a gentle puff from the clay smoker actually do?', text: 'Cool wood or herb smoke temporarily masks alarm pheromones (like isoamyl acetate) and prompts bees to sip a little honey in quiet preparation—never harming them when applied with calm, steady breaths.' },
+  { id: 'f18', cat: 'Chapel Light', title: 'Pure Beeswax Flame', teaser: 'Why did monasteries prize beeswax over tallow for altar candles?', text: 'Tallow smoked heavily and smelled of animal fat; pure beeswax burns at a higher melting point with a warm golden radiance, clean air, and a faint sweet fragrance of heated honey.' },
+  { id: 'f19', cat: 'Hive Medicine', title: 'Propolis — “Bee Glue”', teaser: 'How do bees seal hairline drafts and guard against rot?', text: 'Foragers gather sticky resins from willow, poplar, and alder buds, mixing them with wax to coat hive interiors with propolis—a fragrant antimicrobial varnish that keeps the brood nest extraordinarily sterile.' },
+  { id: 'f20', cat: 'Biology', title: 'Flower Constancy', teaser: 'Why does one bee visit a single flower species per trip?', text: 'A honeybee stays faithful to one bloom type—say, only clover or only thyme—on each foraging flight. That focus ensures accurate pollen transfer and maximizes harvest speed.' },
+  { id: 'f21', cat: 'Craft', title: 'Ripening Nectar by Wing', teaser: 'How do bees turn watery nectar into thick, ageless honey?', text: 'House bees fan thousands of wingbeats across open cells every hour, drawing dry warm air over the comb until water content drops below ~18%, when they seal each hexagon beneath fresh white wax cappings.' },
+  { id: 'f22', cat: 'Craft', title: 'Cooling Between Taper Dips', teaser: 'Why must hand-dipped altar tapers pause in cool air?', text: 'Plunging a wick straight back into molten wax melts away the previous coat. Lifting slowly and letting each thin amber layer set in cool air builds smooth, concentric rings that burn evenly.' },
+  { id: 'f23', cat: 'Life Cycle', title: 'Many Tasks in One Lifetime', teaser: 'Do worker bees change jobs as they grow older?', text: 'Yes—young workers begin as cell cleaners and nurses, advance to wax builders and guards at the arched entrance, and only take to the coastal skies as foragers in the final chapter of their lives.' },
+  { id: 'f24', cat: 'Monastic Spirit', title: 'Ora et Labora in the Skep', teaser: 'Why did ancient Fathers liken the cell to a beehive?', text: 'Monastic writers admired the bee’s quiet diligence, shared goods, and pure fruit: gathering sweetness from humble coastal flowers without harming a single petal, turning ordinary labor into light for prayer.' }
+];
+

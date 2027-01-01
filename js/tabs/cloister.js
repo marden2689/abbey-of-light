@@ -1158,6 +1158,7 @@ import { getComputusAstronomy } from '../core/computus-math.js';
  // ---- FULL-SCREEN UNOBSTRUCTED OCEAN VISTA TAKEOVER (WAVE 14) ----
  function initOceanVista() {
  const openBtn = document.getElementById('cloisterOceanVistaBtn');
+ const skyHitBtn = document.getElementById('cloisterSkyVistaHit');
  const overlay = document.getElementById('oceanVistaOverlay');
  const exitBtn = document.getElementById('vistaExitBtn');
  const waveBtn = document.getElementById('vistaWaveAudioBtn');
@@ -1298,23 +1299,38 @@ import { getComputusAstronomy } from '../core/computus-math.js';
  const azPct = phase === 'night' ? (22 + nightT * 56) : (20 + dayT * 60);
  const cx = w * (azPct / 100);
  const horizonY = h * 0.504;
- const waterH = h * 0.36;
+ const waterH = h * 0.38;
  const t = reducedMotion() ? 0 : (ts || 0) * 0.001;
- const color = phase === 'day'
- ? 'rgba(255, 248, 224, '
- : (phase === 'dusk' || phase === 'dawn'
- ? 'rgba(255, 206, 140, '
- : 'rgba(210, 228, 255, ');
- const bands = 18;
- for (let i = 0; i < bands; i++) {
- const frac = (i + 0.5) / bands;
- const y = horizonY + 4 + Math.pow(frac, 1.35) * waterH;
- const waveW = (28 + frac * 190) * (0.85 + 0.15 * Math.sin(t * 0.9 + i * 1.4));
- const dx = Math.sin(t * 0.65 + i * 0.85) * (6 + frac * 22);
- const a = (0.28 - frac * 0.19) * (0.68 + 0.32 * Math.sin(t * 1.25 + i * 1.7));
- ctx.fillStyle = color + a.toFixed(3) + ')';
- ctx.fillRect(cx + dx - waveW / 2, y, waveW, 1.5 + frac * 2.2);
+ const rgb = phase === 'day'
+ ? '255, 248, 224'
+ : (phase === 'dusk' || phase === 'dawn' ? '255, 206, 140' : '206, 226, 255');
+ const sheenAlpha = phase === 'day' ? 0.14 : (phase === 'night' ? 0.18 : 0.16);
+ // Soft feathered celestial reflection sheen synced to sun/moon azimuth
+ const pulse = 0.9 + 0.1 * Math.sin(t * 0.85);
+ const grad = ctx.createRadialGradient(cx, horizonY + waterH * 0.22, 0, cx, horizonY + waterH * 0.34, Math.max(90, w * 0.16));
+ grad.addColorStop(0, `rgba(${rgb}, ${(sheenAlpha * pulse).toFixed(3)})`);
+ grad.addColorStop(0.45, `rgba(${rgb}, ${(sheenAlpha * 0.42 * pulse).toFixed(3)})`);
+ grad.addColorStop(1, `rgba(${rgb}, 0)`);
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(0, horizonY, w, waterH);
+ ctx.clip();
+ ctx.fillStyle = grad;
+ ctx.fillRect(0, horizonY, w, waterH);
+ const glints = 10;
+ for (let i = 0; i < glints; i++) {
+ const frac = (i + 0.6) / glints;
+ const gy = horizonY + 3 + Math.pow(frac, 1.45) * (waterH * 0.78);
+ const rx = (18 + frac * 76) * (0.86 + 0.14 * Math.sin(t * 1.1 + i * 1.6));
+ const ry = 1.2 + frac * 1.9;
+ const dx = Math.sin(t * 0.55 + i * 1.1) * (5 + frac * 18);
+ const a = sheenAlpha * (0.62 - frac * 0.38) * (0.72 + 0.28 * Math.sin(t * 1.4 + i * 1.9));
+ ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
+ ctx.beginPath();
+ ctx.ellipse(cx + dx, gy, rx, ry, 0, 0, Math.PI * 2);
+ ctx.fill();
  }
+ ctx.restore();
  if (!reducedMotion()) {
  vistaRaf = requestAnimationFrame(drawShimmer);
  }
@@ -1350,6 +1366,12 @@ import { getComputusAstronomy } from '../core/computus-math.js';
  }
 
  openBtn.addEventListener('click', openVista);
+ if (skyHitBtn) {
+ skyHitBtn.addEventListener('click', (e) => {
+ e.stopPropagation();
+ openVista();
+ });
+ }
  if (exitBtn) exitBtn.addEventListener('click', (e) => { e.stopPropagation(); closeVista(); });
  if (waveBtn) waveBtn.addEventListener('click', (e) => {
  e.stopPropagation();

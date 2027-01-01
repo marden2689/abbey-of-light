@@ -2973,6 +2973,7 @@
   outline-offset: 2px;
 }
 .belfry-illum-sky,
+.belfry-illum-ocean,
 .belfry-swing-pivot,
 .belfry-illum-base,
 .belfry-hero-waves {
@@ -3000,6 +3001,30 @@
 [data-visual="illuminated"] .belfry-illum-sky .illum-moon-wrap {
   width: clamp(20px, 4.4%, 36px);
 }
+[data-visual="illuminated"] .belfry-illum-ocean {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 2;
+  pointer-events: none;
+  transition: filter 0.6s ease;
+}
+[data-visual="illuminated"] [data-sky-phase="dawn"] .belfry-illum-ocean {
+  filter: brightness(0.84) saturate(0.90) sepia(0.14);
+}
+[data-visual="illuminated"] [data-sky-phase="day"] .belfry-illum-ocean {
+  filter: brightness(1.0) saturate(1.02);
+}
+[data-visual="illuminated"] [data-sky-phase="dusk"] .belfry-illum-ocean {
+  filter: brightness(0.68) saturate(0.88) sepia(0.18) hue-rotate(-10deg);
+}
+[data-visual="illuminated"] [data-sky-phase="night"] .belfry-illum-ocean {
+  filter: brightness(0.34) saturate(0.72) hue-rotate(-14deg);
+}
 [data-visual="illuminated"] .belfry-swing-pivot {
   display: block;
   position: absolute;
@@ -3009,7 +3034,7 @@
   aspect-ratio: 420 / 500;
   transform: translateX(-50%) rotate(0deg);
   transform-origin: 50% 4%;
-  z-index: 2;
+  z-index: 3;
   pointer-events: none;
   will-change: transform;
 }
@@ -3042,7 +3067,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
   transition: filter 0.6s ease;
 }
@@ -3068,7 +3093,7 @@
   width: 18%;
   aspect-ratio: 1 / 1;
   transform: translate(-50%, -50%);
-  z-index: 4;
+  z-index: 5;
   pointer-events: none;
 }
 .belfry-hero-wave {
@@ -3166,6 +3191,28 @@
   color: var(--muted);
 }
 
+/* --- Cloister Sky Tap Hotspot (Both Classic & Illuminated Modes) --- */
+.cloister-sky-vista-hit {
+  position: absolute;
+  left: 25%;
+  top: 10%;
+  width: 50%;
+  height: 39%;
+  z-index: 5;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50% 50% 10% 10% / 75% 75% 10% 10%;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.cloister-sky-vista-hit:focus-visible {
+  outline: 2px solid rgba(240, 198, 116, 0.85);
+  outline-offset: 2px;
+}
+
 /* --- Cloister Full-Screen Unobstructed Ocean Vista Takeover --- */
 .ocean-vista-overlay {
   position: fixed;
@@ -3180,7 +3227,8 @@
   display: none !important;
 }
 .vista-illum-sky,
-.vista-illum-base,
+.vista-illum-ocean,
+.vista-illum-parapet,
 .vista-water-tint {
   display: none;
 }
@@ -3209,7 +3257,7 @@
 [data-visual="illuminated"] .vista-illum-sky .illum-moon-wrap {
   width: clamp(28px, 4.9%, 44px);
 }
-[data-visual="illuminated"] .vista-illum-base {
+[data-visual="illuminated"] .vista-illum-ocean {
   display: block;
   position: absolute;
   inset: 0;
@@ -3221,17 +3269,17 @@
   pointer-events: none;
   transition: filter 0.6s ease;
 }
-[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="dawn"] .vista-illum-base {
-  filter: brightness(0.88) saturate(0.95) sepia(0.12);
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="dawn"] .vista-illum-ocean {
+  filter: brightness(0.84) saturate(0.90) sepia(0.14);
 }
-[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="day"] .vista-illum-base {
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="day"] .vista-illum-ocean {
   filter: brightness(1.0) saturate(1.02);
 }
-[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="dusk"] .vista-illum-base {
-  filter: brightness(0.76) saturate(0.92) sepia(0.18) hue-rotate(-10deg);
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="dusk"] .vista-illum-ocean {
+  filter: brightness(0.68) saturate(0.88) sepia(0.18) hue-rotate(-10deg);
 }
-[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="night"] .vista-illum-base {
-  filter: brightness(0.52) saturate(0.74) hue-rotate(-14deg);
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="night"] .vista-illum-ocean {
+  filter: brightness(0.34) saturate(0.72) hue-rotate(-14deg);
 }
 .vista-shimmer-canvas {
   position: absolute;
@@ -3242,6 +3290,30 @@
   pointer-events: none;
   mix-blend-mode: screen;
 }
+[data-visual="illuminated"] .vista-illum-parapet {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 4;
+  pointer-events: none;
+  transition: filter 0.6s ease;
+}
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="dawn"] .vista-illum-parapet {
+  filter: brightness(0.90) saturate(0.96) sepia(0.10);
+}
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="day"] .vista-illum-parapet {
+  filter: brightness(1.0) saturate(1.0);
+}
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="dusk"] .vista-illum-parapet {
+  filter: brightness(0.76) saturate(0.92) sepia(0.16) hue-rotate(-8deg);
+}
+[data-visual="illuminated"] .ocean-vista-overlay[data-sky-phase="night"] .vista-illum-parapet {
+  filter: brightness(0.52) saturate(0.76) hue-rotate(-14deg);
+}
 [data-visual="illuminated"] .vista-water-tint {
   display: block;
   position: absolute;
@@ -3249,9 +3321,9 @@
   right: 0;
   top: 50.2%;
   bottom: 0;
-  z-index: 4;
+  z-index: 5;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(16, 26, 44, 0.24) 0%, rgba(16, 26, 44, 0) 14%);
+  background: linear-gradient(180deg, rgba(16, 26, 44, 0.22) 0%, rgba(16, 26, 44, 0) 14%);
   opacity: 0;
   transition: opacity 0.6s ease;
 }
@@ -3264,7 +3336,7 @@
   left: max(12px, env(safe-area-inset-left, 0px));
   right: max(12px, env(safe-area-inset-right, 0px));
   bottom: max(16px, env(safe-area-inset-bottom, 0px));
-  z-index: 5;
+  z-index: 6;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3324,7 +3396,9 @@
   }
   .vista-hud,
   [data-visual="illuminated"] .belfry-illum-base,
-  [data-visual="illuminated"] .vista-illum-base {
+  [data-visual="illuminated"] .belfry-illum-ocean,
+  [data-visual="illuminated"] .vista-illum-ocean,
+  [data-visual="illuminated"] .vista-illum-parapet {
     transition: none;
   }
 }

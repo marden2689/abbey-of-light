@@ -1000,7 +1000,8 @@
  <div class="land-split">
  <div class="land-col-media">
  <div class="desk-frame" style="margin-bottom:12px;">
- <div style="border-radius:10px; overflow:hidden; background:#14111d; border:1px solid rgba(224,168,38,0.25);">
+ <div class="cloister-scene-wrap" style="position:relative; border-radius:10px; overflow:hidden; background:#14111d; border:1px solid rgba(224,168,38,0.25);">
+ <button id="cloisterSkyVistaHit" type="button" class="cloister-sky-vista-hit" aria-label="Open Ocean Vista" title="Open full-screen Ocean Vista"></button>
  <svg id="cloisterSceneSvg" viewBox="0 0 360 205" style="width:100%; height:auto; display:block;" aria-label="Living Cloister Archway">
  <defs>
  <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1">
@@ -1242,6 +1243,7 @@
  <div id="belfryBellTitle" class="font-title" style="font-size:0.78rem; color:var(--gold-light); margin-bottom:8px;">AGED BRONZE ABBEY BELL</div>
  <div id="belfryHeroStage" class="belfry-hero-stage" role="button" tabindex="0" aria-label="Ring the abbey bell">
  <div id="belfryIllumSky" class="belfry-illum-sky" aria-hidden="true"></div>
+ <img class="belfry-illum-ocean" src="./assets/illuminated/shared/ocean_horizon_animated.webp" alt="" decoding="async" />
  <div id="belfrySwingPivot" class="belfry-swing-pivot" aria-hidden="true">
  <img id="belfrySwingBellImg" class="belfry-swing-bell-img" src="./assets/illuminated/belfry/belfry_swing_aged_bronze.webp" alt="" decoding="async" />
  </div>
@@ -2240,8 +2242,9 @@
  <div id="oceanVistaOverlay" class="ocean-vista-overlay hidden" role="dialog" aria-modal="true" aria-label="Ocean Vista">
  <div id="vistaIllumSky" class="vista-illum-sky" aria-hidden="true"></div>
  <div id="vistaClassicView" class="vista-classic-view" aria-hidden="true"></div>
+ <img class="vista-illum-ocean" src="./assets/illuminated/shared/ocean_horizon_animated.webp" alt="" decoding="async" loading="lazy" />
  <canvas id="vistaShimmerCanvas" class="vista-shimmer-canvas" aria-hidden="true"></canvas>
- <img class="vista-illum-base" src="./assets/illuminated/cloister/cloister_ocean_vista.webp" alt="" decoding="async" loading="lazy" />
+ <img class="vista-illum-parapet" src="./assets/illuminated/cloister/cloister_ocean_vista_parapet.webp" alt="" decoding="async" loading="lazy" />
  <div class="vista-water-tint" aria-hidden="true"></div>
  <div class="vista-hud" id="oceanVistaHud">
  <div class="vista-hud-meta">

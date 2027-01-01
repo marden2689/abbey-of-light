@@ -159,6 +159,11 @@
 }
 
 /* Permanent carved oak step planters on foot_left, foot_center, foot_right */
+.garden-planter-slot.is-step-box .garden-contact-shadow {
+  width: 94%;
+  height: 6px;
+  bottom: -1px;
+}
 .garden-step-planter-box {
   position: absolute;
   left: 50%;
@@ -184,9 +189,9 @@
 .garden-step-plant-wrap {
   position: absolute;
   left: 50%;
-  bottom: 58%;
+  bottom: 68%;
   transform: translateX(-50%);
-  width: 86%;
+  width: 78%;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -194,8 +199,8 @@
   z-index: 2;
 }
 .garden-step-plant-wrap.is-early {
-  width: 68%;
-  bottom: 56%;
+  width: 60%;
+  bottom: 68%;
 }
 .garden-step-plant-wrap .garden-seed-dot {
   bottom: 2px;
@@ -218,6 +223,18 @@
   padding: 0;
   z-index: 2;
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.garden-planter-slot.is-step-box .garden-planter-hit {
+  width: 108%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+}
+.garden-planter-slot.is-step-box .garden-planter-hit::before {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
 }
 
 .garden-planter-hit:hover,

@@ -199,7 +199,7 @@ function buildClassicGardenSvg(data, st, phase) {
     const baseY = 720 - (slot.anchorBottom / 100) * 720;
     const boxW = (slot.widthPct / 100) * 1280;
     const boxH = isStepBox ? Math.round(boxW / 2.595) : 22;
-    const y = isStepBox ? (baseY - Math.round(boxH * 0.62)) : baseY;
+    const y = isStepBox ? (baseY - Math.round(boxH * 0.68)) : baseY;
     const pw = isStepBox ? boxW : boxW * 0.68;
     let plantGraphic = '';
     if (bed) {
@@ -534,8 +534,11 @@ export function initGarden() {
         const label = bed
           ? `${slot.label}: ${(data.plants.find(x => x.id === bed.plantId) || {}).name || bed.plantId} (Stage ${bed.stage}/3)`
           : `${slot.label}: Empty planter — tap to plant`;
+        const slotHeightPct = isStepBox
+          ? (!bed || bed.stage === 0 ? 6.2 : bed.stage === 1 ? 8.8 : bed.stage === 2 ? 10.8 : 14.8)
+          : 28;
         return `
-          <div class="garden-planter-slot${isStepBox ? ' is-step-box' : ''}" style="left:${slot.anchorX}%; bottom:${slot.anchorBottom}%; width:${slot.widthPct}%; z-index:${slot.zIndex}; height:${isStepBox ? '26%' : '28%'};">
+          <div class="garden-planter-slot${isStepBox ? ' is-step-box' : ''}" style="left:${slot.anchorX}%; bottom:${slot.anchorBottom}%; width:${slot.widthPct}%; z-index:${slot.zIndex}; height:${slotHeightPct}%;">
             ${inner}
             <button type="button" class="garden-planter-hit${selectedSlotId === slot.id ? ' is-selected' : ''}" data-slot-id="${slot.id}" aria-label="${label}" title="${label}"></button>
           </div>

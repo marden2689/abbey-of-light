@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v92';
-const MEDIA_CACHE = 'abbey-of-light-media-v24';
+const CODE_CACHE = 'abbey-of-light-code-v93';
+const MEDIA_CACHE = 'abbey-of-light-media-v25';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -116,7 +116,6 @@ const MEDIA_ASSETS = [
   './assets/illuminated/stations/station_12_dies.webp',
   './assets/illuminated/stations/station_13_taken_down.webp',
   './assets/illuminated/stations/station_14_tomb.webp',
-  './assets/illuminated/stations/stations_sanctuary_frame.webp',
   './assets/illuminated/belfry/belfry_base.webp',
   './assets/illuminated/belfry/belfry_bell_aged_bronze.webp',
   './assets/illuminated/belfry/belfry_bell_cathedral_bourdon.webp',

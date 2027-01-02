@@ -5,7 +5,7 @@ import { showToast, checkAllUnlocks } from '../core/unlocks.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 import { applyAntiqueGlassPass, buildSvgGlassDefs, buildSvgSeedOverlay, buildSvgStoneEmbrasure, LEAD_DARK, LEAD_HI } from '../core/stained-glass.js';
 import { emitGardenEvent } from '../core/garden-events.js';
-import { WINS } from '../data/windows-data.js';
+import { WINS, WINDOW_CHAPTERS } from '../data/windows-data.js';
 import { getTaperCount, consumeTaper, onTaperChange, setPendingApiaryGame } from '../core/taper-economy.js';
 
  /* ============================================================
@@ -524,19 +524,25 @@ import { getTaperCount, consumeTaper, onTaperChange, setPendingApiaryGame } from
  });
  sel.appendChild(gBuilt);
 
- // Restored Workshop Windows (Chapters I–III); Scriptorium plates stay excluded
- const unlockedWins = list.filter(w => restored.includes(w.id));
- if (unlockedWins.length > 0) {
+ // Restored Workshop Windows grouped by Chapter (I–VII); Scriptorium plates stay excluded
+ const restoredSet = new Set(restored);
+ WINDOW_CHAPTERS.forEach(chMeta => {
+ const chWins = list.filter(w => {
+ if (!restoredSet.has(w.id)) return false;
+ const full = WINS.find(x => x.id === w.id);
+ return ((full && full.ch) || w.ch || 1) === chMeta.ch;
+ });
+ if (chWins.length === 0) return;
  const gWork = document.createElement('optgroup');
- gWork.label = 'Restored Workshop Windows';
- unlockedWins.forEach(w => {
+ gWork.label = `Restored · ${chMeta.label}`;
+ chWins.forEach(w => {
  const opt = document.createElement('option');
  opt.value = w.id;
  opt.textContent = w.name;
  gWork.appendChild(opt);
  });
  sel.appendChild(gWork);
- }
+ });
 
  if (prev && prev.startsWith('plate:')) {
  cs.mountedWindow = 'rose';
@@ -855,7 +861,7 @@ import { getTaperCount, consumeTaper, onTaperChange, setPendingApiaryGame } from
 
  if (useCircularOculusWebp && builtinImg) {
  // Illuminated Mode: dedicated circular rose window (never square 4x4 puzzle pane)
- const oculusSrc = `./assets/illuminated/chapel_oculus/${winObj.asset}`;
+ const oculusSrc = `./assets/illuminated/chapel_oculus/${winObj.oculusAsset || winObj.asset}`;
  roseSvg.classList.add('hidden');
  if (mountedWrap) mountedWrap.classList.add('hidden');
  if (plateWrap) plateWrap.classList.add('hidden');

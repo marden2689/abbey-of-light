@@ -69,8 +69,21 @@ import { BELL_PROFILES, BELL_ORDER } from './audio.js';
  } catch (e) {}
  const winRestored = Array.isArray(appState.windowsRestored) ? appState.windowsRestored : [];
  const plateDone = Array.isArray(appState.platesIlluminated) ? appState.platesIlluminated : [];
- const winCh1 = ['w1','w2','w3','w4','w5','w6','w7','w8','w9','w10','w11','w12'].filter(id => winRestored.includes(id)).length;
- const winCh2 = ['w13','w14','w15','w16','w17','w18','w19','w20','w21','w22','w23','w24'].filter(id => winRestored.includes(id)).length;
+ const winChCount = (ch) => {
+  const start = (ch - 1) * 12 + 1;
+  let c = 0;
+  for (let n = start; n < start + 12; n++) {
+   if (winRestored.includes('w' + n)) c++;
+  }
+  return c;
+ };
+ const winCh1 = winChCount(1);
+ const winCh2 = winChCount(2);
+ const winCh3 = winChCount(3);
+ const winCh4 = winChCount(4);
+ const winCh5 = winChCount(5);
+ const winCh6 = winChCount(6);
+ const winCh7 = winChCount(7);
  const plateCh1 = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].filter(id => plateDone.includes(id)).length;
  const plateCh2 = ['p13','p14','p15','p16','p17','p18','p19','p20','p21','p22','p23','p24'].filter(id => plateDone.includes(id)).length;
  return {
@@ -78,7 +91,7 @@ import { BELL_PROFILES, BELL_ORDER } from './audio.js';
  entries: cellEntries,
  plates: plateDone.length,
  windows: winRestored.length,
- winCh1, winCh2, plateCh1, plateCh2,
+ winCh1, winCh2, winCh3, winCh4, winCh5, winCh6, winCh7, plateCh1, plateCh2,
  vigils: Number(appState.vigilsCompleted) || 0,
  walks: Number(appState.walks) || 0,
  stations: Number(appState.stationsCompleted) || 0,
@@ -126,9 +139,13 @@ import { BELL_PROFILES, BELL_ORDER } from './audio.js';
 
  export const CHAPTER_UNLOCKS = {
  windows: [
- { id: 'win_ch1', name: 'Chapter I', starter: true, req: 'Starter', check: () => ({ ok: true, prog: '' }) },
- { id: 'win_ch2', name: 'Chapter II', req: 'Restore all 12 Chapter I windows', check: (m) => ({ ok: m.winCh1 >= 12, prog: `${m.winCh1}/12` }) },
- { id: 'win_ch3', name: 'Chapter III', req: 'Restore all 12 Chapter II windows', check: (m) => ({ ok: m.winCh2 >= 12, prog: `${m.winCh2}/12` }) }
+ { id: 'win_ch1', name: 'Chapter I — Geometric Roses', starter: true, req: 'Starter', check: () => ({ ok: true, prog: '' }) },
+ { id: 'win_ch2', name: 'Chapter II — Ornate Traceries', req: 'Restore all 12 Chapter I windows', check: (m) => ({ ok: m.winCh1 >= 12, prog: `${m.winCh1}/12` }) },
+ { id: 'win_ch3', name: 'Chapter III — Grand Cathedral', req: 'Restore all 12 Chapter II windows', check: (m) => ({ ok: m.winCh2 >= 12, prog: `${m.winCh2}/12` }) },
+ { id: 'win_ch4', name: 'Chapter IV — The Saints', starter: true, req: 'Themed Collection', check: (m) => ({ ok: true, prog: `${m.winCh4}/12` }) },
+ { id: 'win_ch5', name: 'Chapter V — Witnesses & Mystics', starter: true, req: 'Themed Collection', check: (m) => ({ ok: true, prog: `${m.winCh5}/12` }) },
+ { id: 'win_ch6', name: 'Chapter VI — The Old Testament', starter: true, req: 'Themed Collection', check: (m) => ({ ok: true, prog: `${m.winCh6}/12` }) },
+ { id: 'win_ch7', name: 'Chapter VII — The New Testament', starter: true, req: 'Themed Collection', check: (m) => ({ ok: true, prog: `${m.winCh7}/12` }) }
  ],
  plates: [
  { id: 'ms_ch1', name: 'Chapter I', starter: true, req: 'Starter', check: () => ({ ok: true, prog: '' }) },

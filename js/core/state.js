@@ -1,3 +1,4 @@
+import { WINS } from '../data/windows-data.js';
 /* ============================================================
  * 1. PERSISTENT STATE (localStorage) & STATS
  * ============================================================ */
@@ -101,6 +102,8 @@ export const STORAGE_KEY = 'abbey_of_light_sanctuary_v2';
  document.getElementById('statWalks').textContent = String(appState.walks);
  document.getElementById('statCandles').textContent = String(appState.candles.filter(c => c.lit).length);
  document.getElementById('statWindows').textContent = String(appState.windowsRestored.length);
+ const wt = document.getElementById('statWindowsTotal');
+ if (wt) wt.textContent = String(WINS.length);
  document.getElementById('statPlates').textContent = String(appState.platesIlluminated.length);
  document.getElementById('statStations').textContent = String(appState.stationsCompleted);
  document.getElementById('statVigils').textContent = String(appState.vigilsCompleted);

@@ -652,6 +652,7 @@
  <div style="max-width:376px; margin:12px auto 0;">
  <div class="progress-track"><div id="winProgressBar" class="progress-fill"></div></div>
  </div>
+ <p id="winMetaLine" class="win-meta-line hidden"></p>
 
  <div class="flex-wrap-center" style="margin-top:14px;">
  <button id="winRotateSelBtn" type="button" class="calm-btn active">↻ Rotate Selected</button>
@@ -2056,7 +2057,7 @@
  <div class="cell-chronicle-grid stats-strip" role="group" aria-label="Sanctuary Progress Shortcuts" data-chronicle-grid>
  <button type="button" class="stat-chip" data-jump-tab="labyrinth" title="Jump to The Labyrinth">✦ Walks: <strong id="statWalks">0</strong></button>
  <button type="button" class="stat-chip" data-jump-tab="chapel" title="Jump to The Chapel">🕯 Candles: <strong id="statCandles">0</strong>/12</button>
- <button type="button" class="stat-chip" data-jump-tab="windows" title="Jump to Stained-Glass Windows">❖ Windows: <strong id="statWindows">0</strong>/36</button>
+ <button type="button" class="stat-chip" data-jump-tab="windows" title="Jump to Stained-Glass Windows">❖ Windows: <strong id="statWindows">0</strong>/<span id="statWindowsTotal">84</span></button>
  <button type="button" class="stat-chip" data-jump-tab="scriptorium" title="Jump to The Scriptorium">✒ Plates: <strong id="statPlates">0</strong>/36</button>
  <button type="button" class="stat-chip" data-jump-tab="stations" title="Jump to Stations of the Cross">✠ Stations: <strong id="statStations">0</strong></button>
  <button type="button" class="stat-chip" data-jump-tab="belfry" title="Jump to The Belfry">🔔 Vigils: <strong id="statVigils">0</strong> (<span id="statSilenceMin">0</span>m)</button>

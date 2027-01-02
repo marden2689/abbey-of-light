@@ -2,7 +2,7 @@ import { onEnter } from '../core/nav.js';
 import { appState, saveState } from '../core/state.js';
 import { chimesEnabled, ensureAudio, playChime, playChord, AbbeyShared } from '../core/audio.js';
 import { showToast } from '../core/unlocks.js';
-import { WINS } from '../data/windows-data.js';
+import { WINS, WINDOW_CHAPTERS } from '../data/windows-data.js';
 import { isIlluminated, onVisualModeChange } from '../core/visual-mode.js';
 import { applyAntiqueGlassPass } from '../core/stained-glass.js';
 
@@ -105,6 +105,23 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  g.fillStyle = s.c2;
  g.beginPath(); g.arc(cx, cy, 5, 0, Math.PI * 2); g.fill();
  });
+ }
+ if ((s.ch || 1) >= 4) {
+ // Chapters IV-VII: subtle saints/testament halo dots & arched corner studs
+ const ch = s.ch || 1;
+ const ringCol = ch === 4 ? '#f5d26b' : ch === 5 ? '#d8b4fe' : ch === 6 ? '#f2b866' : '#fff4bc';
+ const dots = ch === 7 ? 24 : 16;
+ g.save();
+ g.strokeStyle = ringCol;
+ g.globalAlpha = 0.72;
+ g.lineWidth = ch === 7 ? 2.2 : 1.6;
+ g.beginPath(); g.arc(0, 0, 160, 0, Math.PI * 2); g.stroke();
+ for (let j = 0; j < dots; j++) {
+ const a = (j / dots) * Math.PI * 2;
+ g.fillStyle = j % 2 === 0 ? ringCol : s.c3;
+ g.beginPath(); g.arc(Math.cos(a) * 160, Math.sin(a) * 160, ch === 7 ? 4.2 : 3.4, 0, Math.PI * 2); g.fill();
+ }
+ g.restore();
  }
  g.restore();
  return c;
@@ -275,8 +292,9 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  }
  function isWinChUnlocked(ch) {
  if (ch === 1) return true;
- if (ch === 2) return WINS.slice(0, 12).every(w => appState.windowsRestored.includes(w.id));
- return WINS.slice(12, 24).every(w => appState.windowsRestored.includes(w.id));
+ if (ch >= 4 && ch <= 7) return true;
+ const prev = WINS.filter(w => (w.ch || 1) === ch - 1);
+ return prev.length > 0 && prev.every(w => appState.windowsRestored.includes(w.id));
  }
 
  function createShuffledState(s, mode, forceUnsolved) {
@@ -324,14 +342,19 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  const chBar = document.getElementById('winChapterBar');
  if (chBar) {
  chBar.innerHTML = '';
- const unlockedChs = [1, 2, 3].filter(ch => isWinChUnlocked(ch));
+ const unlockedChs = WINDOW_CHAPTERS.filter(c => isWinChUnlocked(c.ch));
  chBar.classList.toggle('hidden', unlockedChs.length <= 1);
- unlockedChs.forEach(ch => {
+ unlockedChs.forEach(meta => {
+ const ch = meta.ch;
  const btn = document.createElement('button');
  btn.type = 'button';
  btn.className = `chapter-btn${activeWinChapter === ch ? ' active' : ''}`;
- const doneInCh = WINS.filter(w => (w.ch || 1) === ch && appState.windowsRestored.includes(w.id)).length;
- btn.textContent = `Chapter ${['I','II','III'][ch-1]} (${doneInCh}/12)`;
+ const chWins = WINS.filter(w => (w.ch || 1) === ch);
+ const doneInCh = chWins.filter(w => appState.windowsRestored.includes(w.id)).length;
+ btn.textContent = `${meta.short} (${doneInCh}/${chWins.length})`;
+ btn.title = meta.label;
+ btn.setAttribute('aria-label', `${meta.label}, ${doneInCh} of ${chWins.length} restored`);
+ btn.setAttribute('aria-selected', activeWinChapter === ch ? 'true' : 'false');
  btn.addEventListener('click', () => {
  activeWinChapter = ch;
  const first = WINS.find(w => (w.ch || 1) === ch);
@@ -339,6 +362,9 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  renderWinSelector(); renderWin(); playChime(587.33, 0.4, 0.02);
  });
  chBar.appendChild(btn);
+ if (activeWinChapter === ch && typeof btn.scrollIntoView === 'function') {
+ setTimeout(() => { try { btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 0);
+ }
  });
  }
  const sel = document.getElementById('windowSelector'); sel.innerHTML = '';
@@ -387,6 +413,22 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  const fullCanvas = getDisplayWindowCanvas(s);
  const grid = document.getElementById('glassGrid');
  document.getElementById('winTitleLabel').textContent = s.name.toUpperCase();
+ const metaLine = document.getElementById('winMetaLine');
+ if (metaLine) {
+ if (s.scripture || s.reflection) {
+ metaLine.innerHTML = '';
+ if (s.scripture) {
+ const stEl = document.createElement('strong');
+ stEl.textContent = s.scripture;
+ metaLine.appendChild(stEl);
+ if (s.reflection) metaLine.appendChild(document.createTextNode(' — '));
+ }
+ if (s.reflection) metaLine.appendChild(document.createTextNode(s.reflection));
+ metaLine.classList.remove('hidden');
+ } else {
+ metaLine.classList.add('hidden');
+ }
+ }
  grid.innerHTML = '';
 
  let exactOk = 0;
@@ -640,7 +682,7 @@ import { applyAntiqueGlassPass } from '../core/stained-glass.js';
  });
 
  if (window.AbbeyShared) {
- window.AbbeyShared.getWindowList = () => WINS.map(w => ({ id: w.id, name: w.name }));
+ window.AbbeyShared.getWindowList = () => WINS.map(w => ({ id: w.id, name: w.name, ch: w.ch || 1, oculusAsset: w.oculusAsset || w.asset }));
  window.AbbeyShared.getWindowCanvasById = (id) => {
  const found = WINS.find(w => w.id === id);
  if (!found) return null;

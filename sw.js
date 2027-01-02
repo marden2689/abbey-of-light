@@ -1,8 +1,8 @@
 // Split Service Worker Caches:
 // - CODE_CACHE: versioned per code deploy (Network-First with cache fallback)
 // - MEDIA_CACHE: versioned independently for art changes (Cache-First, batched fault-tolerant precache)
-const CODE_CACHE = 'abbey-of-light-code-v89';
-const MEDIA_CACHE = 'abbey-of-light-media-v21';
+const CODE_CACHE = 'abbey-of-light-code-v90';
+const MEDIA_CACHE = 'abbey-of-light-media-v22';
 const MEDIA_BATCH_SIZE = 10;
 
 const CODE_ASSETS = [
@@ -102,6 +102,21 @@ const MEDIA_ASSETS = [
   './assets/illuminated/apiary/apiary_scout_bee.webp',
   './assets/illuminated/apiary/apiary_forage_medallions_5.webp',
   './assets/illuminated/apiary/apiary_clay_smoker_front.webp',
+  './assets/illuminated/stations/station_01_condemned.webp',
+  './assets/illuminated/stations/station_02_takes_cross.webp',
+  './assets/illuminated/stations/station_03_first_fall.webp',
+  './assets/illuminated/stations/station_04_meets_mother.webp',
+  './assets/illuminated/stations/station_05_simon_helps.webp',
+  './assets/illuminated/stations/station_06_veronica.webp',
+  './assets/illuminated/stations/station_07_second_fall.webp',
+  './assets/illuminated/stations/station_08_women_jerusalem.webp',
+  './assets/illuminated/stations/station_09_third_fall.webp',
+  './assets/illuminated/stations/station_10_stripped.webp',
+  './assets/illuminated/stations/station_11_nailed.webp',
+  './assets/illuminated/stations/station_12_dies.webp',
+  './assets/illuminated/stations/station_13_taken_down.webp',
+  './assets/illuminated/stations/station_14_tomb.webp',
+  './assets/illuminated/stations/stations_sanctuary_frame.webp',
   './assets/illuminated/belfry/belfry_base.webp',
   './assets/illuminated/belfry/belfry_bell_aged_bronze.webp',
   './assets/illuminated/belfry/belfry_bell_cathedral_bourdon.webp',

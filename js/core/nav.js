@@ -250,6 +250,8 @@ const SWIPE_EXCLUDE_SELECTOR = [
   '.garden-watering-hit',
   '.garden-drawer',
   '.garden-modal-card',
+  '#stationSwipeCard',
+  '#stationLightbox',
   '.modal-backdrop',
   '#lectioOverlay',
   '.brand-menu',

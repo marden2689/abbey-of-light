@@ -682,19 +682,19 @@
   pointer-events: none;
   user-select: none;
 }
-/* Exact inner recess of slimmed stations_sanctuary_frame.webp (864x1152):
- * Stepped bevel lip spans x=[130..732] (15.05%..84.72%), y=[134..1020] (11.63%..88.54%).
- * Centered 3:4 plate at 68.75% x 68.75% (x=[135..729], y=[180..972]) leaves the entire
- * Celtic knotwork band, all 4 triquetra corner blocks, and inner stone bevel 100% uncovered. */
+/* Exact inner opening of wide stations_sanctuary_frame.webp (864x1152):
+ * Inner stone bevel lip spans x=[104..762] (12.04%..88.19%), y=[106..1048] (9.20%..90.97%).
+ * Centered 3:4 plate at 75.7% x 75.7% (x=[106..760], y=[141..1013]) fills the wide recess
+ * cleanly with zero overlap onto the slim braided Celtic border or triquetra corner blocks. */
 [data-visual="illuminated"] #stationSwipeCard .station-icon-slot {
   position: absolute;
-  left: 15.63%;
-  top: 15.63%;
-  width: 68.75%;
-  height: 68.75%;
+  left: 12.27%;
+  top: 12.24%;
+  width: 75.7%;
+  height: 75.7%;
   border-radius: 3px;
   overflow: hidden;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   background: transparent;
 }
 [data-visual="illuminated"] #stationSwipeCard .station-icon-slot:focus-visible {
